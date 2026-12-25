@@ -138,7 +138,7 @@ export const completionQuery = ({ connection, ...params }: Place) =>
 export interface HistoryEntry {
   id: string;
   database: string;
-  source: "editor" | "row_edit" | "create_database";
+  source: "editor" | "row_edit" | "create_database" | "drop_database";
   sql: string;
   status: Ended["status"];
   rows: number;
@@ -201,3 +201,9 @@ export const applyChanges = (
 
 export const createDatabase = (connection: string, name: string) =>
   api.post(`${connectionPath(connection)}/databases`, { name });
+
+/** With force, programs that use the database are disconnected. */
+export const dropDatabase = (connection: string, name: string, force: boolean) =>
+  api.delete(`${connectionPath(connection)}/databases`, {
+    params: { name, force },
+  });

@@ -4,7 +4,6 @@ import {
   Button,
   Input,
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -13,6 +12,7 @@ import {
   AddCircleIcon as AddCircleLinear,
   CloseCircleIcon as CloseCircleLinear,
 } from "@solar-icons/react/linear";
+import { SelectList } from "@/components/select-list";
 import type { Column, Filter, FilterOp } from "@/lib/databases";
 
 const OPERATORS: Record<FilterOp, string> = {
@@ -65,13 +65,13 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectList>
               {columns.map((c) => (
                 <SelectItem key={c.name} value={c.name}>
                   {c.name}
                 </SelectItem>
               ))}
-            </SelectContent>
+            </SelectList>
           </Select>
           <Select
             value={filter.op}
@@ -84,13 +84,13 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectList>
               {Object.entries(OPERATORS).map(([op, label]) => (
                 <SelectItem key={op} value={op}>
                   {label}
                 </SelectItem>
               ))}
-            </SelectContent>
+            </SelectList>
           </Select>
           {needsValue(filter.op) && (
             <Input

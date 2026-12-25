@@ -6,7 +6,7 @@ container and stores its own data in SQLite.
 - Browse structure and data, with filters and sorting
 - Edit rows, and see the SQL before it runs
 - Run SQL with completion, history and saved queries, and cancel it
-- Create databases
+- Create and delete databases
 - Export tables, query results and whole schemas
 
 ![Rows of a table](docs/images/table.png)
@@ -89,6 +89,8 @@ To create a new database file, add a connection and select "Create this file if 
 - The SQL editor runs the selected text, or everything, and stops at the first error. A transaction that is still open
   at the end is rolled back.
 - `DROP`, `TRUNCATE`, and `UPDATE` or `DELETE` without `WHERE` must be confirmed.
+- To delete a database, choose it and use the button next to it. The database in which the connection starts cannot be
+  deleted.
 - The history keeps the SQL you ran for 30 days, including values in it. Set `HISTORY_RETENTION_DAYS=0` to keep nothing.
 
 ## Export

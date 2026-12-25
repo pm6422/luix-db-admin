@@ -68,6 +68,7 @@ func TestExecute(t *testing.T) {
 		a.call("POST", preset+"/execute", fields{"sql": strings.Repeat("x", 4<<20)}, 422)
 		a.call("POST", "/api/connections/none/execute", fields{"sql": "SELECT 1"}, 404)
 		a.call("POST", preset+"/databases", fields{"name": "x"}, 422)
+		a.call("DELETE", preset+"/databases?name=x", nil, 422)
 	})
 
 	t.Run("history", func(t *testing.T) {

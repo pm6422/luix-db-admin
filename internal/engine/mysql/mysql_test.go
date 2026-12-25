@@ -186,6 +186,14 @@ CALL two();`)
 		if err != nil || !slices.Contains(databases, "new `db`") {
 			t.Error(databases, err)
 		}
+		drop, _ := e.DropDatabase("new `db`", false)
+		enginetest.Script(t, enginetest.Session(t, e, "", 1), engine.MySQL, drop)
+		if databases, _ := e.Databases(t.Context()); slices.Contains(databases, "new `db`") {
+			t.Error("still there")
+		}
+		if _, err := e.DropDatabase("MySQL", false); err == nil {
+			t.Error("the server needs this database")
+		}
 	})
 
 	t.Run("binary key", func(t *testing.T) {

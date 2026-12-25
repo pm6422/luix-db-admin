@@ -54,6 +54,9 @@ type Engine interface {
 	BuildChanges(ctx context.Context, ref TableRef, changes []Change) ([]BuiltChange, error)
 	// CreateDatabase returns the statement that creates a database.
 	CreateDatabase(name string) (string, error)
+	// DropDatabase returns the statement that deletes a database, with force even if programs are
+	// connected to it.
+	DropDatabase(name string, force bool) (string, error)
 	OpenSession(ctx context.Context, options SessionOptions) (Session, error)
 	// OpenSnapshot starts to read a schema. With forSQL, the values and statements are meant to be
 	// executed elsewhere; otherwise they look like those of ReadRows.

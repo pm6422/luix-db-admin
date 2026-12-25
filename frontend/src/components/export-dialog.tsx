@@ -7,11 +7,11 @@ import {
   Label,
   LoadingButton,
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@luixtech/ui";
+import { SelectList } from "@/components/select-list";
 import { errorMessage } from "@/lib/api";
 import type { Filter, Place, Sort } from "@/lib/databases";
 import { download, prepareExport, type ExportFormat } from "@/lib/export";
@@ -187,13 +187,13 @@ function Choice<T extends string>({
         <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectList>
           {(Object.keys(options) as T[]).map((key) => (
             <SelectItem key={key} value={key}>
               {options[key]}
             </SelectItem>
           ))}
-        </SelectContent>
+        </SelectList>
       </Select>
     </div>
   );

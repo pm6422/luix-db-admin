@@ -172,12 +172,17 @@ function Workspace({ connection, overview }: WorkspaceProps) {
     return name === null ? null : { database, schema, name };
   }, [saved, name, query, database, schema]);
   const activeId = active && tabId(active);
+  // The address changes a little after a tab was removed, which must not bring it back.
+  const [leaving, setLeaving] = useState<string>();
+  if (leaving !== undefined && leaving !== activeId) setLeaving(undefined);
   const tabs = useMemo(
     () =>
-      active && !saved.some((t) => tabId(t) === tabId(active))
+      active &&
+      tabId(active) !== leaving &&
+      !saved.some((t) => tabId(t) === tabId(active))
         ? [...saved, active]
         : saved,
-    [saved, active],
+    [saved, active, leaving],
   );
   // Tabs load when they are first shown.
   const [visited, setVisited] = useState<string[]>([]);
@@ -236,7 +241,22 @@ function Workspace({ connection, overview }: WorkspaceProps) {
     setSaved(rest);
     setVisited(visited.filter((v) => v !== id));
     if (tab.query) removeDraft(connection.key, tab.query);
-    if (activeId === id) show(rest[Math.min(index, rest.length - 1)], true);
+    if (activeId === id) {
+      setLeaving(id);
+      show(rest[Math.min(index, rest.length - 1)], true);
+    }
+  };
+  /** Its tables are gone, and its queries move to the default database. */
+  const dropped = (name: string) => {
+    const rest = tabs
+      .filter((t) => t.query || t.database !== name)
+      .map((t) => (t.database === name ? { ...t, database: "", schema: "" } : t));
+    setSaved(rest);
+    setVisited(visited.filter((v) => rest.some((t) => tabId(t) === v)));
+    if (active && !active.query && active.database === name) {
+      setLeaving(tabId(active));
+      show(rest.at(-1), true);
+    }
   };
   const askToClose = (tab: Tab) => {
     const message = unsavedInTab(tabId(tab));
@@ -252,6 +272,7 @@ function Workspace({ connection, overview }: WorkspaceProps) {
       active={active?.query ? null : active}
       onOpen={show}
       onNewQuery={openQuery}
+      onDropped={dropped}
     />
   );
   return (

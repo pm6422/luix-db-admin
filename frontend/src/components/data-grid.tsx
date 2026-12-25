@@ -131,7 +131,7 @@ export function DataGrid({
       onKeyDown={move}
       aria-label="Rows"
       className={cn(
-        "overflow-auto border-t border-border/60 text-xs",
+        "grid-scrollbar overflow-auto border-t border-border/60 text-xs",
         className ?? "min-h-0 flex-1",
       )}
     >

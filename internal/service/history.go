@@ -26,6 +26,7 @@ const (
 	SourceEditor         = "editor"
 	SourceRowEdit        = "row_edit"
 	SourceCreateDatabase = "create_database"
+	SourceDropDatabase   = "drop_database"
 )
 
 // HistoryEntry is one execution.

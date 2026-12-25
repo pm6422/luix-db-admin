@@ -30,6 +30,7 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var invalid *engine.InvalidError
 	var database databaseError
+	var statement *engine.StatementError
 	var confirm *service.ConfirmError
 	switch {
 	case errors.As(err, &invalid):
@@ -47,6 +48,8 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Not 502 or 504: proxies replace such answers by their own error page.
 	case errors.Is(err, context.DeadlineExceeded):
 		web.WriteError(w, http.StatusUnprocessableEntity, "TIMEOUT", "The database did not answer in time")
+	case errors.As(err, &statement) && statement.Code == "55006": // PostgreSQL: object_in_use
+		web.WriteError(w, http.StatusConflict, "IN_USE", statement.Error())
 	case errors.As(err, &database):
 		web.WriteError(w, http.StatusUnprocessableEntity, "DATABASE_ERROR", database.Error())
 	default:

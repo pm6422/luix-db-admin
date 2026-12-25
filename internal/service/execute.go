@@ -125,6 +125,11 @@ func (s *Service) Execute(ctx context.Context, user string, at Location, script 
 	entry := historyEntry{user: user, at: at, source: SourceEditor, sql: script}
 	inTransaction := false // as far as the statements show
 	for i, statement := range statements {
+		if text := strings.ToLower(statement.SQL); statement.Verb == "DROP" && strings.Contains(text, "database") {
+			s.pool.Release(at.Connection, func(database string) bool {
+				return database != target.Database && strings.Contains(text, strings.ToLower(database))
+			})
+		}
 		event := s.runStatement(ctx, session, statement)
 		event.Index = i
 		if event.Result != nil {
@@ -279,6 +284,31 @@ func (s *Service) CreateDatabase(ctx context.Context, user, key, name string) er
 		return ErrReadOnly
 	}
 	return s.write(ctx, at, historyEntry{user: user, at: at, source: SourceCreateDatabase, sql: statement},
+		func(ctx context.Context, session engine.Session) error {
+			_, err := session.Exec(ctx, statement)
+			return err
+		})
+}
+
+// DropDatabase deletes a database on the server of a connection.
+func (s *Service) DropDatabase(ctx context.Context, user, key, name string, force bool) error {
+	at := Location{Connection: key}
+	opened, target, err := s.open(ctx, key, "")
+	if err != nil {
+		return err
+	}
+	statement, err := opened.DropDatabase(name, force)
+	if err != nil {
+		return err
+	}
+	if target.ReadOnly {
+		return ErrReadOnly
+	}
+	if name == target.Database || target.Database == "" && target.Engine == engine.Postgres && name == "postgres" {
+		return engine.Invalid("This connection starts in %q. Choose another database in its settings first.", name)
+	}
+	s.pool.Release(key, func(database string) bool { return database == name })
+	return s.write(ctx, at, historyEntry{user: user, at: at, source: SourceDropDatabase, sql: statement},
 		func(ctx context.Context, session engine.Session) error {
 			_, err := session.Exec(ctx, statement)
 			return err

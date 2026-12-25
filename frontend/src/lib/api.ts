@@ -43,6 +43,12 @@ export const accountApi = {
       .then((r) => r.data),
 };
 
+/** The server's short name for a failure, e.g. IN_USE. */
+export const errorCode = (error: unknown) =>
+  axios.isAxiosError<{ error?: string }>(error)
+    ? error.response?.data?.error
+    : undefined;
+
 /** The server's message for a failed request. */
 export function errorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError<{ message?: string }>(error)) {

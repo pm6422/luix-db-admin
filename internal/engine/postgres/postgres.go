@@ -329,5 +329,13 @@ func (d *database) CreateDatabase(name string) (string, error) {
 	return "CREATE DATABASE " + (dialect{}).Quote(name), engine.CheckNewName(name, len(name) > 63)
 }
 
+func (d *database) DropDatabase(name string, force bool) (string, error) {
+	statement := "DROP DATABASE " + (dialect{}).Quote(name)
+	if force {
+		statement += " WITH (FORCE)"
+	}
+	return statement, nil
+}
+
 // IsReadOnly tells the tests whether sessions can write.
 func (d *database) IsReadOnly() bool { return d.target.ReadOnly }

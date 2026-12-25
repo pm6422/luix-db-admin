@@ -225,7 +225,26 @@ SELECT notes(), atomic(1), '\x00ff'::bytea, 0.1::float8, true, NULL, '', 1.10, '
 		if err != nil || !slices.Contains(databases, `new "db"`) {
 			t.Error(databases, err)
 		}
-		enginetest.Script(t, s, engine.Postgres, `DROP DATABASE "new ""db"""`)
+		connected := target
+		connected.Database = `new "db"`
+		other, err := Open(connected)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = other.Close() }()
+		if _, err := other.Version(t.Context()); err != nil { // stays connected
+			t.Fatal(err)
+		}
+		drop, _ := e.DropDatabase(`new "db"`, false)
+		var failure *engine.StatementError
+		if _, err := s.Run(t.Context(), engine.Statement{SQL: drop}); !errors.As(err, &failure) || failure.Code != "55006" {
+			t.Errorf("%v", err)
+		}
+		drop, _ = e.DropDatabase(`new "db"`, true)
+		enginetest.Script(t, s, engine.Postgres, drop)
+		if databases, _ := e.Databases(t.Context()); slices.Contains(databases, `new "db"`) {
+			t.Error("still there")
+		}
 	})
 
 	t.Run("sorting is not confused by names of the result", func(t *testing.T) {

@@ -18,6 +18,7 @@ const SOURCES: Record<HistoryEntry["source"], string> = {
   editor: "",
   row_edit: "Row edit",
   create_database: "New database",
+  drop_database: "Deleted database",
 };
 
 const STATUS = {

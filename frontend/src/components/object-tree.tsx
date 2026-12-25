@@ -7,7 +7,6 @@ import {
   InlineLoading,
   Input,
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -17,11 +16,14 @@ import {
   CodeSquareIcon as CodeSquareLinear,
   DownloadMinimalisticIcon as DownloadLinear,
   EyeIcon as EyeLinear,
+  TrashBinMinimalisticIcon as TrashBinMinimalisticLinear,
   Widget4Icon as Widget4Linear,
 } from "@solar-icons/react/linear";
+import { DropDatabaseDialog } from "@/components/drop-database-dialog";
 import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
 import { NewDatabaseDialog } from "@/components/new-database-dialog";
+import { SelectList } from "@/components/select-list";
 import {
   objectsQuery,
   schemasQuery,
@@ -37,6 +39,7 @@ interface ObjectTreeProps {
   active: Omit<TableRef, "connection"> | null;
   onOpen: (table: Omit<TableRef, "connection">) => void;
   onNewQuery: (place: Omit<Place, "connection">) => void;
+  onDropped: (database: string) => void;
 }
 
 export function ObjectTree({
@@ -46,12 +49,14 @@ export function ObjectTree({
   active,
   onOpen,
   onNewQuery,
+  onDropped,
 }: ObjectTreeProps) {
   // What the user chose wins; otherwise the lists follow the visible table.
   const [chosenDatabase, setDatabase] = useState<string>();
   const [chosenSchema, setSchema] = useState<string>();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
+  const [dropping, setDropping] = useState(false);
   const [exporting, setExporting] = useState(false);
   const choose = (value: string) => {
     setDatabase(value);
@@ -105,12 +110,22 @@ export function ObjectTree({
               onChange={choose}
             />
             {!readOnly && (
-              <ActionIconButton
-                label="New database"
-                onClick={() => setCreating(true)}
-              >
-                <AddCircleLinear />
-              </ActionIconButton>
+              <>
+                <ActionIconButton
+                  label="New database"
+                  onClick={() => setCreating(true)}
+                >
+                  <AddCircleLinear />
+                </ActionIconButton>
+                {/* The connection starts in overview.database, so it has to stay. */}
+                <ActionIconButton
+                  label="Delete database"
+                  disabled={!database || database === overview.database}
+                  onClick={() => setDropping(true)}
+                >
+                  <TrashBinMinimalisticLinear />
+                </ActionIconButton>
+              </>
             )}
           </div>
         )}
@@ -125,6 +140,18 @@ export function ObjectTree({
             connection={connection}
             onCreated={choose}
             onClose={() => setCreating(false)}
+          />
+        )}
+        {dropping && (
+          <DropDatabaseDialog
+            connection={connection}
+            name={database}
+            onDropped={() => {
+              setDatabase(undefined);
+              setSchema(undefined);
+              onDropped(database);
+            }}
+            onClose={() => setDropping(false)}
           />
         )}
         {overview.schemas && schemas.data && (
@@ -181,13 +208,13 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
           <SelectValue />
         </span>
       </SelectTrigger>
-      <SelectContent>
+      <SelectList>
         {all.map((option) => (
           <SelectItem key={option} value={option}>
             {option}
           </SelectItem>
         ))}
-      </SelectContent>
+      </SelectList>
     </Select>
   );
 }

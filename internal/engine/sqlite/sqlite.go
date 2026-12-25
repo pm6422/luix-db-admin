@@ -397,5 +397,9 @@ func (d *database) CreateDatabase(string) (string, error) {
 	return "", engine.Invalid("A SQLite database is a file. Add a connection to create one.")
 }
 
+func (d *database) DropDatabase(string, bool) (string, error) {
+	return "", engine.Invalid("A SQLite database is a file. Delete the file to delete the database.")
+}
+
 // IsReadOnly tells the tests whether sessions can write.
 func (d *database) IsReadOnly() bool { return d.target.ReadOnly }

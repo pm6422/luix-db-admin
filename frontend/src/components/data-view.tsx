@@ -9,7 +9,6 @@ import {
   Button,
   InlineLoading,
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -29,6 +28,7 @@ import { DataGrid, type GridRow } from "@/components/data-grid";
 import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
 import { FilterBar } from "@/components/filter-bar";
+import { SelectList } from "@/components/select-list";
 import { errorMessage } from "@/lib/api";
 import {
   isEmpty,
@@ -252,13 +252,13 @@ export function DataView({ table, tab }: DataViewProps) {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectList>
               {PAGE_SIZES.map((option) => (
                 <SelectItem key={option} value={String(option)}>
                   {option}
                 </SelectItem>
               ))}
-            </SelectContent>
+            </SelectList>
           </Select>
         </div>
       </div>

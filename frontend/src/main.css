@@ -44,3 +44,40 @@
   }
 }
 
+
+/* Always visible. macOS hides scrollbars, unless the page draws its own. */
+@utility grid-scrollbar {
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 50%, transparent)
+    transparent;
+  @supports selector(::-webkit-scrollbar) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: color-mix(in oklab, var(--muted-foreground) 50%, transparent)
+      content-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* The library hides the scrollbar of long lists and shows arrows instead. */
+.select-list [data-radix-select-viewport] {
+  @apply grid-scrollbar;
+  &::-webkit-scrollbar {
+    display: block;
+  }
+}
+.select-list > [data-slot^="select-scroll-"] {
+  display: none;
+}

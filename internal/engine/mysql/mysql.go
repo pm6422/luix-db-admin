@@ -447,5 +447,13 @@ func (d *database) CreateDatabase(name string) (string, error) {
 	return "CREATE DATABASE " + (dialect{}).Quote(name), engine.CheckNewName(name, utf8.RuneCountInString(name) > 64)
 }
 
+// DropDatabase needs no force, because MySQL does not mind connected programs.
+func (d *database) DropDatabase(name string, _ bool) (string, error) {
+	if slices.Contains([]string{"information_schema", "mysql", "performance_schema", "sys"}, strings.ToLower(name)) {
+		return "", engine.Invalid("The server needs this database")
+	}
+	return "DROP DATABASE " + (dialect{}).Quote(name), nil
+}
+
 // IsReadOnly tells the tests whether sessions can write.
 func (d *database) IsReadOnly() bool { return d.target.ReadOnly }

@@ -257,6 +257,7 @@ type Engine interface {
     Columns()        // 所有表的列名，用于补全
     BuildChanges()   // 行编辑的 SQL：带占位符的版本用于执行，带值的版本用于预览
     CreateDatabase() // 新建数据库的 SQL
+    DropDatabase()   // 删除数据库的 SQL
     OpenSession()    // SQL 编辑器、行编辑与导出查询结果使用的独立连接
     OpenSnapshot()   // 导出表和 schema 使用的只读一致性快照
     Close()
@@ -336,10 +337,12 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 - SQLite 会话打开 `foreign_keys`。SQLite 默认关闭它，删除被引用的行时会留下无效引用。
 - 历史显示当前连接最近 100 次执行，每次最多保存 20,000 个字符的 SQL。
 
-### 8.4 新建数据库
+### 8.4 新建与删除数据库
 
 - PostgreSQL、MySQL：在数据库选择框旁点击新建，只填写名称，编码等使用服务器默认值。需要其他选项时，在 SQL 编辑器里写 `CREATE DATABASE`。
 - SQLite：一个文件就是一个数据库，因此在添加连接时创建，见 5.3。
+- **删除**：必须输入库名确认。连接默认使用的库和 MySQL 的系统库不能删除，否则连接本身会失效。
+- PostgreSQL 不能删除仍有连接的库，因此删除前（包括在 SQL 编辑器里执行 `DROP DATABASE`）先关闭本程序对它的空闲连接。仍有其他程序连接时提示用户，确认后才用 `WITH (FORCE)` 强制断开。
 
 ### 8.5 导出
 
@@ -403,7 +406,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `POST /connections/{c}/rows/query`、`/rows/count` | 查询数据、精确统计行数 |
 | `POST /connections/{c}/rows/cell` | 单元格全文或二进制下载 |
 | `POST /connections/{c}/rows/preview`、`/rows/apply` | 预览、提交修改 |
-| `POST /connections/{c}/databases` | 新建数据库 |
+| `POST/DELETE /connections/{c}/databases` | 新建、删除数据库 |
 | `GET /connections/{c}/completion` | 补全用的表名和列名 |
 | `POST /connections/{c}/execute` | 执行 SQL，逐条返回结果（NDJSON） |
 | `POST /executions/{id}/cancel` | 取消执行 |

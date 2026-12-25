@@ -60,6 +60,19 @@ func (p *Pool) Get(key string, t engine.Target) (engine.Engine, error) {
 	return opened, nil
 }
 
+// Release closes the databases of a connection that match, because PostgreSQL does not delete a
+// database while a connection to it is open.
+func (p *Pool) Release(key string, match func(database string) bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for database, e := range p.entries[key] {
+		if match(database) {
+			go e.engine.Close() // may wait for running queries
+			delete(p.entries[key], database)
+		}
+	}
+}
+
 // Close closes everything that belongs to a connection. Running queries fail or finish.
 func (p *Pool) Close(key string) {
 	p.mu.Lock()

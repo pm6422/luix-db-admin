@@ -15,6 +15,7 @@ import (
 func (d databases) queryRoutes(r chi.Router) {
 	handle := func(method, path string, h handler) { r.Method(method, path, h) }
 	handle("POST", "/api/connections/{c}/databases", d.createDatabase)
+	handle("DELETE", "/api/connections/{c}/databases", d.dropDatabase)
 	handle("GET", "/api/connections/{c}/completion", d.completion)
 	handle("POST", "/api/connections/{c}/execute", d.execute)
 	handle("POST", "/api/executions/{id}/cancel", d.cancel)
@@ -41,6 +42,15 @@ func (d databases) createDatabase(w http.ResponseWriter, r *http.Request) error 
 		return databaseError{err}
 	}
 	web.WriteJSON(w, http.StatusCreated, body)
+	return nil
+}
+
+func (d databases) dropDatabase(w http.ResponseWriter, r *http.Request) error {
+	query := r.URL.Query()
+	if err := d.DropDatabase(r.Context(), user(r), connection(r), query.Get("name"), query.Get("force") == "true"); err != nil {
+		return databaseError{err}
+	}
+	web.WriteNoContent(w)
 	return nil
 }
 

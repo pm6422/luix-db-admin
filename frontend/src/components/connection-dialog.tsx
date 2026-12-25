@@ -10,7 +10,6 @@ import {
   Label,
   LoadingButton,
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -18,6 +17,7 @@ import {
   Textarea,
 } from "@luixtech/ui";
 import { ColorDot, COLORS } from "@/components/connection-badge";
+import { SelectList } from "@/components/select-list";
 import { errorMessage } from "@/lib/api";
 import {
   connectionsApi,
@@ -147,13 +147,13 @@ export function ConnectionDialog({
                 <SelectTrigger id={id} className="w-full">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectList>
                   {Object.entries(ENGINE_LABELS).map(([value, label]) => (
                     <SelectItem key={value} value={value}>
                       {label}
                     </SelectItem>
                   ))}
-                </SelectContent>
+                </SelectList>
               </Select>
             )}
           </Field>
@@ -288,13 +288,13 @@ export function ConnectionDialog({
                     <SelectTrigger id={id} className="w-full">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectList>
                       {Object.entries(TLS_LABELS).map(([value, label]) => (
                         <SelectItem key={value} value={value}>
                           {label}
                         </SelectItem>
                       ))}
-                    </SelectContent>
+                    </SelectList>
                   </Select>
                 )}
               </Field>
