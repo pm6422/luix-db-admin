@@ -293,6 +293,8 @@ SELECT notes(), atomic(1), '\x00ff'::bytea, 0.1::float8, true, NULL, '', 1.10, '
 		}
 	})
 
+	t.Run("export", func(t *testing.T) { testExport(t, c, target, e) })
+
 	t.Run("wrong password", func(t *testing.T) {
 		wrong := target
 		wrong.Password = "secret-guess"

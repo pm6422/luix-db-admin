@@ -39,6 +39,8 @@ type Session interface {
 	Run(ctx context.Context, statement Statement) (*Result, error)
 	// Exec executes a statement of BuildChanges and returns the number of rows it matched.
 	Exec(ctx context.Context, sql string, args ...any) (int64, error)
+	// Stream passes all rows of one statement on, which cannot write. It calls begin once before.
+	Stream(ctx context.Context, sql string, begin func([]ResultColumn) error, row func([]Value) error) error
 	InTransaction(ctx context.Context) bool
 	// Close rolls back an open transaction.
 	Close() error
@@ -134,6 +136,9 @@ func LineAt(sql string, position int) int {
 	}
 	return line
 }
+
+// ErrNoRows means that a statement returns nothing that could be exported.
+var ErrNoRows = Invalid("This statement does not return rows")
 
 // ErrConflict means that a row is no longer as the user saw it.
 var ErrConflict = errors.New("the row has changed")

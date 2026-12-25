@@ -6,9 +6,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"modernc.org/sqlite"
 
@@ -40,6 +42,7 @@ func authorize(action sqlite.AuthorizerActionCode, _, _, _, _ string) sqlite.Aut
 type database struct {
 	engine.Reader
 	db     *sql.DB
+	conn   engine.Querier // db, or the connection of a snapshot
 	target engine.Target
 }
 
@@ -58,13 +61,13 @@ func Open(t engine.Target) (engine.Engine, error) {
 		return nil, err
 	}
 	engine.LimitPool(db)
-	d := &database{db: db, target: t}
+	d := &database{db: db, conn: db, target: t}
 	d.Reader = engine.Reader{Dialect: dialect{}, Describe: d.Table, Query: d.query}
 	return d, nil
 }
 
 func (d *database) query(ctx context.Context, query string, args []any, scan func(*sql.Rows) error) error {
-	return engine.Each(ctx, d.db, query, args, scan)
+	return engine.Each(ctx, d.conn, query, args, scan)
 }
 
 func (d *database) Close() error { return d.db.Close() }
@@ -122,7 +125,7 @@ func (d *database) Table(ctx context.Context, ref engine.TableRef) (*engine.Tabl
 			}
 			c.Nullable, c.PrimaryKey, c.Base = !notNull, position > 0, affinity(c.Type)
 			c.Extra = map[int]string{2: "GENERATED ALWAYS VIRTUAL", 3: "GENERATED ALWAYS STORED"}[hidden]
-			c.ReadOnly = hidden != 0
+			c.ReadOnly, c.Computed = hidden != 0, hidden != 0
 			if position > 0 {
 				primary[position] = c.Name
 			}
@@ -350,6 +353,28 @@ func (q dialect) Same(c engine.Column, v engine.Value, arg func(any) string) str
 		return name + " IN (" + arg(number) + ", " + arg(v.Data) + ")"
 	}
 	return name + " = " + arg(v.Data)
+}
+
+func (q dialect) Exact(c engine.Column) string { return q.Raw(c) }
+
+// Write follows the type of the value, not of the column, because SQLite stores any type anywhere.
+func (q dialect) Write(_ engine.Column, v any) string {
+	switch v := v.(type) {
+	case string:
+		if strings.ContainsRune(v, 0) || !utf8.ValidString(v) { // ends a script, or is changed by editors
+			return fmt.Sprintf("CAST(x'%x' AS TEXT)", v)
+		}
+	case float64:
+		if math.IsInf(v, 0) {
+			return map[bool]string{true: "9e999", false: "-9e999"}[v > 0]
+		}
+	}
+	return q.Literal(v)
+}
+
+func (dialect) IsBinary(_ engine.Column, v any) bool {
+	_, binary := v.([]byte)
+	return binary
 }
 
 func (dialect) Literal(v any) string {

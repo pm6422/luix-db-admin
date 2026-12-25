@@ -168,6 +168,9 @@ func (s *Service) runStatement(ctx context.Context, session engine.Session, stat
 	event.DurationMs = time.Since(begin).Milliseconds()
 	if err == nil {
 		event.Result = result
+		if len(result.Sets) > 0 {
+			event.SQL = statement.SQL // complete, because the result can be exported
+		}
 		return event
 	}
 	var failure *engine.StatementError

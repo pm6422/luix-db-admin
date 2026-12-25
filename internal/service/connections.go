@@ -80,6 +80,7 @@ type Service struct {
 	retention time.Duration // of the history
 	mu        sync.Mutex
 	running   map[string]execution // by id
+	exports   map[string]*Export   // by id, until they are downloaded
 }
 
 // New sets up the service.
@@ -90,13 +91,16 @@ func New(cfg config.Config, db *sql.DB) (*Service, error) {
 	}
 	return &Service{
 		queries: store.New(db), crypto: secrets, pool: pool.New(), presets: cfg.Connections, timeout: cfg.QueryTimeout,
-		maxRows: cfg.QueryMaxRows, retention: cfg.HistoryKept, running: map[string]execution{},
+		maxRows: cfg.QueryMaxRows, retention: cfg.HistoryKept, running: map[string]execution{}, exports: map[string]*Export{},
 		files: files{roots: cfg.SQLiteRoots, own: cfg.DBPath},
 	}, nil
 }
 
 // Close closes all databases.
-func (s *Service) Close() { s.pool.CloseAll() }
+func (s *Service) Close() {
+	s.closeExports()
+	s.pool.CloseAll()
+}
 
 // List returns all connections, those from the environment first.
 func (s *Service) List(ctx context.Context) ([]Connection, error) {

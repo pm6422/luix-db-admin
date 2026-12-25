@@ -55,6 +55,9 @@ type Engine interface {
 	// CreateDatabase returns the statement that creates a database.
 	CreateDatabase(name string) (string, error)
 	OpenSession(ctx context.Context, options SessionOptions) (Session, error)
+	// OpenSnapshot starts to read a schema. With forSQL, the values and statements are meant to be
+	// executed elsewhere; otherwise they look like those of ReadRows.
+	OpenSnapshot(ctx context.Context, schema string, forSQL bool) (Snapshot, error)
 	Close() error
 }
 
@@ -112,6 +115,7 @@ type Column struct {
 	PrimaryKey bool    `json:"primaryKey"`
 	Binary     bool    `json:"binary"`
 	ReadOnly   bool    `json:"readOnly"` // computed by the database, or not editable here
+	Computed   bool    `json:"-"`        // from other columns
 	// Base is the type without length or precision, as the engine needs it for comparisons.
 	Base string `json:"-"`
 }

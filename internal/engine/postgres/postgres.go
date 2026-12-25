@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -17,6 +18,7 @@ import (
 type database struct {
 	engine.Reader
 	db     *sql.DB
+	conn   engine.Querier // db, or the connection of a snapshot
 	target engine.Target
 }
 
@@ -55,13 +57,13 @@ func Open(t engine.Target) (engine.Engine, error) {
 	config.RuntimeParams["default_transaction_read_only"] = "on" // browsing never writes, not even through a view
 	db := stdlib.OpenDB(*config)
 	engine.LimitPool(db)
-	d := &database{db: db, target: t}
+	d := &database{db: db, conn: db, target: t}
 	d.Reader = engine.Reader{Dialect: dialect{}, Describe: d.Table, Query: d.query}
 	return d, nil
 }
 
 func (d *database) query(ctx context.Context, query string, args []any, scan func(*sql.Rows) error) error {
-	return engine.Each(ctx, d.db, query, args, scan)
+	return engine.Each(ctx, d.conn, query, args, scan)
 }
 
 func (d *database) Close() error { return d.db.Close() }
@@ -157,6 +159,7 @@ func (d *database) Table(ctx context.Context, ref engine.TableRef) (*engine.Tabl
 				c.Extra = "GENERATED ALWAYS AS (" + *c.Default + ")" + map[string]string{"s": " STORED", "v": " VIRTUAL"}[generated]
 				c.Default = nil
 			}
+			c.Computed = generated != ""
 			c.ReadOnly = identity == "a" || generated != ""
 			t.Columns = append(t.Columns, c)
 			return nil
@@ -220,94 +223,6 @@ func (d *database) Table(ctx context.Context, ref engine.TableRef) (*engine.Tabl
 	}
 	t.SetKey()
 	return t, nil
-}
-
-// DDL is put together from the catalog, because PostgreSQL has no function for tables.
-func (d *database) DDL(ctx context.Context, ref engine.TableRef) (engine.DDL, error) {
-	t, err := d.Table(ctx, ref)
-	if err != nil {
-		return engine.DDL{}, err
-	}
-	oid, _, err := d.find(ctx, ref)
-	if err != nil {
-		return engine.DDL{}, err
-	}
-	var q dialect
-	name := q.Quote(ref.Schema) + "." + q.Quote(ref.Name)
-	one := func(query string) (string, error) {
-		values, err := d.Query.Strings(ctx, query, oid)
-		return strings.Join(values, "\n"), err
-	}
-
-	var sqlText strings.Builder
-	ddl := engine.DDL{}
-	switch t.Kind {
-	case engine.KindView, engine.KindMaterializedView:
-		body, err := one(`SELECT pg_get_viewdef($1::bigint::oid, true)`)
-		if err != nil {
-			return ddl, err
-		}
-		fmt.Fprintf(&sqlText, "CREATE %s %s AS\n%s\n", map[string]string{engine.KindView: "VIEW", engine.KindMaterializedView: "MATERIALIZED VIEW"}[t.Kind], name, body)
-	default:
-		var lines []string
-		for _, c := range t.Columns {
-			line := q.Quote(c.Name) + " " + c.Type
-			if c.Extra != "" {
-				line += " " + c.Extra
-			}
-			if c.Default != nil {
-				line += " DEFAULT " + *c.Default
-			}
-			if !c.Nullable {
-				line += " NOT NULL"
-			}
-			lines = append(lines, line)
-		}
-		constraints, err := d.Query.Strings(ctx, `SELECT 'CONSTRAINT ' || quote_ident(conname) || ' ' || pg_get_constraintdef(oid, true)
-			FROM pg_catalog.pg_constraint WHERE conrelid = $1::bigint::oid AND contype IN ('p', 'u', 'f', 'c', 'x')
-			ORDER BY position(contype::text IN 'pucxf'), conname`, oid)
-		if err != nil {
-			return ddl, err
-		}
-		lines = append(lines, constraints...)
-		partition, err := one(`SELECT COALESCE(' PARTITION BY ' || pg_get_partkeydef($1::bigint::oid), '')`)
-		if err != nil {
-			return ddl, err
-		}
-		fmt.Fprintf(&sqlText, "CREATE TABLE %s (\n    %s\n)%s;\n", name, strings.Join(lines, ",\n    "), partition)
-		special, err := one(`SELECT 'x' FROM pg_catalog.pg_class WHERE oid = $1::bigint::oid AND (relispartition OR relkind IN ('p', 'f')
-			OR reloptions IS NOT NULL OR relrowsecurity OR EXISTS (SELECT 1 FROM pg_catalog.pg_inherits WHERE inhrelid = $1::bigint::oid))`)
-		if err != nil {
-			return ddl, err
-		}
-		if ddl.Note = "Put together from the catalog. Triggers, permissions and column collations are not included."; special != "" {
-			ddl.Note += " This table also uses partitions, inheritance, storage options, row security or a foreign server, which are not shown completely."
-		}
-	}
-	// Indexes that belong to a constraint are created with it.
-	indexes, err := one(`SELECT pg_get_indexdef(i.indexrelid) || ';' FROM pg_catalog.pg_index i WHERE i.indrelid = $1::bigint::oid
-		AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint k WHERE k.conindid = i.indexrelid AND k.contype IN ('p', 'u', 'x')) ORDER BY 1`)
-	if err != nil {
-		return ddl, err
-	}
-	if indexes != "" {
-		sqlText.WriteString("\n" + indexes + "\n")
-	}
-	comments := ""
-	if t.Comment != "" {
-		kind := strings.ToUpper(strings.ReplaceAll(t.Kind, "_", " "))
-		comments += fmt.Sprintf("COMMENT ON %s %s IS %s;\n", kind, name, literal(t.Comment))
-	}
-	for _, c := range t.Columns {
-		if c.Comment != "" {
-			comments += fmt.Sprintf("COMMENT ON COLUMN %s.%s IS %s;\n", name, q.Quote(c.Name), literal(c.Comment))
-		}
-	}
-	if comments != "" {
-		sqlText.WriteString("\n" + comments)
-	}
-	ddl.SQL = sqlText.String()
-	return ddl, nil
 }
 
 func literal(s string) string {
@@ -377,6 +292,26 @@ func (q dialect) Same(c engine.Column, v engine.Value, arg func(any) string) str
 	}
 	return q.Raw(c) + " = " + arg(v.Data)
 }
+
+func (q dialect) Exact(c engine.Column) string { return q.Raw(c) }
+
+var decimal = regexp.MustCompile(`^-?\d+(\.\d+)?$`)
+
+func (dialect) Write(c engine.Column, v any) string {
+	text := engine.NewValue(v, false).Data
+	switch c.Base {
+	case "smallint", "integer", "bigint", "numeric":
+		if decimal.MatchString(text) { // not NaN
+			return text
+		}
+	}
+	if c.Binary {
+		text = bytea(text)
+	}
+	return literal(text)
+}
+
+func (dialect) IsBinary(c engine.Column, _ any) bool { return c.Binary }
 
 func (dialect) Literal(v any) string { return literal(fmt.Sprint(v)) }
 

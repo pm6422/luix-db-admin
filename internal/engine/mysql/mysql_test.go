@@ -229,6 +229,8 @@ CALL two();`)
 		}
 	})
 
+	t.Run("export", func(t *testing.T) { testExport(t, c, target, e) })
+
 	t.Run("wrong password", func(t *testing.T) {
 		wrong := target
 		wrong.Password = "secret-guess"

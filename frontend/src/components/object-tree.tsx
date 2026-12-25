@@ -15,10 +15,12 @@ import {
 import {
   AddCircleIcon as AddCircleLinear,
   CodeSquareIcon as CodeSquareLinear,
+  DownloadMinimalisticIcon as DownloadLinear,
   EyeIcon as EyeLinear,
   Widget4Icon as Widget4Linear,
 } from "@solar-icons/react/linear";
 import { ErrorText } from "@/components/error-text";
+import { ExportDialog } from "@/components/export-dialog";
 import { NewDatabaseDialog } from "@/components/new-database-dialog";
 import {
   objectsQuery,
@@ -50,6 +52,7 @@ export function ObjectTree({
   const [chosenSchema, setSchema] = useState<string>();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const choose = (value: string) => {
     setDatabase(value);
     setSchema(undefined);
@@ -75,15 +78,24 @@ export function ObjectTree({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2 p-2">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => onNewQuery({ database, schema })}
-          className="w-full"
-        >
-          <CodeSquareLinear size={16} />
-          New Query
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onNewQuery({ database, schema })}
+            className="flex-1"
+          >
+            <CodeSquareLinear size={16} />
+            New Query
+          </Button>
+          <ActionIconButton
+            label={overview.schemas ? "Export schema" : "Export database"}
+            disabled={overview.schemas ? !schema : overview.databases && !database}
+            onClick={() => setExporting(true)}
+          >
+            <DownloadLinear />
+          </ActionIconButton>
+        </div>
         {overview.databases && (
           <div className="flex items-center gap-1">
             <Picker
@@ -101,6 +113,12 @@ export function ObjectTree({
               </ActionIconButton>
             )}
           </div>
+        )}
+        {exporting && (
+          <ExportDialog
+            source={{ place: { connection, database, schema } }}
+            onClose={() => setExporting(false)}
+          />
         )}
         {creating && (
           <NewDatabaseDialog

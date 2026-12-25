@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -24,6 +25,9 @@ type database struct {
 	// Separate, because all connections of db may be busy with the queries to stop.
 	killer *sql.DB
 	target engine.Target
+	// The connection of a snapshot, instead of one from db.
+	conn *sql.Conn
+	id   int64
 }
 
 func configure(t engine.Target) (*mysql.Config, error) {
@@ -62,6 +66,10 @@ func Open(t engine.Target) (engine.Engine, error) {
 // query also stops the query on the server when ctx ends: the driver only drops the connection,
 // after which MySQL would carry on.
 func (d *database) query(ctx context.Context, query string, args []any, scan func(*sql.Rows) error) error {
+	if d.conn != nil {
+		_, err := d.stoppable(ctx, d.id, func() error { return engine.Each(ctx, d.conn, query, args, scan) })
+		return err
+	}
 	conn, err := d.db.Conn(ctx)
 	if err != nil {
 		return err
@@ -160,6 +168,7 @@ func (d *database) Table(ctx context.Context, ref engine.TableRef) (*engine.Tabl
 			if generation != "" {
 				c.Extra += " AS (" + generation + ")"
 			}
+			c.Computed = generation != ""
 			c.ReadOnly = generation != "" || isGeometry(c.Base) // the text of a geometry lacks its reference system
 			t.Columns = append(t.Columns, c)
 			return nil
@@ -373,6 +382,33 @@ func (q dialect) Same(c engine.Column, v engine.Value, arg func(any) string) str
 }
 
 var escapes = strings.NewReplacer(`\`, `\\`, "'", "''", "\x00", `\0`)
+
+// Exact returns geometries as MySQL stores them, and float with all digits instead of six.
+func (q dialect) Exact(c engine.Column) string {
+	switch {
+	case isGeometry(c.Base):
+		return "t." + q.Quote(c.Name)
+	case c.Base == "float":
+		return "CAST(t." + q.Quote(c.Name) + " + 0e0 AS CHAR)"
+	}
+	return q.Raw(c)
+}
+
+func (q dialect) Write(c engine.Column, v any) string {
+	text := engine.NewValue(v, false).Data
+	switch {
+	case c.Binary || isGeometry(c.Base):
+		return fmt.Sprintf("x'%x'", text)
+	case strings.HasSuffix(c.Base, "int") || slices.Contains([]string{"decimal", "float", "double", "bit", "year"}, c.Base):
+		return text
+	}
+	return "'" + scriptEscapes.Replace(text) + "'"
+}
+
+func (dialect) IsBinary(c engine.Column, _ any) bool { return c.Binary }
+
+// The mysql client changes line breaks of a script, also inside of text.
+var scriptEscapes = strings.NewReplacer(`\`, `\\`, "'", "''", "\x00", `\0`, "\n", `\n`, "\r", `\r`, "\x1a", `\Z`)
 
 func (dialect) Literal(v any) string {
 	switch v := v.(type) {

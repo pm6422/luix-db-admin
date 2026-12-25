@@ -116,7 +116,7 @@ export default function QueryView({
     setConfirm(undefined);
 
     // Thousands of short statements must not draw the page thousands of times.
-    const state: Execution = { running: true, total: 0, results: [] };
+    const state: Execution = { place: at, running: true, total: 0, results: [] };
     let frame = 0;
     const show = () => {
       frame = 0;

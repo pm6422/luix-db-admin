@@ -68,6 +68,7 @@ func NewRouter(deps Deps) http.Handler {
 			accounts.RegisterAuthenticatedRoutes(r)
 			databases{deps.Service}.routes(r)
 			databases{deps.Service}.queryRoutes(r)
+			databases{deps.Service}.exportRoutes(r)
 		})
 	})
 

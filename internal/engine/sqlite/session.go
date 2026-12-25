@@ -38,14 +38,7 @@ func (s *session) Run(ctx context.Context, statement engine.Statement) (*engine.
 		return nil, translate(ctx, err)
 	}
 	if dates && !statement.Writes && slices.Contains([]string{"SELECT", "VALUES", "WITH"}, statement.Verb) {
-		// The driver turns text in date columns into times. It leaves the results of expressions alone.
-		names, values := make([]string, len(set.Columns)), make([]string, len(set.Columns))
-		for i := range set.Columns {
-			names[i] = "c" + strconv.Itoa(i)
-			values[i] = "+c" + strconv.Itoa(i)
-		}
-		wrapped := "WITH _q(" + strings.Join(names, ", ") + ") AS (" + statement.SQL + "\n) SELECT " + strings.Join(values, ", ") + " FROM _q"
-		if set, _, err = s.read(ctx, wrapped, set.Columns); err != nil {
+		if set, _, err = s.read(ctx, undated(statement.SQL, len(set.Columns)), set.Columns); err != nil {
 			return nil, translate(ctx, err)
 		}
 	}
@@ -63,6 +56,17 @@ func (s *session) Run(ctx context.Context, statement engine.Statement) (*engine.
 		result.Affected = &affected
 	}
 	return result, nil
+}
+
+// undated wraps a query, because the driver turns text in date columns into times. It leaves the
+// results of expressions alone.
+func undated(query string, columns int) string {
+	names, values := make([]string, columns), make([]string, columns)
+	for i := range columns {
+		names[i] = "c" + strconv.Itoa(i)
+		values[i] = "+c" + strconv.Itoa(i)
+	}
+	return "WITH _q(" + strings.Join(names, ", ") + ") AS (" + query + "\n) SELECT " + strings.Join(values, ", ") + " FROM _q"
 }
 
 // read runs a query. It stops early when there are date columns, unless the columns are given.
@@ -109,6 +113,52 @@ func (s *session) read(ctx context.Context, query string, columns []engine.Resul
 		set.Add(cells)
 	}
 	return set, dates, rows.Err()
+}
+
+func (s *session) Stream(ctx context.Context, query string, begin func([]engine.ResultColumn) error, row func([]engine.Value) error) error {
+	if !s.readOnly {
+		return engine.Invalid("Only a read-only session can stream")
+	}
+	set, dates, err := s.read(ctx, query, nil) // only for the columns and the first rows
+	if err != nil {
+		return translate(ctx, err)
+	}
+	if set == nil {
+		return engine.ErrNoRows
+	}
+	if dates {
+		query = undated(query, len(set.Columns))
+	}
+	if err := begin(set.Columns); err != nil {
+		return err
+	}
+	rows, err := s.conn.QueryContext(ctx, query)
+	if err != nil {
+		return translate(ctx, err)
+	}
+	defer rows.Close()
+	raw := make([]any, len(set.Columns))
+	targets := make([]any, len(raw))
+	for i := range raw {
+		targets[i] = &raw[i]
+	}
+	values := make([]engine.Value, len(raw))
+	for rows.Next() {
+		if err := rows.Scan(targets...); err != nil {
+			return translate(ctx, err)
+		}
+		for i, v := range raw {
+			_, binary := v.([]byte)
+			values[i] = engine.NewValue(v, binary)
+		}
+		if err := row(values); err != nil {
+			return err
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return translate(ctx, err)
+	}
+	return nil
 }
 
 func (s *session) Exec(ctx context.Context, query string, args ...any) (int64, error) {

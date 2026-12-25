@@ -39,7 +39,10 @@ func (d *database) OpenSession(ctx context.Context, options engine.SessionOption
 	if s.conn, err = s.db.Conn(ctx); err == nil {
 		err = s.conn.QueryRowContext(ctx, "SELECT CONNECTION_ID()").Scan(&s.id)
 	}
-	setting := "sql_select_limit = " + strconv.Itoa(options.MaxRows+1) // the server stops by itself
+	setting := "sql_select_limit = DEFAULT"
+	if options.MaxRows > 0 {
+		setting = "sql_select_limit = " + strconv.Itoa(options.MaxRows+1) // the server stops by itself
+	}
 	if options.Edit {
 		setting = "sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'STRICT_ALL_TABLES')" // never shorten a value silently
 	}
@@ -73,12 +76,8 @@ func (s *session) Run(ctx context.Context, statement engine.Statement) (*engine.
 	result := &engine.Result{Sets: []engine.ResultSet{}, Notices: []string{}}
 	err := s.do(ctx, func() error {
 		if s.database.target.ReadOnly {
-			// Only the setting of the session stops statements like DROP TABLE, which first end the
-			// transaction. It is repeated, because the statement before may have changed it.
-			for _, query := range []string{"SET SESSION TRANSACTION READ ONLY", "START TRANSACTION READ ONLY"} {
-				if err := s.exec(ctx, query); err != nil {
-					return err
-				}
+			if err := s.protect(ctx); err != nil {
+				return err
 			}
 		}
 		if err := s.read(ctx, statement.SQL, result); err != nil {
@@ -107,6 +106,74 @@ func (s *session) Run(ctx context.Context, statement engine.Statement) (*engine.
 	return result, nil
 }
 
+// protect starts a transaction in which the next statement cannot write. Only the setting of the
+// session stops statements like DROP TABLE, which first end the transaction. It is repeated,
+// because the statement before may have changed it.
+func (s *session) protect(ctx context.Context) error {
+	if err := s.exec(ctx, "SET SESSION TRANSACTION READ ONLY"); err != nil {
+		return err
+	}
+	return s.exec(ctx, "START TRANSACTION READ ONLY")
+}
+
+func (s *session) Stream(ctx context.Context, query string, begin func([]engine.ResultColumn) error, row func([]engine.Value) error) error {
+	return s.do(ctx, func() error {
+		if err := s.exec(ctx, "SET SESSION sql_select_limit = DEFAULT"); err != nil {
+			return err
+		}
+		if err := s.protect(ctx); err != nil {
+			return err
+		}
+		rows, err := s.conn.QueryContext(ctx, query)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		columns, binary, err := describe(rows)
+		if err != nil {
+			return err
+		}
+		if len(columns) == 0 {
+			return engine.ErrNoRows
+		}
+		if err := begin(columns); err != nil {
+			return err
+		}
+		raw := make([]any, len(columns))
+		targets := make([]any, len(columns))
+		for i := range raw {
+			targets[i] = &raw[i]
+		}
+		values := make([]engine.Value, len(columns))
+		for rows.Next() {
+			if err := rows.Scan(targets...); err != nil {
+				return err
+			}
+			for i, v := range raw {
+				values[i] = engine.NewValue(number(v), binary[i])
+			}
+			if err := row(values); err != nil {
+				return err
+			}
+		}
+		return rows.Err()
+	})
+}
+
+func describe(rows *sql.Rows) (columns []engine.ResultColumn, binary []bool, err error) {
+	types, err := rows.ColumnTypes()
+	if err != nil {
+		return nil, nil, err
+	}
+	columns, binary = make([]engine.ResultColumn, len(types)), make([]bool, len(types))
+	for i, t := range types {
+		kind := t.DatabaseTypeName()
+		columns[i] = engine.ResultColumn{Name: t.Name(), Type: strings.ToLower(kind)}
+		binary[i] = strings.HasSuffix(kind, "BLOB") || strings.HasSuffix(kind, "BINARY") || kind == "BIT" || kind == "GEOMETRY"
+	}
+	return columns, binary, nil
+}
+
 func (s *session) read(ctx context.Context, query string, result *engine.Result) error {
 	rows, err := s.conn.QueryContext(ctx, query)
 	if err != nil {
@@ -114,21 +181,14 @@ func (s *session) read(ctx context.Context, query string, result *engine.Result)
 	}
 	defer rows.Close()
 	for { // a procedure can return several results
-		types, err := rows.ColumnTypes()
+		columns, binary, err := describe(rows)
 		if err != nil {
 			return err
 		}
-		if len(types) > 0 {
-			columns := make([]engine.ResultColumn, len(types))
-			binary := make([]bool, len(types))
-			for i, t := range types {
-				kind := t.DatabaseTypeName()
-				columns[i] = engine.ResultColumn{Name: t.Name(), Type: strings.ToLower(kind)}
-				binary[i] = strings.HasSuffix(kind, "BLOB") || strings.HasSuffix(kind, "BINARY") || kind == "BIT" || kind == "GEOMETRY"
-			}
+		if len(columns) > 0 {
 			set := engine.NewResultSet(columns, s.maxRows)
-			values := make([]any, len(types))
-			targets := make([]any, len(types))
+			values := make([]any, len(columns))
+			targets := make([]any, len(columns))
 			for i := range values {
 				targets[i] = &values[i]
 			}

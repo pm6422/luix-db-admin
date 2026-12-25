@@ -18,6 +18,7 @@ import {
   AddCircleIcon as AddCircleLinear,
   AltArrowLeftIcon as AltArrowLeftLinear,
   AltArrowRightIcon as AltArrowRightLinear,
+  DownloadMinimalisticIcon as DownloadLinear,
   FilterIcon as FilterLinear,
   RestartIcon as RestartLinear,
 } from "@solar-icons/react/linear";
@@ -26,6 +27,7 @@ import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { ChangesDialog } from "@/components/changes-dialog";
 import { DataGrid, type GridRow } from "@/components/data-grid";
 import { ErrorText } from "@/components/error-text";
+import { ExportDialog } from "@/components/export-dialog";
 import { FilterBar } from "@/components/filter-bar";
 import { errorMessage } from "@/lib/api";
 import {
@@ -96,6 +98,9 @@ export function DataView({ table, tab }: DataViewProps) {
   const [staged, setStaged] = useState<Staged | null>(null);
   const [open, setOpen] = useState<OpenCell | null>(null);
   const [reviewing, setReviewing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const { data: objects } = useQuery(objectsQuery(table));
+  const object = objects?.find((o) => o.name === table.name);
   // Rows stay as they are while there are changes, because these belong to positions.
   const data = staged?.base ?? rows.data;
   const pending = useMemo(() => (staged ? toChanges(staged) : []), [staged]);
@@ -201,9 +206,15 @@ export function DataView({ table, tab }: DataViewProps) {
             <AddCircleLinear />
           </ActionIconButton>
         )}
+        <ActionIconButton
+          label="Export"
+          disabled={!columns || locked}
+          onClick={() => setExporting(true)}
+        >
+          <DownloadLinear />
+        </ActionIconButton>
         <Total
-          table={table}
-          filtered={filters.length > 0}
+          estimate={filters.length ? null : object?.estimatedRows}
           count={counting ? count.data : undefined}
           counting={count.isFetching}
           error={counting ? count.error : null}
@@ -307,6 +318,18 @@ export function DataView({ table, tab }: DataViewProps) {
       {open && (
         <CellDialog table={table} open={open} onClose={() => setOpen(null)} />
       )}
+      {exporting && (
+        <ExportDialog
+          source={{
+            place: table,
+            name: table.name,
+            isView: object?.kind.endsWith("view"),
+            filters,
+            sort,
+          }}
+          onClose={() => setExporting(false)}
+        />
+      )}
       {reviewing && (
         <ChangesDialog
           table={table}
@@ -381,8 +404,7 @@ function setEdit(
 }
 
 interface TotalProps {
-  table: TableRef;
-  filtered: boolean;
+  estimate?: number | null;
   count?: number;
   counting: boolean;
   error: unknown;
@@ -391,17 +413,12 @@ interface TotalProps {
 
 /** The estimate of the database, or the exact number after it was asked for. */
 function Total({
-  table,
-  filtered,
+  estimate,
   count,
   counting,
   error,
   onCount,
 }: TotalProps) {
-  const { data: objects } = useQuery(objectsQuery(table));
-  const estimate = filtered
-    ? null
-    : objects?.find((o) => o.name === table.name)?.estimatedRows;
   if (count !== undefined) {
     return (
       <span className="text-muted-foreground tabular-nums">

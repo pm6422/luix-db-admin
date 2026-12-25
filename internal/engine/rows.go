@@ -136,6 +136,12 @@ type Dialect interface {
 	Identify(c Column, key string, arg func(any) string) (string, error)
 	// Same is true if the column still has exactly the value that was shown.
 	Same(c Column, v Value, arg func(any) string) string
+	// Exact is like Raw, but Write can restore the value from it without any loss.
+	Exact(c Column) string
+	// Write is the literal for a value of Exact that is not NULL.
+	Write(c Column, v any) string
+	// IsBinary tells whether a value of Raw is bytes instead of text.
+	IsBinary(c Column, v any) bool
 	// Literal writes an argument, for reading only.
 	Literal(v any) string
 	// Placeholder is the n-th placeholder, starting with 1.
@@ -147,6 +153,8 @@ type Reader struct {
 	Dialect  Dialect
 	Describe func(ctx context.Context, ref TableRef) (*Table, error)
 	Query    QueryFunc
+	// Unqualified leaves the schema out of INSERT statements, so that they work in any database.
+	Unqualified bool
 }
 
 // builder collects a query and its arguments.
@@ -203,6 +211,30 @@ func (r *Reader) condition(b *builder, c Column, op, value string) error {
 	return nil
 }
 
+// order puts the key last, so that rows with equal values keep their place between pages.
+func (r *Reader) order(b *builder, t *Table, sorts []Sort, key []Column) error {
+	var order []string
+	sorted := map[string]bool{}
+	for _, s := range sorts {
+		if _, err := t.Column(s.Column); err != nil {
+			return err
+		}
+		if !sorted[s.Column] {
+			sorted[s.Column] = true
+			order = append(order, "t."+r.Dialect.Quote(s.Column)+map[bool]string{true: " DESC", false: ""}[s.Desc])
+		}
+	}
+	for _, c := range key {
+		if !sorted[c.Name] {
+			order = append(order, "t."+r.Dialect.Quote(c.Name))
+		}
+	}
+	if len(order) > 0 {
+		b.WriteString(" ORDER BY " + strings.Join(order, ", "))
+	}
+	return nil
+}
+
 // ReadRows reads one page.
 func (r *Reader) ReadRows(ctx context.Context, q RowQuery) (*RowSet, error) {
 	t, err := r.Describe(ctx, q.Table)
@@ -223,25 +255,8 @@ func (r *Reader) ReadRows(ctx context.Context, q RowQuery) (*RowSet, error) {
 		return nil, err
 	}
 
-	// The key comes last, so that rows with equal values keep their place between pages.
-	var order []string
-	sorted := map[string]bool{}
-	for _, s := range q.Sort {
-		if _, err := t.Column(s.Column); err != nil {
-			return nil, err
-		}
-		if !sorted[s.Column] {
-			sorted[s.Column] = true
-			order = append(order, "t."+r.Dialect.Quote(s.Column)+map[bool]string{true: " DESC", false: ""}[s.Desc])
-		}
-	}
-	for _, c := range t.Key {
-		if !sorted[c.Name] {
-			order = append(order, "t."+r.Dialect.Quote(c.Name))
-		}
-	}
-	if len(order) > 0 {
-		b.WriteString(" ORDER BY " + strings.Join(order, ", "))
+	if err := r.order(b, t, q.Sort, t.Key); err != nil {
+		return nil, err
 	}
 	fmt.Fprintf(b, " LIMIT %d OFFSET %d", q.Limit+1, q.Offset) // one more shows whether there is a next page
 

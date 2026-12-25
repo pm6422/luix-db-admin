@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
-import { cn } from "@luixtech/ui";
+import { ActionIconButton, cn } from "@luixtech/ui";
+import { DownloadMinimalisticIcon as DownloadLinear } from "@solar-icons/react/linear";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { DataGrid } from "@/components/data-grid";
+import { ExportDialog } from "@/components/export-dialog";
+import type { Place } from "@/lib/databases";
 import type {
   Ended,
   ResultSet,
@@ -17,6 +20,8 @@ export const countRows = (n: number) =>
   `${number.format(n)} ${n === 1 ? "row" : "rows"}`;
 
 export interface Execution {
+  /** Where it ran. */
+  place: Place;
   running: boolean;
   /** Number of statements. */
   total: number;
@@ -30,7 +35,8 @@ const isQuiet = (r: StatementResult) =>
   !r.error && !r.sets?.length && !r.notices?.length;
 
 export function QueryResults({ execution }: { execution: Execution }) {
-  const { running, total, results, end, error } = execution;
+  const { place, running, total, results, end, error } = execution;
+  const [exporting, setExporting] = useState<string>();
   const [open, setOpen] = useState<OpenCell | null>(null);
   const quiet = results.length > MAX_LISTED ? results.filter(isQuiet).length : 0;
   const listed = quiet ? results.filter((r) => !isQuiet(r)) : results;
@@ -63,6 +69,16 @@ export function QueryResults({ execution }: { execution: Execution }) {
                 `${countRows(result.affected)} affected · `}
               {number.format(result.durationMs)} ms
             </span>
+            {/* It runs again for the file, so only what reads. */}
+            {result.sets?.length === 1 && typeof result.affected !== "number" && (
+              <ActionIconButton
+                label="Export result"
+                disabled={running}
+                onClick={() => setExporting(result.sql)}
+              >
+                <DownloadLinear />
+              </ActionIconButton>
+            )}
           </div>
           {result.notices?.map((notice, i) => (
             <p
@@ -99,6 +115,12 @@ export function QueryResults({ execution }: { execution: Execution }) {
           </p>
         )}
       </div>
+      {exporting !== undefined && (
+        <ExportDialog
+          source={{ place, sql: exporting }}
+          onClose={() => setExporting(undefined)}
+        />
+      )}
       {open && <CellDialog open={open} onClose={() => setOpen(null)} />}
     </div>
   );

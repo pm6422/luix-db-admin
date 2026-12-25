@@ -52,11 +52,8 @@ func (s *session) Run(ctx context.Context, statement engine.Statement) (*engine.
 	s.result = &engine.Result{Sets: []engine.ResultSet{}, Notices: []string{}}
 	result := s.result
 	if s.readOnly {
-		// The first query fixes the mode of the transaction, so the statement cannot change it.
-		for _, sql := range []string{"BEGIN READ ONLY", "SELECT 1"} {
-			if _, err := s.send(ctx, sql, nil, nil); err != nil {
-				return nil, err
-			}
+		if err := s.protect(ctx); err != nil {
+			return nil, err
 		}
 	}
 	var set *engine.ResultSet
@@ -102,6 +99,69 @@ func (s *session) Run(ctx context.Context, statement engine.Statement) (*engine.
 		result.Sets = append(result.Sets, *set)
 	}
 	return result, nil
+}
+
+// protect starts a transaction in which the next statement cannot write. Its first query fixes the
+// mode, so the statement cannot change it.
+func (s *session) protect(ctx context.Context) error {
+	for _, sql := range []string{"BEGIN READ ONLY", "SELECT 1"} {
+		if _, err := s.send(ctx, sql, nil, nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *session) Stream(ctx context.Context, sql string, begin func([]engine.ResultColumn) error, row func([]engine.Value) error) error {
+	if err := s.protect(ctx); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var failure error
+	fail := func(err error) {
+		if failure == nil && err != nil {
+			failure = err
+			cancel() // the rest is of no use
+		}
+	}
+	var binary []bool
+	var values []engine.Value
+	s.maxRows = -1 // no limit
+	_, err := s.send(ctx, sql, nil, func(message pgproto3.BackendMessage) {
+		if failure != nil {
+			return
+		}
+		switch m := message.(type) {
+		case *pgproto3.RowDescription:
+			columns := make([]engine.ResultColumn, len(m.Fields))
+			for i, f := range m.Fields {
+				columns[i].Name = string(f.Name)
+				binary = append(binary, f.DataTypeOID == byteaOID)
+			}
+			values = make([]engine.Value, len(columns))
+			fail(begin(columns))
+		case *pgproto3.DataRow:
+			for i, value := range m.Values {
+				values[i] = engine.Value{Null: value == nil, Data: string(value)}
+				if binary[i] && value != nil {
+					if data, err := engine.ParseBinary(string(value)); err == nil {
+						values[i] = engine.Value{Binary: true, Data: string(data)}
+					}
+				}
+			}
+			fail(row(values))
+		}
+	})
+	switch {
+	case failure != nil:
+		return failure
+	case err != nil:
+		return err
+	case values == nil:
+		return engine.ErrNoRows
+	}
+	return nil
 }
 
 func cell(value []byte, oid uint32) engine.Cell {

@@ -3,8 +3,17 @@
 A self-hosted web tool for PostgreSQL, MySQL and SQLite, made as a modern replacement for Adminer. It runs as a single
 container and stores its own data in SQLite.
 
-> **Status: early development.** You can browse structure and data, edit rows, run SQL and create databases. Exporting data
-> comes next, see the [design document](docs/architecture.md) (Chinese).
+- Browse structure and data, with filters and sorting
+- Edit rows, and see the SQL before it runs
+- Run SQL with completion, history and saved queries, and cancel it
+- Create databases
+- Export tables, query results and whole schemas
+
+![Rows of a table](docs/images/table.png)
+
+![A query and its result](docs/images/query.png)
+
+The reasons behind the design are in the [design document](docs/architecture.md) (Chinese).
 
 ## Quick start
 
@@ -82,6 +91,30 @@ To create a new database file, add a connection and select "Create this file if 
 - `DROP`, `TRUNCATE`, and `UPDATE` or `DELETE` without `WHERE` must be confirmed.
 - The history keeps the SQL you ran for 30 days, including values in it. Set `HISTORY_RETENTION_DAYS=0` to keep nothing.
 
+## Export
+
+| What | Where | Format |
+| :--- | :--- | :--- |
+| A table or view, with the current filter and sorting | Above the rows | CSV or SQL (views: only the definition as SQL) |
+| The result of a query, with all rows | Next to the statement | CSV |
+| A schema, or a MySQL or SQLite database | Next to "New Query" | SQL |
+
+- In CSV files, `NULL` is an empty field and an empty text is `""`. Binary values are written as `\x` and hexadecimal digits.
+- For a query result, the statement runs again and cannot write anything.
+- If something fails midway, the browser reports a failed download. A complete SQL file ends with
+  `-- The export is complete.`
+
+Run an SQL file on an empty database:
+
+```bash
+psql -v ON_ERROR_STOP=1 -d new_database -f export.sql
+mysql new_database < export.sql
+sqlite3 -bail new.db < export.sql
+```
+
+**This is not a backup.** Permissions and owners are not included, and each file lists at its beginning what else is
+missing. Use `pg_dump`, `mysqldump` or `sqlite3 .backup` for backups.
+
 ## Data and permissions
 
 The container runs as user 1000 and keeps its data in the `/data` volume. If you mount a host folder there instead of
@@ -104,6 +137,9 @@ For OIDC during development, set `APP_URL=http://localhost:8031`.
 go test ./...                   # needs Docker, starts PostgreSQL and MySQL
 scripts/check-licenses.sh       # no GPL dependencies in the image
 ```
+
+To publish a version, create a GitHub release with a tag such as `v0.1.0`. GitHub Actions tests it and publishes the
+image.
 
 ## License
 
