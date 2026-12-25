@@ -29,5 +29,5 @@ export function ColorDot({
 }
 
 export function ReadOnlyBadge({ connection }: { connection: Connection }) {
-  return connection.readOnly ? <Badge variant="outline">Read-only</Badge> : null;
+  return connection.readOnly ? <Badge variant="secondary">Read-only</Badge> : null;
 }

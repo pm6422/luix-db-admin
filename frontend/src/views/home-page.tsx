@@ -5,12 +5,14 @@ import {
   ActionIconButton,
   Badge,
   Button,
+  cn,
   ConfirmDialog,
   InlineLoading,
 } from "@luixtech/ui";
 import { DatabaseIcon as DatabaseBoldDuotone } from "@solar-icons/react/bold-duotone";
 import {
   AddCircleIcon as AddCircleLinear,
+  AltArrowRightIcon as AltArrowRightLinear,
   Pen2Icon as Pen2Linear,
   TrashBin2Icon as TrashBin2Linear,
 } from "@solar-icons/react/linear";
@@ -66,7 +68,7 @@ export function HomePage() {
             <h1 className="text-lg font-bold tracking-tight">Connections</h1>
             {addButton}
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {connections.data.map((connection) => (
               <ConnectionCard
                 key={connection.key}
@@ -93,6 +95,12 @@ function address(c: Connection): string {
   return `${user}${c.host}:${c.port}${c.database ? `/${c.database}` : ""}`;
 }
 
+const ENGINE_TINTS: Record<Connection["engine"], string> = {
+  postgres: "bg-blue-500/10 text-blue-500",
+  mysql: "bg-amber-500/10 text-amber-500",
+  sqlite: "bg-emerald-500/10 text-emerald-500",
+};
+
 interface ConnectionCardProps {
   connection: Connection;
   onEdit: () => void;
@@ -100,6 +108,7 @@ interface ConnectionCardProps {
 
 function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
   const client = useQueryClient();
+  const engine = ENGINE_LABELS[connection.engine];
   const remove = async () => {
     await connectionsApi.remove(connection.key);
     client.removeQueries({ queryKey: databaseKey(connection.key) });
@@ -107,47 +116,68 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
   };
 
   return (
-    <li className="relative flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent/50">
-      <div className="flex items-center gap-2">
-        <ColorDot color={connection.color} />
-        <Link
-          to={`/c/${encodeURIComponent(connection.key)}`}
-          className="truncate font-semibold after:absolute after:inset-0 after:rounded-xl"
-        >
-          {connection.name}
-        </Link>
-      </div>
-      <p
-        title={address(connection)}
-        className="truncate font-mono text-xs text-muted-foreground"
-      >
-        {address(connection)}
-      </p>
-      <div className="mt-auto flex h-8 items-center gap-1.5">
-        <Badge variant="secondary">{ENGINE_LABELS[connection.engine]}</Badge>
-        <ReadOnlyBadge connection={connection} />
-        {connection.passwordLost && (
-          <Badge variant="destructive">Password needed</Badge>
+    <li className="group relative flex min-w-0 items-center gap-4 rounded-2xl bg-muted/70 p-4 transition-colors hover:bg-muted dark:bg-muted/40 dark:hover:bg-muted/70">
+      <div
+        className={cn(
+          "flex size-12 shrink-0 items-center justify-center rounded-xl",
+          ENGINE_TINTS[connection.engine],
         )}
-        {!connection.preset && (
-          <div className="relative z-10 ml-auto flex gap-1">
-            <ActionIconButton label="Edit" onClick={onEdit}>
-              <Pen2Linear />
-            </ActionIconButton>
-            <ConfirmDialog
-              title="Delete Connection?"
-              message={`"${connection.name}" is removed from this application. The database itself is not changed.`}
-              variant="destructive"
-              confirmText="Delete"
-              onClickYes={remove}
-            >
-              <ActionIconButton label="Delete">
-                <TrashBin2Linear />
-              </ActionIconButton>
-            </ConfirmDialog>
+      >
+        <DatabaseBoldDuotone size={24} />
+      </div>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex items-center gap-2">
+          {connection.color && <ColorDot color={connection.color} />}
+          <Link
+            to={`/c/${encodeURIComponent(connection.key)}`}
+            className="truncate font-semibold after:absolute after:inset-0 after:rounded-2xl"
+          >
+            {connection.name}
+          </Link>
+          {connection.name !== engine && (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {engine}
+            </span>
+          )}
+        </div>
+        <p
+          title={address(connection)}
+          className="truncate text-xs text-muted-foreground"
+        >
+          {address(connection)}
+        </p>
+        {(connection.readOnly || connection.passwordLost) && (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            <ReadOnlyBadge connection={connection} />
+            {connection.passwordLost && (
+              <Badge variant="destructive">Password needed</Badge>
+            )}
           </div>
         )}
       </div>
+      {connection.preset ? (
+        <AltArrowRightLinear
+          size={18}
+          className="shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5"
+        />
+      ) : (
+        <div className="relative z-10 flex shrink-0 gap-1">
+          <ActionIconButton label="Edit" onClick={onEdit}>
+            <Pen2Linear />
+          </ActionIconButton>
+          <ConfirmDialog
+            title="Delete Connection?"
+            message={`"${connection.name}" is removed from this application. The database itself is not changed.`}
+            variant="destructive"
+            confirmText="Delete"
+            onClickYes={remove}
+          >
+            <ActionIconButton label="Delete">
+              <TrashBin2Linear />
+            </ActionIconButton>
+          </ConfirmDialog>
+        </div>
+      )}
     </li>
   );
 }
