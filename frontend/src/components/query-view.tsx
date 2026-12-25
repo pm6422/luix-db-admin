@@ -2,15 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ActionIconButton,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  BaseDialog,
   Button,
+  Dialog,
 } from "@luixtech/ui";
 import {
   BookmarkIcon as BookmarkLinear,
@@ -255,50 +249,48 @@ export default function QueryView({
         </p>
       )}
 
-      <AlertDialog
-        open={confirm !== undefined}
-        onOpenChange={(isOpen) => !isOpen && setConfirm(undefined)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Run on {connection.name}
-              {database && ` · ${database}`}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This cannot be undone, unless a transaction is rolled back.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <ul className="max-h-[40svh] space-y-2 overflow-y-auto text-xs">
-            {confirm?.slice(0, 50).map((danger, i) => (
-              <li key={i} className="rounded-lg border border-border/60 p-2">
-                <span className="font-semibold text-rose-500">
-                  {danger.reason}
-                </span>
-                <span className="text-muted-foreground">
-                  {" "}
-                  · line {danger.line + (editor.current?.read().line ?? 1) - 1}
-                </span>
-                <code className="mt-1 block font-mono break-all whitespace-pre-wrap">
-                  {danger.sql}
-                </code>
-              </li>
-            ))}
-            {confirm && confirm.length > 50 && (
-              <li>and {confirm.length - 50} more</li>
-            )}
-          </ul>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => void run(true)}
-            >
-              Run
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {confirm && (
+        <Dialog open onOpenChange={(isOpen) => !isOpen && setConfirm(undefined)}>
+          <BaseDialog
+            title={`Run on ${connection.name}${database ? ` · ${database}` : ""}?`}
+            description="This cannot be undone, unless a transaction is rolled back."
+            closeOnOutsideClick={false}
+            footer={
+              <>
+                <Button
+                  variant="ghost"
+                  autoFocus
+                  onClick={() => setConfirm(undefined)}
+                >
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={() => void run(true)}>
+                  Run
+                </Button>
+              </>
+            }
+          >
+            <ul className="space-y-2 text-xs">
+              {confirm.slice(0, 50).map((danger, i) => (
+                <li key={i} className="rounded-lg border border-border/60 p-2">
+                  <span className="font-semibold text-rose-500">
+                    {danger.reason}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · line{" "}
+                    {danger.line + (editor.current?.read().line ?? 1) - 1}
+                  </span>
+                  <code className="mt-1 block font-mono break-all whitespace-pre-wrap">
+                    {danger.sql}
+                  </code>
+                </li>
+              ))}
+              {confirm.length > 50 && <li>and {confirm.length - 50} more</li>}
+            </ul>
+          </BaseDialog>
+        </Dialog>
+      )}
       {dialog === "history" && (
         <HistoryDialog
           connection={connection.key}
