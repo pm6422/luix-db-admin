@@ -402,7 +402,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | :--- | :--- |
 | `GET /open-api/auth/config`、`POST /open-api/auth/login`、`GET /open-api/auth/oidc`、`GET /open-api/auth/callback`、`POST /open-api/auth/logout` | 登录，公开。不放在 `/api` 下，因为会话被收回后 `/api` 一律返回 401，会导致无法重新登录 |
 | `GET/POST /connections`、`PUT/DELETE /connections/{c}` | 连接管理 |
-| `POST /connections/test` | 测试连接 |
+| `POST /connections/test` | 测试连接，返回版本和数据库列表，供选择默认数据库 |
 | `POST /connections/{c}/disconnect` | 断开连接 |
 | `GET /sqlite-files` | `SQLITE_ROOTS` 下的 SQLite 文件，供添加连接时选择 |
 | `GET /connections/{c}/overview`、`/schemas`、`/objects` | 版本、数据库列表与目录树 |

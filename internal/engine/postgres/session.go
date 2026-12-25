@@ -14,6 +14,7 @@ import (
 )
 
 const (
+	boolOID     = 16
 	byteaOID    = 17
 	stopTimeout = 5 * time.Second
 )
@@ -125,7 +126,7 @@ func (s *session) Stream(ctx context.Context, sql string, begin func([]engine.Re
 			cancel() // the rest is of no use
 		}
 	}
-	var binary []bool
+	var oids []uint32
 	var values []engine.Value
 	s.maxRows = -1 // no limit
 	_, err := s.send(ctx, sql, nil, func(message pgproto3.BackendMessage) {
@@ -137,14 +138,14 @@ func (s *session) Stream(ctx context.Context, sql string, begin func([]engine.Re
 			columns := make([]engine.ResultColumn, len(m.Fields))
 			for i, f := range m.Fields {
 				columns[i].Name = string(f.Name)
-				binary = append(binary, f.DataTypeOID == byteaOID)
+				oids = append(oids, f.DataTypeOID)
 			}
 			values = make([]engine.Value, len(columns))
 			fail(begin(columns))
 		case *pgproto3.DataRow:
 			for i, value := range m.Values {
-				values[i] = engine.Value{Null: value == nil, Data: string(value)}
-				if binary[i] && value != nil {
+				values[i] = engine.Value{Null: value == nil, Data: display(value, oids[i])}
+				if oids[i] == byteaOID && value != nil {
 					if data, err := engine.ParseBinary(string(value)); err == nil {
 						values[i] = engine.Value{Binary: true, Data: string(data)}
 					}
@@ -173,7 +174,19 @@ func cell(value []byte, oid uint32) engine.Cell {
 			return engine.ValueCell(data, true)
 		}
 	}
-	return engine.ValueCell(string(value), false)
+	return engine.ValueCell(display(value, oid), false)
+}
+
+// display writes booleans like the rows of a table, where they are cast to text.
+func display(value []byte, oid uint32) string {
+	text := string(value)
+	switch {
+	case oid == boolOID && text == "t":
+		return "true"
+	case oid == boolOID && text == "f":
+		return "false"
+	}
+	return text
 }
 
 func (s *session) typeName(ctx context.Context, f pgproto3.FieldDescription) (string, error) {

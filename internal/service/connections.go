@@ -202,25 +202,36 @@ func (s *Service) Disconnect(ctx context.Context, key string) error {
 	return nil
 }
 
-// Test connects with the settings of a form and returns the server version. The key is empty for a
+// Tested is what a successful test shows.
+type Tested struct {
+	Version   string   `json:"version"`
+	Databases []string `json:"databaseList"` // to choose the default from
+}
+
+// Test connects with the settings of a form and returns what it finds. The key is empty for a
 // connection that is not stored yet.
-func (s *Service) Test(ctx context.Context, key string, form ConnectionForm) (string, error) {
+func (s *Service) Test(ctx context.Context, key string, form ConnectionForm) (*Tested, error) {
 	if form.Name == "" {
 		form.Name = "New connection"
 	}
 	form.CreateFile = false // only when it is saved
 	target, err := s.formTarget(ctx, key, form)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	opened, err := pool.Open(target)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	defer opened.Close()
 	ctx, cancel := context.WithTimeout(ctx, engine.ConnectTimeout)
 	defer cancel()
-	return opened.Version(ctx)
+	version, err := opened.Version(ctx)
+	if err != nil {
+		return nil, err
+	}
+	databases, err := opened.Databases(ctx)
+	return &Tested{Version: version, Databases: databases}, err
 }
 
 func (s *Service) formTarget(ctx context.Context, key string, form ConnectionForm) (engine.Target, error) {

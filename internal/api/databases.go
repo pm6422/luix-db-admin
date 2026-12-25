@@ -105,8 +105,8 @@ func (d databases) test(w http.ResponseWriter, r *http.Request) error {
 	if err := readJSON(r, &body); err != nil {
 		return err
 	}
-	version, err := d.Test(r.Context(), body.Key, body.ConnectionForm)
-	return answer(w, map[string]string{"version": version}, err)
+	tested, err := d.Test(r.Context(), body.Key, body.ConnectionForm)
+	return answer(w, tested, err)
 }
 
 func (d databases) sqliteFiles(w http.ResponseWriter, _ *http.Request) error {

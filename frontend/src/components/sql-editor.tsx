@@ -18,7 +18,8 @@ const theme = EditorView.theme({
   ".cm-content": { caretColor: "var(--foreground)" },
   ".cm-cursor": { borderLeftColor: "var(--foreground)" },
   ".cm-gutters": {
-    backgroundColor: "transparent",
+    // Long lines scroll below the numbers.
+    backgroundColor: "var(--background)",
     color: "var(--muted-foreground)",
     border: "none",
   },
@@ -101,6 +102,8 @@ export function SqlEditor({
             ]),
           ),
           basicSetup,
+          // Scrolling sideways is tedious on a phone.
+          matchMedia("(max-width: 767px)").matches ? EditorView.lineWrapping : [],
           language.current.of(sql({ dialect: DIALECTS[engine] })),
           theme,
           syntaxHighlighting(colors),

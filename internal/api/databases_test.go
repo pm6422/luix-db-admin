@@ -223,6 +223,10 @@ func TestPresets(t *testing.T) {
 		t.Errorf("read-only was lost: %+v", got)
 	}
 
+	if answer := a.call("POST", "/api/connections/test", fields{"key": "env:preset", "name": "Preset", "engine": "sqlite", "filePath": filepath.Join(a.folder, "app.db")}, 200); !strings.Contains(answer, `"version":"SQLite`) {
+		t.Error(answer)
+	}
+
 	t.Run("disconnect", func(t *testing.T) {
 		if find("env:preset").Connected {
 			t.Error("connected before it was used")

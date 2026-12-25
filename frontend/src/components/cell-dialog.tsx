@@ -17,6 +17,7 @@ import {
   type Cell,
   type TableRef,
 } from "@/lib/databases";
+import { RUN_KEY } from "@/lib/platform";
 
 /** Longer text would block the page. */
 const MAX_SHOWN = 1_000_000;
@@ -139,7 +140,8 @@ export function CellDialog({ table, open, onClose }: CellDialogProps) {
           .filter(Boolean)
           .join(" · ")}
         footer={footer}
-        footerClassName="flex-wrap"
+        className="max-h-[90dvh]"
+        footerClassName="flex-wrap px-4 max-sm:gap-1.5 max-sm:[&>button]:px-3"
         closeOnOutsideClick={!editing}
       >
         {children}
@@ -310,9 +312,11 @@ function CellEditor({
           ) : binary ? (
             "Bytes in hexadecimal"
           ) : text.includes("\n") ? (
-            "Ctrl+Enter: OK"
+            <span className="pointer-coarse:hidden">{RUN_KEY}: OK</span>
           ) : (
-            "Enter: OK · Shift+Enter: new line"
+            <span className="pointer-coarse:hidden">
+              Enter: OK · Shift+Enter: new line
+            </span>
           )}
         </span>
       </div>

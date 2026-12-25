@@ -49,6 +49,7 @@ export function ChangesDialog({
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
       <BaseDialog
         size="lg"
+        className="max-h-[90dvh]"
         title="Save Changes"
         description="All of these statements take effect, or none."
         footer={

@@ -1,115 +1,171 @@
-name: Test and Publish
+name: Build and Push Docker Image
 
 on:
   push:
-    branches: [main]
-    paths-ignore: ['docs/**', 'README.md', '.env.example']
-  pull_request:
+    branches: [ "main" ]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.env.example'
   release:
     types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  backend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - name: Check formatting
-        run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      - run: go test ./...
-
-  # The job above tests with the newest supported versions, this one with the oldest.
-  older-databases:
-    runs-on: ubuntu-latest
-    env:
-      TEST_POSTGRES_IMAGE: postgres:15-alpine
-      TEST_MYSQL_IMAGE: mysql:8.0
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - run: go test ./internal/engine/postgres ./internal/engine/mysql
-
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - run: npm run lint:style
-
-  licences:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - run: scripts/check-licenses.sh
-
-  publish:
-    if: github.event_name != 'pull_request'
-    needs: [backend, older-databases, frontend, licences]
+  build-and-deploy:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/luix-db-admin:${{ github.event.release.tag_name || 'latest' }}
-      ARCANE_WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }} # optional
     steps:
-      - uses: actions/checkout@v6
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - name: Start timer
+        run: |
+          START_TIME=$(date +%s)
+          echo "START_TIME=$START_TIME" >> $GITHUB_ENV
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Lint and build frontend
+        run: |
+          cd frontend
+          npm ci
+          npm run lint:style
+          npm run build
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run backend checks and tests
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./...
+
+      # The step above tests with the newest supported versions, this one with the oldest.
+      - name: Test with older databases
+        env:
+          TEST_POSTGRES_IMAGE: postgres:15-alpine
+          TEST_MYSQL_IMAGE: mysql:8.0
+        run: go test ./internal/engine/postgres ./internal/engine/mysql
+
+      - name: Check dependency licences
+        run: scripts/check-licenses.sh
+
+      - name: Prepare version
+        id: vars
+        run: |
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            VERSION=${{ github.event.release.tag_name }}
+          else
+            VERSION=latest
+          fi
+          IMAGE_PATH=$(echo "${{ github.repository_owner }}/luix-db-admin" | tr '[:upper:]' '[:lower:]')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "image_path=$IMAGE_PATH" >> $GITHUB_OUTPUT
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v7
+
+      - name: Build and Push Docker image
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE }}
+          tags: ghcr.io/${{ steps.vars.outputs.image_path }}:${{ steps.vars.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Trigger deployment
-        if: env.ARCANE_WEBHOOK_URL != ''
-        run: curl -fsS -X POST "$ARCANE_WEBHOOK_URL"
 
-  notify:
-    if: always() && github.event_name != 'pull_request'
-    needs: [backend, older-databases, frontend, licences, publish]
-    runs-on: ubuntu-latest
-    env:
-      NTFY_CI_URL: ${{ secrets.NTFY_CI_URL }} # optional
-      RESULT: ${{ needs.publish.result }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-    steps:
-      - if: env.NTFY_CI_URL != ''
+      - name: Trigger Arcane Webhook for Deployment
+        env:
+          ARCANE_WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
         run: |
-          if [[ "$RESULT" == success ]]; then
-            title="Build Success" tag=green_circle priority=default
-          else
-            title="Build Failed" tag=red_circle priority=high
+          if [[ -z "$ARCANE_WEBHOOK_URL" ]]; then
+            echo "ARCANE_WEBHOOK_URL secret is not set; skipping Arcane webhook trigger."
+            exit 0
           fi
-          curl -fsS -H "Title: Luix DB Admin: $title" -H "Priority: $priority" -H "Tags: $tag" \
-            -H "Actions: view, View Logs, $RUN_URL" \
-            -d "Image: ghcr.io/${{ github.repository_owner }}/luix-db-admin:${{ github.event.release.tag_name || 'latest' }}" \
-            "$NTFY_CI_URL"
+          echo "Triggering Arcane Webhook..."
+          curl -fsS -X POST "$ARCANE_WEBHOOK_URL"
+          if [[ -n "$APP_URL" ]]; then
+            echo "Waiting for service readiness..."
+            for i in $(seq 1 15); do
+              if curl -fsS -o /dev/null --max-time 3 "${APP_URL%/}/health"; then
+                echo "Service ready."
+                break
+              fi
+              sleep 2
+            done
+          fi
+
+      - name: Notify ntfy on Success
+        if: success()
+        env:
+          NTFY_CI_URL: ${{ secrets.NTFY_CI_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [[ -z "$NTFY_CI_URL" ]]; then
+            echo "NTFY_CI_URL secret is not set; skipping ntfy notification."
+            exit 0
+          fi
+          CURL_ARGS=(
+            -fsS
+            -H "Title: Build & Deploy Success"
+            -H "Priority: default"
+            -H "Tags: green_circle"
+          )
+          if [[ -n "$APP_URL" ]]; then
+            CURL_ARGS+=(
+              -H "Icon: ${APP_URL%/}/logo.png"
+              -H "Actions: view, Open Luix DB Admin, ${APP_URL%/}"
+            )
+          fi
+          curl "${CURL_ARGS[@]}" --data-binary @- "$NTFY_CI_URL" <<EOF
+          Image: ghcr.io/${{ steps.vars.outputs.image_path }}:${{ steps.vars.outputs.version }}
+          Arcane deployment triggered.
+          Duration: $(( ($(date +%s) - START_TIME) / 60 ))m $(( ($(date +%s) - START_TIME) % 60 ))s
+          EOF
+
+      - name: Notify ntfy on Failure
+        if: failure()
+        env:
+          NTFY_CI_URL: ${{ secrets.NTFY_CI_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [[ -z "$NTFY_CI_URL" ]]; then
+            echo "NTFY_CI_URL secret is not set; skipping ntfy notification."
+            exit 0
+          fi
+          CURL_ARGS=(
+            -fsS
+            -H "Title: Build & Deploy Failed"
+            -H "Priority: high"
+            -H "Tags: red_circle"
+            -H "Actions: view, View Logs, ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          )
+          if [[ -n "$APP_URL" ]]; then
+            CURL_ARGS+=(-H "Icon: ${APP_URL%/}/logo.png")
+          fi
+          curl "${CURL_ARGS[@]}" --data-binary @- "$NTFY_CI_URL" <<EOF
+          Build or deployment failed.
+          Duration: $(( ($(date +%s) - START_TIME) / 60 ))m $(( ($(date +%s) - START_TIME) % 60 ))s
+          Check GitHub Actions logs for details.
+          EOF

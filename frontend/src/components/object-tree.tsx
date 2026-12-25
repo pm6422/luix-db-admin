@@ -222,8 +222,11 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} size="sm" className="w-full min-w-0 text-xs">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="min-w-0 flex-1 truncate text-right">
+        {/* A long value takes the room of the label. */}
+        <span className="min-w-0 shrink-[1000] truncate text-muted-foreground">
+          {label}
+        </span>
+        <span title={value} className="ml-auto min-w-0 truncate">
           <SelectValue />
         </span>
       </SelectTrigger>

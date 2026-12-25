@@ -54,6 +54,7 @@ import { useUnsaved } from "@/lib/unsaved";
 
 const PAGE_SIZES = [50, 100, 500];
 const number = new Intl.NumberFormat("en");
+const rowsText = (n: number) => `${number.format(n)} ${n === 1 ? "row" : "rows"}`;
 
 interface DataViewProps {
   table: TableRef;
@@ -248,7 +249,7 @@ export function DataView({ table, tab }: DataViewProps) {
             <SelectTrigger
               aria-label="Rows per page"
               size="sm"
-              className="text-xs"
+              className="text-xs max-md:hidden"
             >
               <SelectValue />
             </SelectTrigger>
@@ -273,8 +274,12 @@ export function DataView({ table, tab }: DataViewProps) {
           <Button size="sm" variant="ghost" onClick={() => setStaged(null)}>
             Discard
           </Button>
-          <Button size="sm" onClick={() => setReviewing(true)}>
-            Review and Save
+          <Button
+            size="sm"
+            aria-label="Review and Save"
+            onClick={() => setReviewing(true)}
+          >
+            Review<span className="max-sm:hidden"> and Save</span>
           </Button>
         </div>
       )}
@@ -422,13 +427,15 @@ function Total({
   if (count !== undefined) {
     return (
       <span className="text-muted-foreground tabular-nums">
-        {number.format(count)} rows
+        {rowsText(count)}
       </span>
     );
   }
   return (
     <span className="flex min-w-0 items-center gap-2 text-muted-foreground tabular-nums">
-      {typeof estimate === "number" && `About ${number.format(estimate)} rows`}
+      {typeof estimate === "number" && (
+        <span className="max-md:hidden">About {rowsText(estimate)}</span>
+      )}
       <button
         type="button"
         disabled={counting}

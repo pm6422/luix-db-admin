@@ -29,6 +29,7 @@ import {
   type Place,
 } from "@/lib/databases";
 import { readDraft, writeDraft } from "@/lib/drafts";
+import { RUN_KEY } from "@/lib/platform";
 import {
   cancelExecution,
   completionQuery,
@@ -181,7 +182,7 @@ export default function QueryView({
         ) : (
           <Button
             size="sm"
-            title="Runs the selected text, or everything (Ctrl+Enter)"
+            title={`Runs the selected text, or everything (${RUN_KEY})`}
             disabled={!text.trim()}
             onClick={() => void run()}
           >
@@ -189,24 +190,29 @@ export default function QueryView({
             Run
           </Button>
         )}
-        {overview.databases && (
-          <div className="w-44">
-            <Picker
-              label="Database"
-              value={database}
-              options={overview.databaseList}
-              onChange={(value) => onPlace({ database: value, schema: "" })}
-            />
-          </div>
-        )}
-        {overview.schemas && schemas.data && (
-          <div className="w-40">
-            <Picker
-              label="Schema"
-              value={schema}
-              options={schemas.data}
-              onChange={(value) => onPlace({ database, schema: value })}
-            />
+        {(overview.databases || overview.schemas) && (
+          // A row of their own on phones
+          <div className="flex gap-1.5 max-md:order-last max-md:basis-full">
+            {overview.databases && (
+              <div className="min-w-0 flex-1 md:w-44 md:flex-none">
+                <Picker
+                  label="Database"
+                  value={database}
+                  options={overview.databaseList}
+                  onChange={(value) => onPlace({ database: value, schema: "" })}
+                />
+              </div>
+            )}
+            {overview.schemas && schemas.data && (
+              <div className="min-w-0 flex-1 md:w-40 md:flex-none">
+                <Picker
+                  label="Schema"
+                  value={schema}
+                  options={schemas.data}
+                  onChange={(value) => onPlace({ database, schema: value })}
+                />
+              </div>
+            )}
           </div>
         )}
         <div className="ml-auto flex items-center gap-1.5">
@@ -245,7 +251,12 @@ export default function QueryView({
         <QueryResults execution={execution} />
       ) : (
         <p className="p-4 text-center text-xs text-muted-foreground">
-          Ctrl+Enter runs the selected text, or everything.
+          <span className="pointer-coarse:hidden">
+            {RUN_KEY} runs the selected text, or everything.
+          </span>
+          <span className="hidden pointer-coarse:inline">
+            Runs the selected text, or everything.
+          </span>
         </p>
       )}
 

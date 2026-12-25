@@ -182,7 +182,7 @@ SELECT notes(), atomic(1), '\x00ff'::bytea, 0.1::float8, true, NULL, '', 1.10, '
 		for _, c := range result.Sets[0].Rows[0] {
 			got = append(got, c.Text)
 		}
-		enginetest.Equal(t, "values", got, []string{"1", "5", "00ff", "0.1", "t", "", "", "1.10", "sad", "0"})
+		enginetest.Equal(t, "values", got, []string{"1", "5", "00ff", "0.1", "true", "", "", "1.10", "sad", "0"})
 		enginetest.Equal(t, "notices", result.Notices, []string{"NOTICE: hello;"})
 		enginetest.Equal(t, "type", result.Sets[0].Columns[8].Type, `mood`)
 

@@ -36,7 +36,11 @@ import {
 
 export function HomePage() {
   // What is connected changes elsewhere.
-  const connections = useQuery({ ...connectionsQuery, refetchOnMount: "always" });
+  const connections = useQuery({
+    ...connectionsQuery,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+  });
   const [editing, setEditing] = useState<Connection | "new" | null>(null);
 
   if (connections.isPending) {

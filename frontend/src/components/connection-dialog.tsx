@@ -73,6 +73,7 @@ export function ConnectionDialog({
   onClose,
 }: ConnectionDialogProps) {
   const client = useQueryClient();
+  const formId = useId();
   const [form, setForm] = useState<ConnectionForm>(() =>
     connection ? formOf(connection) : EMPTY,
   );
@@ -80,12 +81,35 @@ export function ConnectionDialog({
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const preset = connection?.preset ?? false;
   const isFile = form.engine === "sqlite";
+  // The databases to choose from: those of the last test, or of the connection as it is stored.
+  const [found, setFound] = useState<string[]>();
+  const stored = useQuery({
+    queryKey: ["connection-databases", connection?.key],
+    queryFn: ({ signal }) =>
+      connectionsApi
+        .test(connection!.key, formOf(connection!), signal)
+        .then((r) => r.databaseList ?? []),
+    enabled: connection !== undefined && !isFile && !connection.passwordLost,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+  const sameServer =
+    connection !== undefined &&
+    form.engine === connection.engine &&
+    form.host === connection.host &&
+    form.port === connection.port &&
+    form.username === connection.username;
+  const databases = found ?? (sameServer ? stored.data : undefined) ?? [];
   const { data: files = [] } = useQuery({
     ...sqliteFilesQuery,
     enabled: isFile,
   });
 
   const change = (values: Partial<ConnectionForm>) => {
+    if (["engine", "host", "port", "username"].some((name) => name in values)) {
+      setFound(undefined); // another server has other databases
+    }
     setForm((current) => ({ ...current, ...values }));
     setResult(undefined);
   };
@@ -95,8 +119,9 @@ export function ConnectionDialog({
     setResult(undefined);
     try {
       if (action === "test") {
-        const version = await connectionsApi.test(connection?.key ?? "", form);
-        setResult({ ok: true, text: `Connected to ${version}` });
+        const tested = await connectionsApi.test(connection?.key ?? "", form);
+        setFound(tested.databaseList ?? []);
+        setResult({ ok: true, text: `Connected to ${tested.version}` });
         return;
       }
       if (connection) {
@@ -124,15 +149,58 @@ export function ConnectionDialog({
       <BaseDialog
         title={connection ? "Edit Connection" : "Add Connection"}
         closeOnOutsideClick={false}
+        className="max-h-[90dvh]"
+        footerClassName="flex-wrap px-4 md:px-6"
+        footer={
+          <>
+            {result && (
+              <p
+                role="status"
+                className={cn(
+                  "max-h-24 basis-full overflow-y-auto text-sm break-words",
+                  result.ok ? "text-emerald-500" : "text-rose-500",
+                )}
+              >
+                {result.text}
+              </p>
+            )}
+            <LoadingButton
+              type="button"
+              variant="outline"
+              loading={busy === "test"}
+              disabled={busy !== null}
+              onClick={() => void run("test")}
+              className="mr-auto"
+            >
+              Test
+            </LoadingButton>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <LoadingButton
+              type="submit"
+              form={formId}
+              loading={busy === "save"}
+              disabled={busy !== null}
+            >
+              Save
+            </LoadingButton>
+          </>
+        }
       >
-        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-6">
+        <form
+          id={formId}
+          onSubmit={submit}
+          className="grid grid-cols-6 gap-x-3 gap-y-4 sm:gap-x-4"
+        >
           {preset && (
-            <p className="text-xs text-muted-foreground sm:col-span-6">
-              Server and user are set in the environment variables of this
-              application, and can only be changed there.
+            <p className="text-xs text-muted-foreground col-span-6">
+              {isFile ? "The file is" : "Server and user are"} set in the
+              environment variables of this application, and can only be changed
+              there.
             </p>
           )}
-          <Field label="Database type" className="sm:col-span-3">
+          <Field label="Database type" className="col-span-3">
             {(id) => (
               <Select
                 value={form.engine}
@@ -155,7 +223,7 @@ export function ConnectionDialog({
               </Select>
             )}
           </Field>
-          <Field label="Name" className="sm:col-span-3">
+          <Field label="Name" className="col-span-3">
             {(id) => (
               <Input
                 id={id}
@@ -175,7 +243,7 @@ export function ConnectionDialog({
                   ? undefined
                   : "No files found. Mount the folder of the database into the container, see the README."
               }
-              className="sm:col-span-6"
+              className="col-span-6"
             >
               {(id) => (
                 <>
@@ -209,7 +277,7 @@ export function ConnectionDialog({
             </Field>
           ) : (
             <>
-              <Field label="Host" className="sm:col-span-4">
+              <Field label="Host" className="col-span-4">
                 {(id) => (
                   <Input
                     id={id}
@@ -221,7 +289,7 @@ export function ConnectionDialog({
                   />
                 )}
               </Field>
-              <Field label="Port" className="sm:col-span-2">
+              <Field label="Port" className="col-span-2">
                 {(id) => (
                   <Input
                     id={id}
@@ -235,7 +303,7 @@ export function ConnectionDialog({
                   />
                 )}
               </Field>
-              <Field label="Username" className="sm:col-span-3">
+              <Field label="Username" className="col-span-3">
                 {(id) => (
                   <Input
                     id={id}
@@ -247,7 +315,7 @@ export function ConnectionDialog({
                   />
                 )}
               </Field>
-              <Field label="Password" className="sm:col-span-3">
+              <Field label="Password" className="col-span-3">
                 {(id) => (
                   <Input
                     id={id}
@@ -271,32 +339,52 @@ export function ConnectionDialog({
                   />
                 )}
               </Field>
-              <Field label="Default database" className="sm:col-span-3">
-                {(id) => (
-                  <Input
-                    id={id}
-                    value={form.database}
-                    onChange={(e) => change({ database: e.target.value })}
-                    placeholder={
-                      preset
-                        ? "As in the environment"
-                        : form.engine === "postgres"
-                          ? "postgres"
-                          : "Optional"
-                    }
-                    autoCapitalize="none"
-                  />
-                )}
+              <Field label="Default database" className="col-span-3">
+                {(id) =>
+                  databases.length > 0 ? (
+                    <DatabaseSelect
+                      id={id}
+                      value={form.database}
+                      options={databases}
+                      none={
+                        preset
+                          ? "As in the environment"
+                          : form.engine === "postgres"
+                            ? "Automatic (postgres)"
+                            : "None"
+                      }
+                      onChange={(database) =>
+                        setForm((current) => ({ ...current, database }))
+                      }
+                    />
+                  ) : (
+                    <Input
+                      id={id}
+                      value={form.database}
+                      onChange={(e) => change({ database: e.target.value })}
+                      placeholder={
+                        preset
+                          ? "As in the environment"
+                          : form.engine === "postgres"
+                            ? "postgres"
+                            : "Optional"
+                      }
+                      autoCapitalize="none"
+                    />
+                  )
+                }
               </Field>
-              <Field label="TLS" className="sm:col-span-3">
+              <Field label="TLS" className="col-span-3">
                 {(id) => (
                   <Select
                     value={form.tlsMode}
                     disabled={preset}
                     onValueChange={(tlsMode: TlsMode) => change({ tlsMode })}
                   >
-                    <SelectTrigger id={id} className="w-full">
-                      <SelectValue />
+                    <SelectTrigger id={id} className="w-full min-w-0">
+                      <span className="min-w-0 truncate">
+                        <SelectValue />
+                      </span>
                     </SelectTrigger>
                     <SelectList>
                       {Object.entries(TLS_LABELS).map(([value, label]) => (
@@ -311,7 +399,7 @@ export function ConnectionDialog({
               {form.tlsMode === "verify-full" && (
                 <Field
                   label="CA certificate (optional)"
-                  className="sm:col-span-6"
+                  className="col-span-6"
                 >
                   {(id) => (
                     <Textarea
@@ -328,9 +416,9 @@ export function ConnectionDialog({
             </>
           )}
 
-          <Field label="Color" className="sm:col-span-3">
+          <Field label="Color" className="col-span-4 sm:col-span-3">
             {(id) => (
-              <div id={id} role="group" className="flex h-9 items-center gap-2">
+              <div id={id} role="group" className="flex h-9 items-center gap-1 sm:gap-2">
                 {Object.keys(COLORS).map((color) => (
                   <button
                     key={color}
@@ -352,7 +440,8 @@ export function ConnectionDialog({
           <Field
             label="Read-only"
             hint="Prevents changes by mistake."
-            className="sm:col-span-3"
+            hintClassName="max-sm:hidden"
+            className="col-span-2 sm:col-span-3"
           >
             {(id) => (
               <Switch
@@ -362,60 +451,80 @@ export function ConnectionDialog({
               />
             )}
           </Field>
-
-          {result && (
-            <p
-              role="status"
-              className={cn(
-                "text-sm break-words sm:col-span-6",
-                result.ok ? "text-emerald-500" : "text-rose-500",
-              )}
-            >
-              {result.text}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-end gap-2 sm:col-span-6">
-            <LoadingButton
-              type="button"
-              variant="outline"
-              loading={busy === "test"}
-              disabled={busy !== null}
-              onClick={() => void run("test")}
-              className="mr-auto"
-            >
-              Test
-            </LoadingButton>
-            <Button type="button" variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            <LoadingButton
-              type="submit"
-              loading={busy === "save"}
-              disabled={busy !== null}
-            >
-              Save
-            </LoadingButton>
-          </div>
         </form>
       </BaseDialog>
     </Dialog>
   );
 }
 
+// Not a possible name, because names are trimmed. An option cannot have an empty value.
+const NONE = " ";
+
+interface DatabaseSelectProps {
+  id: string;
+  value: string;
+  options: string[];
+  /** What no choice means. */
+  none: string;
+  onChange: (value: string) => void;
+}
+
+function DatabaseSelect({
+  id,
+  value,
+  options,
+  none,
+  onChange,
+}: DatabaseSelectProps) {
+  // The configured one may be missing, e.g. without permission to see it.
+  const all = value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <Select
+      value={value || NONE}
+      onValueChange={(next) => onChange(next === NONE ? "" : next)}
+    >
+      <SelectTrigger id={id} className="w-full min-w-0">
+        <span className="min-w-0 truncate">
+          <SelectValue />
+        </span>
+      </SelectTrigger>
+      <SelectList>
+        <SelectItem value={NONE} className="text-muted-foreground">
+          {none}
+        </SelectItem>
+        {all.map((option) => (
+          <SelectItem key={option} value={option}>
+            {option}
+          </SelectItem>
+        ))}
+      </SelectList>
+    </Select>
+  );
+}
+
 interface FieldProps {
   label: string;
   hint?: string;
+  hintClassName?: string;
   className?: string;
   children: (id: string) => ReactNode;
 }
 
-function Field({ label, hint, className, children }: FieldProps) {
+function Field({
+  label,
+  hint,
+  hintClassName,
+  className,
+  children,
+}: FieldProps) {
   const id = useId();
   return (
     <div className={cn("min-w-0 space-y-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children(id)}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && (
+        <p className={cn("text-xs text-muted-foreground", hintClassName)}>{hint}</p>
+      )}
     </div>
   );
 }

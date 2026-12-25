@@ -55,6 +55,7 @@ export function HistoryDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <BaseDialog
         size="lg"
+        className="max-h-[90dvh]"
         title="History"
         description="Your latest 100 executions on this connection"
         footer={

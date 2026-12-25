@@ -183,10 +183,14 @@ export const connectionsApi = {
   update: (key: string, form: ConnectionForm) => api.put(connectionPath(key), form),
   disconnect: (key: string) => api.post(`${connectionPath(key)}/disconnect`),
   remove: (key: string) => api.delete(connectionPath(key)),
-  test: (key: string, form: ConnectionForm) =>
+  test: (key: string, form: ConnectionForm, signal?: AbortSignal) =>
     api
-      .post<{ version: string }>("/api/connections/test", { ...form, key })
-      .then((r) => r.data.version),
+      .post<{ version: string; databaseList: string[] | null }>(
+        "/api/connections/test",
+        { ...form, key },
+        { signal },
+      )
+      .then((r) => r.data),
 };
 
 export const connectionsQuery = queryOptions({
