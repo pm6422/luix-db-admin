@@ -23,7 +23,7 @@ import (
 // envPrefix starts the key of connections from the environment. Stored ones use their id.
 const envPrefix = "env:"
 
-var colors = []string{"", "red", "amber", "green", "blue"}
+var colors = []string{"", "red", "amber", "purple", "blue"}
 
 // ErrLocked means that something set in the environment was to be changed.
 var ErrLocked = errors.New("this connection is configured in the environment")

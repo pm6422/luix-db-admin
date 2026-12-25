@@ -109,17 +109,13 @@ export function CellDialog({ table, open, onClose }: CellDialogProps) {
   const actions = (
     <>
       {value !== null && value !== undefined && (complete || canLoad) && (
-        <Button
-          variant="outline"
-          onClick={() => void download()}
-          className="mr-auto"
-        >
+        <Button variant="ghost" onClick={() => void download()}>
           Download
         </Button>
       )}
       {typeof value === "string" && (
         <Button
-          variant="outline"
+          variant="ghost"
           onClick={() => void copyText(value).then((ok) => ok && toast.success("Copied"))}
           disabled={full.isFetching}
         >
@@ -256,7 +252,7 @@ function CellEditor({
         Cancel
       </Button>
       <Button onClick={submit} disabled={invalid}>
-        OK
+        Save
       </Button>
     </>,
     <div className="space-y-3">
@@ -313,10 +309,10 @@ function CellEditor({
           ) : binary ? (
             "Bytes in hexadecimal"
           ) : text.includes("\n") ? (
-            <span className="pointer-coarse:hidden">{RUN_KEY}: OK</span>
+            <span className="pointer-coarse:hidden">{RUN_KEY}: Save</span>
           ) : (
             <span className="pointer-coarse:hidden">
-              Enter: OK · Shift+Enter: new line
+              Enter: Save · Shift+Enter: new line
             </span>
           )}
         </span>

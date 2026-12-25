@@ -1,15 +1,17 @@
 import { Badge, cn } from "@luixtech/ui";
 import type { Connection } from "@/lib/databases";
 
+// Without green, which means "connected".
 export const COLORS: Record<string, string> = {
   "": "bg-muted-foreground/40",
   red: "bg-rose-500",
   amber: "bg-amber-500",
-  green: "bg-emerald-500",
+  purple: "bg-purple-500", // luix-style-ignore: a mark the user picks, not a status
   blue: "bg-blue-500",
 };
 
-export function ColorDot({
+/** An oval, to tell it from the round dot of a connected database. */
+export function ColorMark({
   color,
   className,
 }: {
@@ -20,7 +22,7 @@ export function ColorDot({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-block size-2.5 shrink-0 rounded-full",
+        "inline-block h-2 w-3.5 shrink-0 rounded-full",
         COLORS[color] ?? COLORS[""],
         className,
       )}
@@ -28,7 +30,7 @@ export function ColorDot({
   );
 }
 
-/** The name behind a dot in the color of the connection, if it has one. */
+/** The name behind a mark in the color of the connection, if it has one. */
 export function ConnectionName({
   connection: { name, color },
 }: {
@@ -36,7 +38,7 @@ export function ConnectionName({
 }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      {color && <ColorDot color={color} className="size-2" />}
+      {color && <ColorMark color={color} />}
       <span className="truncate">{name}</span>
     </span>
   );

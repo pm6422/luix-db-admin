@@ -380,7 +380,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `password_encrypted` | AES-256-GCM |
 | `tls_mode`、`tls_ca` | `disable` / `require` / `verify-full`，可选 CA 证书 |
 | `read_only` | 只读开关 |
-| `color` | 界面标识色，用来区分生产与测试环境 |
+| `color` | 界面标识色（red、amber、purple、blue），用来区分生产与测试环境；绿色只表示已连接 |
 | `created_at`、`updated_at` | UTC |
 
 **`preset_change`**：`connection_key`、`name`、`database_name`、`read_only`、`color`、`updated_at`，保存在界面上对预置连接的修改，空值表示沿用环境变量

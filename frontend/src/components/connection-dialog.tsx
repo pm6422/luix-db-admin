@@ -16,7 +16,7 @@ import {
   Switch,
   Textarea,
 } from "@luixtech/ui";
-import { ColorDot, COLORS } from "@/components/connection-badge";
+import { ColorMark, COLORS } from "@/components/connection-badge";
 import { EngineLogo } from "@/components/engine-logo";
 import { SelectList } from "@/components/select-list";
 import { errorMessage } from "@/lib/api";
@@ -418,7 +418,7 @@ export function ConnectionDialog({
 
           <Field label="Color" className="col-span-3">
             {(id) => (
-              <div id={id} role="group" className="flex h-9 items-center gap-1 sm:gap-2">
+              <div id={id} role="group" className="flex h-9 items-center gap-0.5 sm:gap-1.5">
                 {Object.keys(COLORS).map((color) => (
                   <button
                     key={color}
@@ -427,11 +427,11 @@ export function ConnectionDialog({
                     aria-pressed={form.color === color}
                     onClick={() => change({ color })}
                     className={cn(
-                      "flex size-6 items-center justify-center sm:size-7 rounded-full border border-transparent",
+                      "flex h-6 w-7 items-center justify-center rounded-full sm:h-7 sm:w-10 border border-transparent",
                       form.color === color && "border-foreground/60",
                     )}
                   >
-                    <ColorDot color={color} className="size-4" />
+                    <ColorMark color={color} className="h-3 w-5 sm:h-3.5 sm:w-6" />
                   </button>
                 ))}
               </div>
