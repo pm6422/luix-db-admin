@@ -3,15 +3,7 @@ import { AccountMenu } from "@luixtech/ui";
 import { UserIcon as UserBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { Brand } from "@/components/brand";
 import { useAuth } from "@/lib/auth-context";
-
-/** Signs out with a form, because the identity provider may answer with a redirect to its own page. */
-function signOut() {
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = "/open-api/auth/logout";
-  document.body.appendChild(form);
-  form.submit();
-}
+import { signOut } from "@/lib/sign-out";
 
 export function AppLayout() {
   const { user } = useAuth();
