@@ -20,15 +20,26 @@ The reasons behind the design are in the [design document](docs/architecture.md)
 You need Docker with Compose.
 
 ```bash
-curl -O https://raw.githubusercontent.com/pm6422/luix-db-admin/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/pm6422/luix-db-admin/main/docker-compose.standalone.yml
 curl -o .env https://raw.githubusercontent.com/pm6422/luix-db-admin/main/.env.example
 # Set APP_SECRET_KEY and ADMIN_PASSWORD in .env
-docker compose up -d
+docker compose -f docker-compose.standalone.yml up -d
 ```
 
 Open <http://localhost:8030>.
 
 Whoever signs in can work on your databases. Do not expose the application to the internet without HTTPS.
+
+### Next to an existing PostgreSQL, with OIDC
+
+[docker-compose.yml](docker-compose.yml) joins an external Docker network, signs in with OIDC, and has a connection to
+the PostgreSQL of that network. Set `APP_SECRET_KEY`, `POSTGRES_PASSWORD` and the OIDC settings in `.env`, then:
+
+```bash
+docker compose up -d
+```
+
+The name of the network can be changed with `DOCKER_NETWORK`.
 
 ## Sign-in
 
@@ -48,7 +59,7 @@ All settings are described in [.env.example](.env.example).
 
 Supported: PostgreSQL 15 and later, MySQL 8.0 and later, SQLite 3.
 
-Add connections in the browser, or in `.env`. For those from `.env`, the browser can change the name, color and default
+Add connections in the browser, or in `.env` (with `docker-compose.yml`: under `environment`). For those from `.env`, the browser can change the name, color and default
 database, and add the read-only switch, but not the server, user and password:
 
 ```bash

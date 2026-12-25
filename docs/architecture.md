@@ -109,7 +109,8 @@ luix-db-admin/
 ├── frontend/
 ├── docs/
 ├── Dockerfile
-├── docker-compose.yml
+├── docker-compose.yml             # 共享 PostgreSQL + OIDC
+├── docker-compose.standalone.yml  # 单独运行
 ├── LICENSE
 └── README.md
 ```
@@ -428,7 +429,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 ## 11. 界面
 
-- **左侧**：数据库、schema 选择与目录树，支持搜索表名；星标按钮把当前数据库设为默认。
+- **左侧**：数据库、schema 选择与目录树，支持搜索表名。默认数据库在连接的编辑弹窗里选择。
 - **右侧**：标签页，可同时打开多个表和 SQL 编辑器。表页面分为 Data、Structure、DDL。
 - 顶部始终显示当前连接的名称、标识色和只读标记，减少操作错库；点击名称可切换连接。
 - 手机上目录树收进抽屉，可以浏览数据和执行 SQL，不针对大量编辑优化。
@@ -455,29 +456,14 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `DATA_DIR` | `/data` | |
 | `TZ` | `UTC` | |
 
-```yaml
-services:
-  luix-db-admin:
-    image: ghcr.io/pm6422/luix-db-admin:latest
-    container_name: luix-db-admin
-    restart: unless-stopped
-    ports:
-      - "${SERVER_PORT:-8030}:8030"
-    volumes:
-      - luix_db_admin_data:/data
-      # SQLite: mount the folder, not the single file
-      # - /path/to/app/data:/databases/app
-    environment:
-      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY is required}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+两种部署方式：
 
-volumes:
-  luix_db_admin_data:
-```
+- `docker-compose.yml`：正式部署，OIDC 登录，加入外部网络 `luixtech-net`，预置共享 PostgreSQL 的连接。
+- `docker-compose.standalone.yml`：单独运行，默认本地登录。
 
 容器默认使用非 root 用户。内存目标为空闲时低于 50 MB，实测容器刚启动时约 8 MB；直接运行程序时，浏览和导出之后常驻内存约 28 MB。
 
-**替换 Adminer**：在 luix-infra 中与 `adminer`、`adminer-auth` 并行运行一段时间，确认日常操作都能完成后再移除这两个服务和 `OAUTH2_PROXY_*` 变量。
+**部署位置**：已替换 luix-infra 中的 Adminer，并从 luix-infra 拆出，用本仓库的 `docker-compose.yml` 单独部署，发布时不影响共享的 PostgreSQL 和 Logto。
 
 ---
 

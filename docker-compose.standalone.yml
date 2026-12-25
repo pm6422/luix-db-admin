@@ -1,3 +1,6 @@
+# The application on its own. Signs in one administrator (AUTH_MODE=local) unless .env says otherwise.
+#
+# Usage: docker compose -f docker-compose.standalone.yml up -d
 services:
   luix-db-admin:
     image: ghcr.io/pm6422/luix-db-admin:latest
@@ -5,6 +8,7 @@ services:
     restart: unless-stopped
     env_file: .env # see .env.example
     environment:
+      TZ: ${TZ:-UTC}
       SERVER_PORT: 8030 # inside the container; .env sets the port on the host
     ports:
       - "${SERVER_PORT:-8030}:8030"
