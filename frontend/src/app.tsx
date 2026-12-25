@@ -6,12 +6,7 @@ import { Button, RouteLoading } from "@luixtech/ui";
 import { AppLayout } from "@/components/app-layout";
 import { accountApi, api, authApi } from "@/lib/api";
 import { AuthContext } from "@/lib/auth-context";
-import { AccountLayout } from "@/views/account/account-layout";
-import {
-  AboutView,
-  AppearanceView,
-  PreferencesView,
-} from "@/views/account/views";
+import { AccountPage } from "@/views/account-page";
 import { HomePage } from "@/views/home-page";
 import { SignInPage } from "@/views/sign-in-page";
 import { WorkspacePage } from "@/views/workspace-page";
@@ -77,12 +72,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/c/:key" element={<WorkspacePage />} />
-          <Route path="/account" element={<AccountLayout />}>
-            <Route index element={<PreferencesView />} />
-            <Route path="settings" element={<PreferencesView />} />
-            <Route path="appearance" element={<AppearanceView />} />
-            <Route path="about" element={<AboutView />} />
-          </Route>
+          <Route path="/account" element={<AccountPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
