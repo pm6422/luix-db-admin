@@ -181,7 +181,7 @@ function Choice<T extends string>({
 }: ChoiceProps<T>) {
   const id = useId();
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} onValueChange={(next) => onChange(next as T)}>
         <SelectTrigger id={id} className="w-full">

@@ -277,7 +277,7 @@ export function ConnectionDialog({
             </Field>
           ) : (
             <>
-              <Field label="Host" className="col-span-4">
+              <Field label="Host" className="col-span-3">
                 {(id) => (
                   <Input
                     id={id}
@@ -289,7 +289,7 @@ export function ConnectionDialog({
                   />
                 )}
               </Field>
-              <Field label="Port" className="col-span-2">
+              <Field label="Port" className="col-span-3">
                 {(id) => (
                   <Input
                     id={id}
@@ -416,7 +416,7 @@ export function ConnectionDialog({
             </>
           )}
 
-          <Field label="Color" className="col-span-4 sm:col-span-3">
+          <Field label="Color" className="col-span-3">
             {(id) => (
               <div id={id} role="group" className="flex h-9 items-center gap-1 sm:gap-2">
                 {Object.keys(COLORS).map((color) => (
@@ -427,7 +427,7 @@ export function ConnectionDialog({
                     aria-pressed={form.color === color}
                     onClick={() => change({ color })}
                     className={cn(
-                      "flex size-7 items-center justify-center rounded-full border border-transparent",
+                      "flex size-6 items-center justify-center sm:size-7 rounded-full border border-transparent",
                       form.color === color && "border-foreground/60",
                     )}
                   >
@@ -441,14 +441,16 @@ export function ConnectionDialog({
             label="Read-only"
             hint="Prevents changes by mistake."
             hintClassName="max-sm:hidden"
-            className="col-span-2 sm:col-span-3"
+            className="col-span-3"
           >
             {(id) => (
-              <Switch
-                id={id}
-                checked={form.readOnly}
-                onCheckedChange={(readOnly) => change({ readOnly })}
-              />
+              <div className="flex h-9 items-center">
+                <Switch
+                  id={id}
+                  checked={form.readOnly}
+                  onCheckedChange={(readOnly) => change({ readOnly })}
+                />
+              </div>
             )}
           </Field>
         </form>
@@ -519,7 +521,7 @@ function Field({
 }: FieldProps) {
   const id = useId();
   return (
-    <div className={cn("min-w-0 space-y-1.5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children(id)}
       {hint && (
