@@ -8,7 +8,7 @@ import { accountApi, api, authApi } from "@/lib/api";
 import { AuthContext } from "@/lib/auth-context";
 import { AccountPage } from "@/views/account-page";
 import { HomePage } from "@/views/home-page";
-import { SignInPage } from "@/views/sign-in-page";
+import { LandingPage } from "@/views/landing-page";
 import { WorkspacePage } from "@/views/workspace-page";
 
 export function App() {
@@ -62,7 +62,7 @@ export function App() {
 
   const refresh = () => void refetch();
   if (!account.data?.isAuthenticated) {
-    return <SignInPage config={config.data} onSignedIn={refresh} />;
+    return <LandingPage config={config.data} onSignedIn={refresh} />;
   }
   return (
     <AuthContext.Provider
