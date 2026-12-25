@@ -28,6 +28,21 @@ export function ColorDot({
   );
 }
 
+/** Whether the last request reached the database. */
+export function StatusDot({ connected }: { connected: boolean }) {
+  return (
+    <span
+      title={connected ? "Connected" : "Not connected"}
+      className={cn(
+        "size-2 shrink-0 rounded-full",
+        connected
+          ? "bg-emerald-500 shadow-[0_0_8px_2px] shadow-emerald-500/60"
+          : "bg-rose-500 shadow-[0_0_8px_2px] shadow-rose-500/60",
+      )}
+    />
+  );
+}
+
 export function ReadOnlyBadge({ connection }: { connection: Connection }) {
   return connection.readOnly ? <Badge variant="secondary">Read-only</Badge> : null;
 }

@@ -35,7 +35,11 @@ import {
   HamburgerMenuIcon as HamburgerMenuLinear,
   RestartIcon as RestartLinear,
 } from "@solar-icons/react/linear";
-import { ColorDot, ReadOnlyBadge } from "@/components/connection-badge";
+import {
+  ColorDot,
+  ReadOnlyBadge,
+  StatusDot,
+} from "@/components/connection-badge";
 import { ErrorText } from "@/components/error-text";
 import { ObjectTree } from "@/components/object-tree";
 import { TableView } from "@/components/table-view";
@@ -50,6 +54,7 @@ import {
 } from "@/lib/databases";
 import { removeDraft, writeDraft } from "@/lib/drafts";
 import { losesOnLeave, unsavedInTab } from "@/lib/unsaved";
+import { useActiveInterval } from "@/lib/use-active-interval";
 
 // The editor is large, and only needed for queries.
 const QueryView = lazy(() => import("@/components/query-view"));
@@ -57,7 +62,14 @@ const QueryView = lazy(() => import("@/components/query-view"));
 export function WorkspacePage() {
   const { key = "" } = useParams();
   const connections = useQuery(connectionsQuery);
-  const overview = useQuery(overviewQuery(key));
+  const overview = useQuery({
+    ...overviewQuery(key),
+    refetchOnWindowFocus: true,
+  });
+  // Keeps the status of the connection up to date.
+  useActiveInterval(() => {
+    if (overview.data) void overview.refetch({ cancelRefetch: false });
+  }, 30_000);
   const connection = connections.data?.find((c) => c.key === key);
 
   if (connections.isPending) return <InlineLoading text="Loading..." />;
@@ -76,7 +88,7 @@ export function WorkspacePage() {
   if (overview.isError && !overview.data) {
     return (
       <div className="mx-auto w-full max-w-2xl p-4">
-        <ConnectionTitle connection={connection} />
+        <ConnectionTitle connection={connection} connected={false} />
         <ErrorText
           error={overview.error}
           onRetry={() => void overview.refetch()}
@@ -88,21 +100,35 @@ export function WorkspacePage() {
     return <InlineLoading text={`Connecting to ${connection.name}...`} />;
   }
   return (
-    <Workspace key={key} connection={connection} overview={overview.data} />
+    <Workspace
+      key={key}
+      connection={connection}
+      connected={!overview.isError}
+      overview={overview.data}
+    />
   );
 }
 
 /** Always shows where the user is, and switches to another connection. */
-function ConnectionTitle({ connection }: { connection: Connection }) {
+function ConnectionTitle({
+  connection,
+  connected,
+}: {
+  connection: Connection;
+  connected: boolean;
+}) {
   const { data: connections = [] } = useQuery(connectionsQuery);
   return (
     <div className="flex min-w-0 items-center gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={`Connection ${connection.name}, switch`}
+          aria-label={`Connection ${connection.name}, ${connected ? "connected" : "not connected"}, switch`}
           className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 hover:bg-accent/50"
         >
-          <ColorDot color={connection.color} />
+          <StatusDot connected={connected} />
+          {connection.color && (
+            <ColorDot color={connection.color} className="h-4 w-1" />
+          )}
           <span className="truncate text-sm font-semibold">
             {connection.name}
           </span>
@@ -112,7 +138,7 @@ function ConnectionTitle({ connection }: { connection: Connection }) {
           {connections.map((c) => (
             <DropdownMenuItem key={c.key} asChild>
               <Link to={`/c/${encodeURIComponent(c.key)}`}>
-                <ColorDot color={c.color} />
+                {c.color && <ColorDot color={c.color} />}
                 <span className="truncate">{c.name}</span>
               </Link>
             </DropdownMenuItem>
@@ -147,11 +173,12 @@ function readTabs(storageKey: string): Tab[] {
 
 interface WorkspaceProps {
   connection: Connection;
+  connected: boolean;
   overview: Overview;
 }
 
 /** The address names the visible tab, so the browser's back button works; the tabs are remembered. */
-function Workspace({ connection, overview }: WorkspaceProps) {
+function Workspace({ connection, connected, overview }: WorkspaceProps) {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [treeOpen, setTreeOpen] = useState(false);
@@ -305,7 +332,7 @@ function Workspace({ connection, overview }: WorkspaceProps) {
           >
             <HamburgerMenuLinear />
           </ActionIconButton>
-          <ConnectionTitle connection={connection} />
+          <ConnectionTitle connection={connection} connected={connected} />
           <span className="hidden truncate text-xs text-muted-foreground sm:block">
             {overview.version}
           </span>
