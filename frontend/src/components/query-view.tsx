@@ -192,9 +192,9 @@ export default function QueryView({
         )}
         {(overview.databases || overview.schemas) && (
           // A row of their own on phones
-          <div className="flex gap-1.5 max-md:order-last max-md:basis-full">
+          <div className="flex min-w-0 gap-1.5 max-md:order-last max-md:basis-full md:flex-1">
             {overview.databases && (
-              <div className="min-w-0 flex-1 md:w-44 md:flex-none">
+              <div className="min-w-0 flex-1 md:max-w-80 md:flex-initial">
                 <Picker
                   label="Database"
                   value={database}
@@ -204,7 +204,7 @@ export default function QueryView({
               </div>
             )}
             {overview.schemas && schemas.data && (
-              <div className="min-w-0 flex-1 md:w-40 md:flex-none">
+              <div className="min-w-0 flex-1 md:max-w-80 md:flex-initial">
                 <Picker
                   label="Schema"
                   value={schema}

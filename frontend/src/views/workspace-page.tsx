@@ -39,7 +39,7 @@ import {
   RestartIcon as RestartLinear,
 } from "@solar-icons/react/linear";
 import {
-  ColorDot,
+  ConnectionName,
   ReadOnlyBadge,
   StatusDot,
 } from "@/components/connection-badge";
@@ -133,11 +133,8 @@ function ConnectionTitle({
           className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 hover:bg-accent/50"
         >
           <StatusDot connected={connected} />
-          {connection.color && (
-            <ColorDot color={connection.color} className="h-4 w-1" />
-          )}
-          <span className="truncate text-sm font-semibold">
-            {connection.name}
+          <span className="min-w-0 text-sm font-semibold">
+            <ConnectionName connection={connection} />
           </span>
           <AltArrowDownLinear size={14} className="shrink-0" />
         </DropdownMenuTrigger>
@@ -145,8 +142,7 @@ function ConnectionTitle({
           {connections.map((c) => (
             <DropdownMenuItem key={c.key} asChild>
               <Link to={`/c/${encodeURIComponent(c.key)}`}>
-                {c.color && <ColorDot color={c.color} />}
-                <span className="truncate">{c.name}</span>
+                <ConnectionName connection={c} />
               </Link>
             </DropdownMenuItem>
           ))}

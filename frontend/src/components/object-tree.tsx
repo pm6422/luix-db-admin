@@ -203,12 +203,12 @@ export function Picker({ label, value, options, onChange }: PickerProps) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} size="sm" className="w-full min-w-0 text-xs">
-        {/* A long value takes the room of the label. */}
-        <span className="min-w-0 shrink-[1000] truncate text-muted-foreground">
-          {label}
-        </span>
-        <span title={value} className="ml-auto min-w-0 truncate">
-          <SelectValue />
+        {/* Without room for both, the label wraps to a second line, which is cut off. */}
+        <span className="flex h-4 min-w-0 flex-1 flex-row-reverse flex-wrap justify-end gap-x-2 overflow-hidden leading-4">
+          <span title={value} className="max-w-full truncate">
+            <SelectValue />
+          </span>
+          <span className="text-muted-foreground">{label}</span>
         </span>
       </SelectTrigger>
       <SelectList>

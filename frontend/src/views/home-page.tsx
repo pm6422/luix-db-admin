@@ -18,7 +18,7 @@ import {
   TrashBin2Icon as TrashBin2Linear,
 } from "@solar-icons/react/linear";
 import {
-  ColorDot,
+  ConnectionName,
   ReadOnlyBadge,
   StatusDot,
 } from "@/components/connection-badge";
@@ -148,16 +148,15 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center gap-2">
-          {connection.color && <ColorDot color={connection.color} />}
           <Link
             to={`/c/${encodeURIComponent(connection.key)}`}
-            className="truncate font-semibold after:absolute after:inset-0 after:rounded-2xl"
+            className="min-w-0 font-semibold after:absolute after:inset-0 after:rounded-2xl"
           >
-            {connection.name}
+            <ConnectionName connection={connection} />
           </Link>
           {connection.connected && <StatusDot connected />}
           {connection.name !== engine && (
-            <span className="shrink-0 text-xs text-muted-foreground">
+            <span className="min-w-0 shrink-[1000] truncate text-xs text-muted-foreground max-sm:hidden">
               {engine}
             </span>
           )}
