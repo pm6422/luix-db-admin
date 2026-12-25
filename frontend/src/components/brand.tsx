@@ -1,8 +1,12 @@
-export function Brand() {
+import { cn } from "@luixtech/ui";
+
+export function Brand({ className }: { className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 select-none">
-      <img src="/logo.svg" alt="" className="size-7" />
-      <span className="text-sm font-bold tracking-tight">Luix DB Admin</span>
-    </span>
+    <img
+      src="/logo-with-text.svg"
+      alt="Luix DB Admin"
+      draggable={false}
+      className={cn("h-7 w-auto shrink-0 select-none", className)}
+    />
   );
 }

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 427 88" fill="none">
+  <defs>
+    <clipPath id="shape">
+      <path clip-rule="evenodd" d="M154 70H250A186 186 0 0 1 250 442H154A44 44 0 0 1 110 398V114A44 44 0 0 1 154 70ZM198 158V354H250A98 98 0 0 0 250 158Z"/>
+    </clipPath>
+    <linearGradient id="lower" x1="198" y1="442" x2="430" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b16a8"/>
+      <stop offset=".5" stop-color="#4f22cf"/>
+      <stop offset="1" stop-color="#3f18b0"/>
+    </linearGradient>
+    <linearGradient id="lower-shadow" x1="392" y1="350" x2="296" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1b0660" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#1b0660" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stem-shadow" x1="198" y1="400" x2="262" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1b0660" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1b0660" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="upper" x1="200" y1="80" x2="430" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b2be0"/>
+      <stop offset=".5" stop-color="#8a55ff"/>
+      <stop offset="1" stop-color="#c9a8ff"/>
+    </linearGradient>
+    <linearGradient id="crease" x1="214" y1="110" x2="290" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22087a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#22087a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="110" y1="70" x2="200" y2="442" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4a4ff"/>
+      <stop offset=".5" stop-color="#8f5cff"/>
+      <stop offset="1" stop-color="#6a35ea"/>
+    </linearGradient>
+    <linearGradient id="word" x1="92" y1="0" x2="425" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b08cff"/>
+      <stop offset=".5" stop-color="#8f5cff"/>
+      <stop offset="1" stop-color="#7440f0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-24.84 -13.8) scale(.2258)">
+    <!-- One ribbon folded into a D: the lower part lies behind, the stem in front. Each part ends just
+         below the next one, so that no dark edge shows around it. -->
+    <g clip-path="url(#shape)">
+      <path d="M196 340H250V158C352 162 394 330 374 402L360 452H196Z" fill="url(#lower)"/>
+      <path d="M196 340H250V158C352 162 394 330 374 402L360 452H196Z" fill="url(#lower-shadow)"/>
+      <path d="M198 354H268V452H198Z" fill="url(#stem-shadow)"/>
+      <path d="M198 158C198 110 222 78 264 60H450V300C440 340 410 380 372 402C392 330 350 158 250 158Z" fill="url(#upper)"/>
+      <path d="M198 158C198 110 222 78 264 60H310C262 82 236 116 232 158Z" fill="url(#crease)"/>
+      <path d="M100 60H276C226 80 198 110 198 158V450H100Z" fill="url(#stem)"/>
+    </g>
+  </g>
+  <!-- DB ADMIN, with the letter shapes of the Luix Passport logo. -->
+  <g transform="translate(0 19.75)" fill="url(#word)" fill-rule="evenodd">
+    <path d="M92 0H110A24.25 24.25 0 0 1 110 48.5H92ZM101.7 9.7V38.8H110A14.55 14.55 0 0 0 110 9.7Z"/>
+    <path d="M142.25 0H160.75A13.6 13.6 0 0 1 171.85 21.5A14.4 14.4 0 0 1 163.35 48.5H142.25ZM151.95 9.7V19.4H160.45A4.85 4.85 0 0 0 160.45 9.7ZM151.95 29.1V38.8H162.85A4.85 4.85 0 0 0 162.85 29.1Z"/>
+    <path d="M219.45 0L194.75 48.5H205.61L220.63 19.03L234.47 48.5H245.19L222.29 0Z"/>
+    <path d="M250.19 0H268.19A24.25 24.25 0 0 1 268.19 48.5H250.19ZM259.89 9.7V38.8H268.19A14.55 14.55 0 0 0 268.19 9.7Z"/>
+    <path d="M301.44 48.5V0H310.64L328.44 27L346.24 0H355.44V48.5H345.74V17.5L328.44 43.7L311.14 17.5V48.5Z"/>
+    <path d="M364.44 0H374.14V48.5H364.44Z"/>
+    <path d="M383.14 48.5V0H391.74L415.44 31.8V0H425.14V48.5H416.54L392.84 16.7V48.5Z"/>
+  </g>
+</svg>

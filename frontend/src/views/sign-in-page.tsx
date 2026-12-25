@@ -7,6 +7,7 @@ import {
   Label,
   LoadingButton,
 } from "@luixtech/ui";
+import { Brand } from "@/components/brand";
 import { authApi, errorMessage, type AuthConfig } from "@/lib/api";
 
 const ERROR_MESSAGES = {
@@ -27,8 +28,9 @@ export function SignInPage({ config, onSignedIn }: SignInPageProps) {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-[radial-gradient(60%_50%_at_50%_30%,var(--accent),transparent)] p-4">
       <div className="flex flex-col items-center gap-3 text-center">
-        <img src="/logo.svg" alt="" className="size-16" />
-        <h1 className="text-2xl font-bold tracking-tight">Luix DB Admin</h1>
+        <h1>
+          <Brand className="h-11" />
+        </h1>
         <p className="text-sm text-muted-foreground">
           PostgreSQL, MySQL and SQLite in your browser
         </p>
