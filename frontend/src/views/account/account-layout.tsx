@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { buttonVariants, cn, Separator } from "@luixtech/ui";
+import { BackLink } from "@/views/account/back-link";
 import { MobileAccountHub } from "@/views/account/mobile-account-hub";
 import { SECTIONS } from "@/views/account/sections";
 
@@ -11,12 +12,14 @@ export function AccountLayout() {
   return (
     <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-5 md:py-8 lg:px-6">
       {isHub && (
-        <div className="md:hidden">
+        <div className="space-y-3 md:hidden">
+          <BackLink />
           <MobileAccountHub />
         </div>
       )}
       <div className="hidden space-y-1 md:block">
-        <h1 className="text-3xl font-black tracking-tight">Account Settings</h1>
+        <BackLink />
+        <h1 className="pt-2 text-3xl font-black tracking-tight">Account Settings</h1>
         <p className="text-sm text-muted-foreground">
           Update your preferences and the appearance.
         </p>
