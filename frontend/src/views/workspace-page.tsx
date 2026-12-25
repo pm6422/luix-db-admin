@@ -50,7 +50,6 @@ import {
   connectionsApi,
   connectionsQuery,
   databaseKey,
-  formOf,
   overviewQuery,
   type Connection,
   type Overview,
@@ -274,17 +273,6 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
     },
     [client, key],
   );
-  const setDefault = async (name: string) => {
-    try {
-      await connectionsApi.update(key, { ...formOf(connection), database: name });
-      await Promise.all([
-        client.invalidateQueries({ queryKey: connectionsQuery.queryKey }),
-        client.invalidateQueries({ queryKey: overviewQuery(key).queryKey }),
-      ]);
-    } catch (error) {
-      toast.error(errorMessage(error, "That failed."));
-    }
-  };
 
   const show = useCallback(
     (tab: Tab | undefined, replace = false) => {
@@ -346,7 +334,6 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
     <ObjectTree
       connection={connection.key}
       readOnly={connection.readOnly}
-      onDefault={setDefault}
       overview={overview}
       active={active?.query ? null : active}
       onOpen={show}
