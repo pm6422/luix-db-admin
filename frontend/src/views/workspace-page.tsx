@@ -41,7 +41,6 @@ import {
 import {
   ConnectionName,
   ReadOnlyBadge,
-  StatusDot,
 } from "@/components/connection-badge";
 import { ErrorText } from "@/components/error-text";
 import { ObjectTree } from "@/components/object-tree";
@@ -132,7 +131,6 @@ function ConnectionTitle({
           aria-label={`Connection ${connection.name}, ${connected ? "connected" : "not connected"}, switch`}
           className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 hover:bg-accent/50"
         >
-          <StatusDot connected={connected} />
           <span className="min-w-0 text-sm font-semibold">
             <ConnectionName connection={connection} />
           </span>
@@ -155,6 +153,11 @@ function ConnectionTitle({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {!connected && (
+        <span className="shrink-0 text-xs font-medium text-rose-500">
+          Not connected
+        </span>
+      )}
       <ReadOnlyBadge connection={connection} />
     </div>
   );

@@ -28,39 +28,17 @@ export function ColorDot({
   );
 }
 
-const NAME_COLORS: Record<string, string> = {
-  red: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-  amber: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  green: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  blue: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-};
-
-/** The name on its color. A dot would look like a second status. */
+/** The name behind a dot in the color of the connection, if it has one. */
 export function ConnectionName({
   connection: { name, color },
 }: {
   connection: Connection;
 }) {
-  const tint = NAME_COLORS[color];
   return (
-    <span className={cn("block truncate", tint && "rounded-md px-1.5 py-0.5", tint)}>
-      {name}
+    <span className="flex min-w-0 items-center gap-2">
+      {color && <ColorDot color={color} className="size-2" />}
+      <span className="truncate">{name}</span>
     </span>
-  );
-}
-
-/** Whether the last request reached the database. */
-export function StatusDot({ connected }: { connected: boolean }) {
-  return (
-    <span
-      title={connected ? "Connected" : "Not connected"}
-      className={cn(
-        "size-2 shrink-0 rounded-full",
-        connected
-          ? "bg-emerald-500 shadow-[0_0_8px_2px] shadow-emerald-500/60"
-          : "bg-rose-500 shadow-[0_0_8px_2px] shadow-rose-500/60",
-      )}
-    />
   );
 }
 

@@ -17,11 +17,7 @@ import {
   PowerIcon as PowerLinear,
   TrashBin2Icon as TrashBin2Linear,
 } from "@solar-icons/react/linear";
-import {
-  ConnectionName,
-  ReadOnlyBadge,
-  StatusDot,
-} from "@/components/connection-badge";
+import { ConnectionName, ReadOnlyBadge } from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
 import { EngineLogo } from "@/components/engine-logo";
 import { ErrorText } from "@/components/error-text";
@@ -120,7 +116,6 @@ interface ConnectionCardProps {
 
 function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
   const client = useQueryClient();
-  const engine = ENGINE_LABELS[connection.engine];
   const disconnect = async () => {
     try {
       await connectionsApi.disconnect(connection.key);
@@ -140,31 +135,36 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
     <li className="group relative flex min-w-0 items-center gap-4 rounded-2xl bg-muted/70 p-4 transition-colors hover:bg-muted dark:bg-muted/40 dark:hover:bg-muted/70">
       <div
         className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-xl",
+          "relative flex size-12 shrink-0 items-center justify-center rounded-xl",
           ENGINE_TINTS[connection.engine],
         )}
       >
         <EngineLogo engine={connection.engine} className="size-6" />
+        {connection.connected && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_2px] shadow-emerald-500/60"
+          />
+        )}
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center gap-2">
           <Link
             to={`/c/${encodeURIComponent(connection.key)}`}
+            // The link covers the whole card, so only its own title shows.
+            title={[
+              ENGINE_LABELS[connection.engine],
+              address(connection),
+              connection.connected && "Connected",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             className="min-w-0 font-semibold after:absolute after:inset-0 after:rounded-2xl"
           >
             <ConnectionName connection={connection} />
           </Link>
-          {connection.connected && <StatusDot connected />}
-          {connection.name !== engine && (
-            <span className="min-w-0 shrink-[1000] truncate text-xs text-muted-foreground max-sm:hidden">
-              {engine}
-            </span>
-          )}
         </div>
-        <p
-          title={address(connection)}
-          className="truncate text-xs text-muted-foreground"
-        >
+        <p className="truncate text-xs text-muted-foreground">
           {address(connection)}
         </p>
         {(connection.readOnly || connection.passwordLost) && (
