@@ -1,0 +1,16 @@
+# Go
+bin/
+go.work
+go.work.sum
+
+# Node / UI
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Local data & secrets
+data/
+.env
+*.db
+*.db-shm
+*.db-wal

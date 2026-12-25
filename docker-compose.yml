@@ -1,0 +1,20 @@
+services:
+  luix-db-admin:
+    image: ghcr.io/pm6422/luix-db-admin:latest
+    container_name: luix-db-admin
+    restart: unless-stopped
+    env_file: .env # see .env.example
+    environment:
+      SERVER_PORT: 8030 # inside the container; .env sets the port on the host
+    ports:
+      - "${SERVER_PORT:-8030}:8030"
+    volumes:
+      - luix_db_admin_data:/data
+      # SQLite: mount the folder, not the single file. See "SQLite files" in the README.
+      # - /path/to/app/data:/databases/app
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  luix_db_admin_data:

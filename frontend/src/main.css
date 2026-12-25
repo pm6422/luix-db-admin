@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@luixtech/ui/styles.css";
+@source "../node_modules/@luixtech/ui/dist";
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  html {
+    @apply overflow-x-hidden;
+  }
+  body {
+    @apply bg-background text-foreground min-h-svh w-full font-sans;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  *:focus-visible {
+    outline: 1px solid oklch(1 0 0 / 20%);
+    outline-offset: -1px;
+  }
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+  @media screen and (max-width: 767px) {
+    input,
+    select,
+    textarea,
+    .cm-editor {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+

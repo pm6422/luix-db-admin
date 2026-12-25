@@ -1,0 +1,20 @@
+# Only the Go sources and the frontend sources are needed by the Dockerfile
+*
+
+!go.mod
+!go.sum
+!migrations.go
+!cmd/
+!cmd/**
+!db/
+!db/**
+!internal/
+!internal/**
+
+!frontend/
+!frontend/**
+frontend/node_modules
+frontend/node_modules/**
+frontend/dist
+frontend/dist/**
+frontend/*.tsbuildinfo

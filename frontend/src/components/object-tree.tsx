@@ -1,0 +1,210 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  cn,
+  InlineLoading,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@luixtech/ui";
+import {
+  EyeIcon as EyeLinear,
+  Widget4Icon as Widget4Linear,
+} from "@solar-icons/react/linear";
+import { ErrorText } from "@/components/error-text";
+import {
+  objectsQuery,
+  schemasQuery,
+  type Overview,
+  type Place,
+  type TableRef,
+} from "@/lib/databases";
+
+interface ObjectTreeProps {
+  connection: string;
+  overview: Overview;
+  active: Omit<TableRef, "connection"> | null;
+  onOpen: (table: Omit<TableRef, "connection">) => void;
+}
+
+export function ObjectTree({
+  connection,
+  overview,
+  active,
+  onOpen,
+}: ObjectTreeProps) {
+  // What the user chose wins; otherwise the lists follow the visible table.
+  const [chosenDatabase, setDatabase] = useState<string>();
+  const [chosenSchema, setSchema] = useState<string>();
+  const [search, setSearch] = useState("");
+
+  const database = overview.databases
+    ? (chosenDatabase ??
+      (active?.database ||
+        overview.database ||
+        overview.databaseList[0] ||
+        ""))
+    : "";
+  const schemas = useQuery({
+    ...schemasQuery(connection, database),
+    enabled: overview.schemas,
+  });
+  const schema = overview.schemas
+    ? (chosenSchema ??
+      (active?.database === database ? active.schema : schemas.data?.[0]) ??
+      "")
+    : "";
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="space-y-2 p-2">
+        {overview.databases && (
+          <Picker
+            label="Database"
+            value={database}
+            options={overview.databaseList}
+            onChange={(value) => {
+              setDatabase(value);
+              setSchema(undefined);
+            }}
+          />
+        )}
+        {overview.schemas && schemas.data && (
+          <Picker
+            label="Schema"
+            value={schema}
+            options={schemas.data}
+            onChange={setSchema}
+          />
+        )}
+        <Input
+          type="search"
+          aria-label="Search tables"
+          placeholder="Search tables"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-8 text-xs"
+        />
+      </div>
+      {schemas.isError ? (
+        <ErrorText
+          error={schemas.error}
+          onRetry={() => void schemas.refetch()}
+        />
+      ) : overview.schemas && !schema ? (
+        <InlineLoading text="Loading..." />
+      ) : (
+        <Objects
+          place={{ connection, database, schema }}
+          search={search}
+          active={active}
+          onOpen={onOpen}
+        />
+      )}
+    </div>
+  );
+}
+
+interface PickerProps {
+  label: string;
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+}
+
+function Picker({ label, value, options, onChange }: PickerProps) {
+  // The configured database may be missing in the list, e.g. without permission to see it.
+  const all = value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label={label} size="sm" className="w-full text-xs">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-right">
+          <SelectValue />
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        {all.map((option) => (
+          <SelectItem key={option} value={option}>
+            {option}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+interface ObjectsProps {
+  place: Place;
+  search: string;
+  active: Omit<TableRef, "connection"> | null;
+  onOpen: ObjectTreeProps["onOpen"];
+}
+
+function Objects({ place, search, active, onOpen }: ObjectsProps) {
+  const objects = useQuery(objectsQuery(place));
+  if (objects.isPending) return <InlineLoading text="Loading..." />;
+  if (objects.isError) {
+    return (
+      <ErrorText
+        error={objects.error}
+        onRetry={() => void objects.refetch()}
+      />
+    );
+  }
+  const words = search.toLowerCase();
+  const found = objects.data.filter((o) => o.name.toLowerCase().includes(words));
+  if (found.length === 0) {
+    return (
+      <p className="p-4 text-center text-xs text-muted-foreground">
+        {objects.data.length ? "Nothing found" : "No tables"}
+      </p>
+    );
+  }
+  return (
+    <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+      {found.map((object) => {
+        const isActive =
+          active?.name === object.name &&
+          active.schema === place.schema &&
+          active.database === place.database;
+        const Icon = object.kind.endsWith("view") ? EyeLinear : Widget4Linear;
+        return (
+          <li key={object.name}>
+            <button
+              type="button"
+              title={object.comment || object.name}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() =>
+                onOpen({
+                  database: place.database,
+                  schema: place.schema,
+                  name: object.name,
+                })
+              }
+              className={cn(
+                "flex h-9 w-full items-center gap-2 rounded-md px-2 text-left text-xs md:h-7",
+                isActive
+                  ? "bg-accent font-semibold text-accent-foreground"
+                  : "hover:bg-accent/50",
+              )}
+            >
+              <Icon size={14} className="shrink-0 text-muted-foreground" />
+              <span className="truncate">{object.name}</span>
+              {object.estimatedRows !== null && (
+                <span className="ml-auto shrink-0 text-muted-foreground/70 tabular-nums">
+                  {compact.format(object.estimatedRows)}
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const compact = new Intl.NumberFormat("en", { notation: "compact" });

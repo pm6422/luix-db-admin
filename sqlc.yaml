@@ -1,0 +1,17 @@
+version: "2"
+sql:
+  - engine: "sqlite"
+    queries: "db/queries"
+    schema: "db/migrations"
+    gen:
+      go:
+        package: "store"
+        out: "internal/store"
+        output_db_file_name: "sqlc_db.go"
+        output_models_file_name: "sqlc_models.go"
+        output_files_suffix: "_gen"
+        omit_unused_structs: true
+        emit_empty_slices: true
+        overrides:
+          - column: "db_connection.read_only"
+            go_type: "bool"
