@@ -390,7 +390,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
         </div>
 
         {tabs.length > 0 && (
-          <div className="no-scrollbar flex shrink-0 overflow-x-auto border-b border-border/60">
+          <div className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b px-2 pt-1.5 sm:px-3 border-border/60">
             {tabs.map((tab) => {
               const isActive = tabId(tab) === activeId;
               const place = [tab.database, tab.schema, tab.name]
@@ -401,10 +401,10 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
                   key={tabId(tab)}
                   title={place}
                   className={cn(
-                    "flex h-9 max-w-56 shrink-0 items-center border-r border-border/60 text-xs",
+                    "flex h-9 max-w-56 shrink-0 items-center rounded-t-lg text-xs",
                     isActive
                       ? cn("font-semibold", SELECTED)
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                   )}
                 >
                   <button
