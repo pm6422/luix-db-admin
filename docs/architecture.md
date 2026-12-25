@@ -145,7 +145,7 @@ luix-db-admin/
 ### 5.1 两种来源
 
 1. **界面添加**：存入自身数据库，密码用 AES-256-GCM 加密，密钥来自 `APP_SECRET_KEY`。
-2. **环境变量预置**：适合写进 Compose。界面上只能查看和使用，不能修改，也不会写入数据库。
+2. **环境变量预置**：适合写进 Compose。服务器、用户、密码和文件只能在环境变量里改，也不会写入数据库。名称、默认数据库、标识色可以在界面上改，还可以加上只读，改动存入 `preset_change`；环境变量里设置的只读不能在界面上关闭。默认数据库留空即恢复为环境变量里的值。
 
 ```bash
 CONNECTION_MAIN_URL=postgres://postgres@postgres:5432/postgres
@@ -165,6 +165,7 @@ CONNECTION_VIDEO_URL=sqlite:///databases/video/video.db
 - 按“连接 + 数据库”建池，因为 PostgreSQL 的一个连接只能访问一个数据库。
 - 每个池最多 4 个连接，5 分钟不用即关闭，不长期占用目标库的连接数。
 - 连接配置修改或删除后，立即关闭对应的池。
+- “断开连接”关闭该连接的所有池，并取消正在运行的脚本；再次打开时自动重连。
 - SQL 编辑器每次执行使用独立连接，结束后关闭，避免 `SET` 等会话设置影响后续操作。
 
 ### 5.3 SQLite 文件
@@ -381,6 +382,8 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `color` | 界面标识色，用来区分生产与测试环境 |
 | `created_at`、`updated_at` | UTC |
 
+**`preset_change`**：`connection_key`、`name`、`database_name`、`read_only`、`color`、`updated_at`，保存在界面上对预置连接的修改，空值表示沿用环境变量
+
 **`query_history`**：`id`、`user_id`、`connection_key`、`database_name`、`source`（`editor` / `row_edit` / `create_database`）、`sql_text`、`status`、`row_count`、`duration_ms`、`error`、`created_at`
 
 **`saved_query`**：`id`、`user_id`、`name`、`engine`、`sql_text`、`created_at`、`updated_at`
@@ -400,6 +403,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `GET /open-api/auth/config`、`POST /open-api/auth/login`、`GET /open-api/auth/oidc`、`GET /open-api/auth/callback`、`POST /open-api/auth/logout` | 登录，公开。不放在 `/api` 下，因为会话被收回后 `/api` 一律返回 401，会导致无法重新登录 |
 | `GET/POST /connections`、`PUT/DELETE /connections/{c}` | 连接管理 |
 | `POST /connections/test` | 测试连接 |
+| `POST /connections/{c}/disconnect` | 断开连接 |
 | `GET /sqlite-files` | `SQLITE_ROOTS` 下的 SQLite 文件，供添加连接时选择 |
 | `GET /connections/{c}/overview`、`/schemas`、`/objects` | 版本、数据库列表与目录树 |
 | `GET /connections/{c}/table` | 表结构与建表语句 |
@@ -424,7 +428,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 ## 11. 界面
 
-- **左侧**：数据库、schema 选择与目录树，支持搜索表名。
+- **左侧**：数据库、schema 选择与目录树，支持搜索表名；星标按钮把当前数据库设为默认。
 - **右侧**：标签页，可同时打开多个表和 SQL 编辑器。表页面分为 Data、Structure、DDL。
 - 顶部始终显示当前连接的名称、标识色和只读标记，减少操作错库；点击名称可切换连接。
 - 手机上目录树收进抽屉，可以浏览数据和执行 SQL，不针对大量编辑优化。

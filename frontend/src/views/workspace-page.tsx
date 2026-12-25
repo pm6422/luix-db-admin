@@ -4,15 +4,18 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Link,
   useBlocker,
+  useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
+import { toast } from "sonner";
 import {
   ActionIconButton,
   Button,
@@ -44,14 +47,17 @@ import { ErrorText } from "@/components/error-text";
 import { ObjectTree } from "@/components/object-tree";
 import { TableView } from "@/components/table-view";
 import {
+  connectionsApi,
   connectionsQuery,
   databaseKey,
+  formOf,
   overviewQuery,
   type Connection,
   type Overview,
   type Place,
   type TableRef,
 } from "@/lib/databases";
+import { errorMessage } from "@/lib/api";
 import { removeDraft, writeDraft } from "@/lib/drafts";
 import { losesOnLeave, unsavedInTab } from "@/lib/unsaved";
 import { useActiveInterval } from "@/lib/use-active-interval";
@@ -113,9 +119,11 @@ export function WorkspacePage() {
 function ConnectionTitle({
   connection,
   connected,
+  onDisconnect,
 }: {
   connection: Connection;
   connected: boolean;
+  onDisconnect?: () => void;
 }) {
   const { data: connections = [] } = useQuery(connectionsQuery);
   return (
@@ -144,6 +152,9 @@ function ConnectionTitle({
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
+          {onDisconnect && (
+            <DropdownMenuItem onSelect={onDisconnect}>Disconnect</DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild>
             <Link to="/">All connections</Link>
           </DropdownMenuItem>
@@ -227,10 +238,15 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
     if (tabs !== saved) setSaved(tabs);
   }, [storageKey, tabs, saved]);
 
+  const disconnecting = useRef(false);
   // Changing the tab keeps everything; leaving the connection or the page does not.
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      currentLocation.pathname !== nextLocation.pathname && losesOnLeave(),
+    ({ currentLocation, nextLocation }) => {
+      if (currentLocation.pathname === nextLocation.pathname) return false;
+      const state = nextLocation.state as { disconnect?: boolean } | null;
+      disconnecting.current = state?.disconnect === true;
+      return losesOnLeave();
+    },
   );
   useEffect(() => {
     const ask = (event: BeforeUnloadEvent) => {
@@ -239,6 +255,36 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
     window.addEventListener("beforeunload", ask);
     return () => window.removeEventListener("beforeunload", ask);
   }, []);
+
+  // Disconnects once the page is left, because the user may decide to stay with unsaved changes.
+  const navigate = useNavigate();
+  const { key } = connection;
+  useEffect(
+    () => () => {
+      if (!disconnecting.current) return;
+      connectionsApi
+        .disconnect(key)
+        .catch((error: unknown) => {
+          toast.error(errorMessage(error, "The connection was not closed."));
+        })
+        .finally(() => {
+          client.removeQueries({ queryKey: databaseKey(key) });
+          void client.invalidateQueries({ queryKey: connectionsQuery.queryKey });
+        });
+    },
+    [client, key],
+  );
+  const setDefault = async (name: string) => {
+    try {
+      await connectionsApi.update(key, { ...formOf(connection), database: name });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: connectionsQuery.queryKey }),
+        client.invalidateQueries({ queryKey: overviewQuery(key).queryKey }),
+      ]);
+    } catch (error) {
+      toast.error(errorMessage(error, "That failed."));
+    }
+  };
 
   const show = useCallback(
     (tab: Tab | undefined, replace = false) => {
@@ -300,6 +346,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
     <ObjectTree
       connection={connection.key}
       readOnly={connection.readOnly}
+      onDefault={setDefault}
       overview={overview}
       active={active?.query ? null : active}
       onOpen={show}
@@ -332,7 +379,13 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
           >
             <HamburgerMenuLinear />
           </ActionIconButton>
-          <ConnectionTitle connection={connection} connected={connected} />
+          <ConnectionTitle
+            connection={connection}
+            connected={connected}
+            onDisconnect={() => {
+              void navigate("/", { state: { disconnect: true } });
+            }}
+          />
           <span className="hidden truncate text-xs text-muted-foreground sm:block">
             {overview.version}
           </span>

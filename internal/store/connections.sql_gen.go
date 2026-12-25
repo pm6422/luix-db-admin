@@ -137,6 +137,69 @@ func (q *Queries) ListConnections(ctx context.Context) ([]DbConnection, error) {
 	return items, nil
 }
 
+const listPresetChanges = `-- name: ListPresetChanges :many
+SELECT connection_key, name, database_name, read_only, color, updated_at FROM preset_change
+`
+
+func (q *Queries) ListPresetChanges(ctx context.Context) ([]PresetChange, error) {
+	rows, err := q.db.QueryContext(ctx, listPresetChanges)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PresetChange{}
+	for rows.Next() {
+		var i PresetChange
+		if err := rows.Scan(
+			&i.ConnectionKey,
+			&i.Name,
+			&i.DatabaseName,
+			&i.ReadOnly,
+			&i.Color,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const savePresetChange = `-- name: SavePresetChange :exec
+INSERT INTO preset_change (connection_key, name, database_name, read_only, color, updated_at)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT (connection_key) DO UPDATE SET
+    name = excluded.name, database_name = excluded.database_name, read_only = excluded.read_only,
+    color = excluded.color, updated_at = excluded.updated_at
+`
+
+type SavePresetChangeParams struct {
+	ConnectionKey string
+	Name          string
+	DatabaseName  string
+	ReadOnly      bool
+	Color         string
+	UpdatedAt     string
+}
+
+func (q *Queries) SavePresetChange(ctx context.Context, arg SavePresetChangeParams) error {
+	_, err := q.db.ExecContext(ctx, savePresetChange,
+		arg.ConnectionKey,
+		arg.Name,
+		arg.DatabaseName,
+		arg.ReadOnly,
+		arg.Color,
+		arg.UpdatedAt,
+	)
+	return err
+}
+
 const updateConnection = `-- name: UpdateConnection :exec
 UPDATE db_connection SET
     name = ?, engine = ?, host = ?, port = ?, username = ?, password_encrypted = ?, database_name = ?, file_path = ?,

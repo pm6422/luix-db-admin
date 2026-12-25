@@ -71,8 +71,9 @@ const (
 )
 
 type execution struct {
-	user   string
-	cancel context.CancelCauseFunc
+	connection string
+	user       string
+	cancel     context.CancelCauseFunc
 }
 
 // Execute runs a script on a connection of its own until the first error, and passes an event to
@@ -111,7 +112,7 @@ func (s *Service) Execute(ctx context.Context, user string, at Location, script 
 
 	started := Started{Type: "start", ID: id.NextIDString(), Statements: len(statements)}
 	s.mu.Lock()
-	s.running[started.ID] = execution{user: user, cancel: cancel}
+	s.running[started.ID] = execution{user: user, connection: at.Connection, cancel: cancel}
 	s.mu.Unlock()
 	defer func() {
 		s.mu.Lock()

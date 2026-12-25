@@ -17,6 +17,7 @@ import {
   Textarea,
 } from "@luixtech/ui";
 import { ColorDot, COLORS } from "@/components/connection-badge";
+import { EngineLogo } from "@/components/engine-logo";
 import { SelectList } from "@/components/select-list";
 import { errorMessage } from "@/lib/api";
 import {
@@ -24,12 +25,15 @@ import {
   connectionsQuery,
   databaseKey,
   ENGINE_LABELS,
+  formOf,
   sqliteFilesQuery,
   type Connection,
   type ConnectionForm,
   type EngineName,
   type TlsMode,
 } from "@/lib/databases";
+
+const ENGINES: EngineName[] = ["postgres", "mysql", "sqlite"];
 
 const PORTS: Record<EngineName, number> = {
   postgres: 5432,
@@ -70,25 +74,11 @@ export function ConnectionDialog({
 }: ConnectionDialogProps) {
   const client = useQueryClient();
   const [form, setForm] = useState<ConnectionForm>(() =>
-    connection
-      ? {
-          name: connection.name,
-          engine: connection.engine,
-          host: connection.host,
-          port: connection.port,
-          username: connection.username,
-          password: connection.hasPassword ? null : "",
-          database: connection.database,
-          filePath: connection.filePath,
-          tlsMode: connection.tlsMode,
-          tlsCa: connection.tlsCa,
-          readOnly: connection.readOnly,
-          color: connection.color,
-        }
-      : EMPTY,
+    connection ? formOf(connection) : EMPTY,
   );
   const [busy, setBusy] = useState<"test" | "save" | null>(null);
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
+  const preset = connection?.preset ?? false;
   const isFile = form.engine === "sqlite";
   const { data: files = [] } = useQuery({
     ...sqliteFilesQuery,
@@ -136,10 +126,17 @@ export function ConnectionDialog({
         closeOnOutsideClick={false}
       >
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-6">
+          {preset && (
+            <p className="text-xs text-muted-foreground sm:col-span-6">
+              Server and user are set in the environment variables of this
+              application, and can only be changed there.
+            </p>
+          )}
           <Field label="Database type" className="sm:col-span-3">
             {(id) => (
               <Select
                 value={form.engine}
+                disabled={preset}
                 onValueChange={(engine: EngineName) =>
                   change({ engine, port: PORTS[engine] })
                 }
@@ -148,9 +145,10 @@ export function ConnectionDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectList>
-                  {Object.entries(ENGINE_LABELS).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
+                  {ENGINES.map((engine) => (
+                    <SelectItem key={engine} value={engine}>
+                      <EngineLogo engine={engine} />
+                      {ENGINE_LABELS[engine]}
                     </SelectItem>
                   ))}
                 </SelectList>
@@ -173,7 +171,7 @@ export function ConnectionDialog({
             <Field
               label="File"
               hint={
-                files.length
+                files.length || preset
                   ? undefined
                   : "No files found. Mount the folder of the database into the container, see the README."
               }
@@ -185,6 +183,7 @@ export function ConnectionDialog({
                     id={id}
                     list={`${id}-files`}
                     value={form.filePath}
+                    disabled={preset}
                     onChange={(e) => change({ filePath: e.target.value })}
                     placeholder="/databases/app/app.db"
                     required
@@ -194,7 +193,7 @@ export function ConnectionDialog({
                       <option key={file} value={file} />
                     ))}
                   </datalist>
-                  {form.filePath && !files.includes(form.filePath) && (
+                  {!preset && form.filePath && !files.includes(form.filePath) && (
                     <label className="flex items-center gap-2 pt-1 text-xs">
                       <Checkbox
                         checked={form.createFile ?? false}
@@ -215,6 +214,7 @@ export function ConnectionDialog({
                   <Input
                     id={id}
                     value={form.host}
+                    disabled={preset}
                     onChange={(e) => change({ host: e.target.value })}
                     autoCapitalize="none"
                     required
@@ -227,6 +227,7 @@ export function ConnectionDialog({
                     id={id}
                     inputMode="numeric"
                     value={form.port || ""}
+                    disabled={preset}
                     onChange={(e) =>
                       change({ port: Number(e.target.value.replace(/\D/g, "")) })
                     }
@@ -239,6 +240,7 @@ export function ConnectionDialog({
                   <Input
                     id={id}
                     value={form.username}
+                    disabled={preset}
                     onChange={(e) => change({ username: e.target.value })}
                     autoCapitalize="none"
                     autoComplete="off"
@@ -251,6 +253,7 @@ export function ConnectionDialog({
                     id={id}
                     type="password"
                     value={form.password ?? ""}
+                    disabled={preset}
                     onChange={(e) =>
                       change({
                         password:
@@ -268,13 +271,19 @@ export function ConnectionDialog({
                   />
                 )}
               </Field>
-              <Field label="Database (optional)" className="sm:col-span-3">
+              <Field label="Default database" className="sm:col-span-3">
                 {(id) => (
                   <Input
                     id={id}
                     value={form.database}
                     onChange={(e) => change({ database: e.target.value })}
-                    placeholder={form.engine === "postgres" ? "postgres" : ""}
+                    placeholder={
+                      preset
+                        ? "As in the environment"
+                        : form.engine === "postgres"
+                          ? "postgres"
+                          : "Optional"
+                    }
                     autoCapitalize="none"
                   />
                 )}
@@ -283,6 +292,7 @@ export function ConnectionDialog({
                 {(id) => (
                   <Select
                     value={form.tlsMode}
+                    disabled={preset}
                     onValueChange={(tlsMode: TlsMode) => change({ tlsMode })}
                   >
                     <SelectTrigger id={id} className="w-full">
@@ -307,6 +317,7 @@ export function ConnectionDialog({
                     <Textarea
                       id={id}
                       value={form.tlsCa}
+                      disabled={preset}
                       onChange={(e) => change({ tlsCa: e.target.value })}
                       placeholder="-----BEGIN CERTIFICATE-----"
                       className="max-h-40 font-mono text-xs"

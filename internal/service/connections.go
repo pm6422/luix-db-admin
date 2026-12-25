@@ -25,7 +25,7 @@ const envPrefix = "env:"
 
 var colors = []string{"", "red", "amber", "green", "blue"}
 
-// ErrLocked means that a connection from the environment was to be changed.
+// ErrLocked means that something set in the environment was to be changed.
 var ErrLocked = errors.New("this connection is configured in the environment")
 
 // Connection is what the interface shows. It never contains the password.
@@ -46,6 +46,7 @@ type Connection struct {
 	ReadOnly     bool   `json:"readOnly"`
 	Color        string `json:"color"`
 	Preset       bool   `json:"preset"` // from the environment
+	Connected    bool   `json:"connected"`
 }
 
 // ConnectionForm is the input for a stored connection.
@@ -105,11 +106,12 @@ func (s *Service) Close() {
 // List returns all connections, those from the environment first.
 func (s *Service) List(ctx context.Context) ([]Connection, error) {
 	out := []Connection{}
-	for _, p := range s.presets {
-		out = append(out, Connection{
-			Key: envPrefix + p.Key, Name: p.Name, Engine: p.Engine, Host: p.Host, Port: p.Port, Username: p.Username,
-			HasPassword: p.Password != "", Database: p.Database, FilePath: p.FilePath, TLSMode: p.TLSMode, ReadOnly: p.ReadOnly, Preset: true,
-		})
+	presets, err := s.changedPresets(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range presets {
+		out = append(out, s.viewPreset(p))
 	}
 	rows, err := s.queries.ListConnections(ctx)
 	if err != nil {
@@ -126,7 +128,7 @@ func (s *Service) view(row store.DbConnection) Connection {
 	return Connection{
 		Key: row.ID, Name: row.Name, Engine: row.Engine, Host: row.Host, Port: int(row.Port), Username: row.Username,
 		HasPassword: row.PasswordEncrypted != "", PasswordLost: err != nil, Database: row.DatabaseName, FilePath: row.FilePath,
-		TLSMode: row.TlsMode, TLSCA: row.TlsCa, ReadOnly: row.ReadOnly, Color: row.Color,
+		TLSMode: row.TlsMode, TLSCA: row.TlsCa, ReadOnly: row.ReadOnly, Color: row.Color, Connected: s.pool.Connected(row.ID),
 	}
 }
 
@@ -152,8 +154,11 @@ func (s *Service) Create(ctx context.Context, form ConnectionForm) (Connection, 
 	return s.view(row), err
 }
 
-// Update changes a stored connection.
+// Update changes a connection. Of those from the environment, the server and the user stay.
 func (s *Service) Update(ctx context.Context, key string, form ConnectionForm) (Connection, error) {
+	if strings.HasPrefix(key, envPrefix) {
+		return s.updatePreset(ctx, key, form)
+	}
 	row, err := s.row(ctx, key, form)
 	if err != nil {
 		return Connection{}, err
@@ -180,6 +185,23 @@ func (s *Service) Delete(ctx context.Context, key string) error {
 	return err
 }
 
+// Disconnect closes what is open of a connection and stops its running scripts. The next access
+// connects again.
+func (s *Service) Disconnect(ctx context.Context, key string) error {
+	if _, err := s.find(ctx, key); errors.Is(err, engine.ErrNotFound) {
+		return err
+	}
+	s.mu.Lock()
+	for _, e := range s.running {
+		if e.connection == key {
+			e.cancel(errCancelled)
+		}
+	}
+	s.mu.Unlock()
+	s.pool.Close(key)
+	return nil
+}
+
 // Test connects with the settings of a form and returns the server version. The key is empty for a
 // connection that is not stored yet.
 func (s *Service) Test(ctx context.Context, key string, form ConnectionForm) (string, error) {
@@ -187,11 +209,7 @@ func (s *Service) Test(ctx context.Context, key string, form ConnectionForm) (st
 		form.Name = "New connection"
 	}
 	form.CreateFile = false // only when it is saved
-	row, err := s.row(ctx, key, form)
-	if err != nil {
-		return "", err
-	}
-	target, err := s.target(row)
+	target, err := s.formTarget(ctx, key, form)
 	if err != nil {
 		return "", err
 	}
@@ -205,6 +223,44 @@ func (s *Service) Test(ctx context.Context, key string, form ConnectionForm) (st
 	return opened.Version(ctx)
 }
 
+func (s *Service) formTarget(ctx context.Context, key string, form ConnectionForm) (engine.Target, error) {
+	if strings.HasPrefix(key, envPrefix) {
+		p, _, err := s.changePreset(ctx, key, form)
+		if err != nil {
+			return engine.Target{}, err
+		}
+		return s.checked(p.Target)
+	}
+	row, err := s.row(ctx, key, form)
+	if err != nil {
+		return engine.Target{}, err
+	}
+	return s.target(row)
+}
+
+// checkLabels tidies the fields of a form that every connection has, and checks name and color.
+func (s *Service) checkLabels(ctx context.Context, key string, form *ConnectionForm) error {
+	for _, value := range []*string{&form.Name, &form.Host, &form.Username, &form.Database, &form.FilePath, &form.TLSCA} {
+		*value = strings.TrimSpace(*value)
+	}
+	if form.Name == "" || utf8.RuneCountInString(form.Name) > 100 {
+		return engine.Invalid("Please enter a name of at most 100 characters")
+	}
+	if !slices.Contains(colors, form.Color) {
+		return engine.Invalid("Unknown color")
+	}
+	existing, err := s.List(ctx)
+	if err != nil {
+		return err
+	}
+	for _, c := range existing {
+		if c.Key != key && strings.EqualFold(c.Name, form.Name) {
+			return engine.Invalid("A connection with this name already exists")
+		}
+	}
+	return nil
+}
+
 // row checks a form and combines it with what is stored under key.
 func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (store.DbConnection, error) {
 	fail := func(format string, args ...any) (store.DbConnection, error) {
@@ -214,9 +270,6 @@ func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (sto
 	row := store.DbConnection{ID: key, CreatedAt: now, UpdatedAt: now}
 	var stored store.DbConnection
 	if key != "" {
-		if strings.HasPrefix(key, envPrefix) {
-			return row, ErrLocked
-		}
 		var err error
 		if stored, err = s.queries.GetConnection(ctx, key); err != nil {
 			return row, notFound(err)
@@ -224,23 +277,8 @@ func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (sto
 		row.CreatedAt = stored.CreatedAt
 	}
 
-	for _, value := range []*string{&form.Name, &form.Host, &form.Username, &form.Database, &form.FilePath, &form.TLSCA} {
-		*value = strings.TrimSpace(*value)
-	}
-	if form.Name == "" || utf8.RuneCountInString(form.Name) > 100 {
-		return fail("Please enter a name of at most 100 characters")
-	}
-	if !slices.Contains(colors, form.Color) {
-		return fail("Unknown color")
-	}
-	existing, err := s.List(ctx)
-	if err != nil {
+	if err := s.checkLabels(ctx, key, &form); err != nil {
 		return row, err
-	}
-	for _, c := range existing {
-		if c.Key != key && strings.EqualFold(c.Name, form.Name) {
-			return fail("A connection with this name already exists")
-		}
 	}
 	row.Name, row.Engine, row.ReadOnly, row.Color, row.TlsMode = form.Name, form.Engine, form.ReadOnly, form.Color, engine.TLSDisable
 
@@ -283,6 +321,7 @@ func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (sto
 		}
 		row.PasswordEncrypted = stored.PasswordEncrypted
 	case *form.Password != "":
+		var err error
 		if row.PasswordEncrypted, err = s.crypto.Encrypt(*form.Password); err != nil {
 			return row, err
 		}
@@ -326,13 +365,12 @@ func (s *Service) open(ctx context.Context, key, database string) (engine.Engine
 }
 
 func (s *Service) find(ctx context.Context, key string) (engine.Target, error) {
-	if preset, ok := strings.CutPrefix(key, envPrefix); ok {
-		for _, p := range s.presets {
-			if p.Key == preset {
-				return s.checked(p.Target)
-			}
+	if strings.HasPrefix(key, envPrefix) {
+		p, err := s.changedPreset(ctx, key)
+		if err != nil {
+			return engine.Target{}, err
 		}
-		return engine.Target{}, engine.ErrNotFound
+		return s.checked(p.Target)
 	}
 	row, err := s.queries.GetConnection(ctx, key)
 	if err != nil {

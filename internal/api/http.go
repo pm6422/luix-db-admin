@@ -42,7 +42,7 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, service.ErrReadOnly):
 		web.WriteError(w, http.StatusForbidden, "READ_ONLY", "This connection is read-only")
 	case errors.Is(err, service.ErrLocked):
-		web.WriteError(w, http.StatusForbidden, "LOCKED", "This connection is configured in the environment and cannot be changed here")
+		web.WriteError(w, http.StatusForbidden, "LOCKED", "This is configured in the environment and cannot be changed here")
 	case errors.Is(err, engine.ErrNotFound):
 		web.WriteError(w, http.StatusNotFound, "NOT_FOUND", "It does not exist any more")
 	// Not 502 or 504: proxies replace such answers by their own error page.

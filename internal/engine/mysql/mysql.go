@@ -107,6 +107,8 @@ func (d *database) stoppable(ctx context.Context, id int64, f func() error) (cle
 	return false, err
 }
 
+func (d *database) Connected() bool { return d.db.Stats().OpenConnections > 0 }
+
 func (d *database) Close() error { return errors.Join(d.db.Close(), d.killer.Close()) }
 
 func (d *database) Capabilities() engine.Capabilities { return engine.Capabilities{Databases: true} }

@@ -60,6 +60,18 @@ func (p *Pool) Get(key string, t engine.Target) (engine.Engine, error) {
 	return opened, nil
 }
 
+// Connected tells whether a connection is open to any of its databases.
+func (p *Pool) Connected(key string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for _, e := range p.entries[key] {
+		if e.engine.Connected() {
+			return true
+		}
+	}
+	return false
+}
+
 // Release closes the databases of a connection that match, because PostgreSQL does not delete a
 // database while a connection to it is open.
 func (p *Pool) Release(key string, match func(database string) bool) {

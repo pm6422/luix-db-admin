@@ -15,3 +15,5 @@ sql:
         overrides:
           - column: "db_connection.read_only"
             go_type: "bool"
+          - column: "preset_change.read_only"
+            go_type: "bool"

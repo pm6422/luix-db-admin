@@ -33,8 +33,10 @@ export interface Connection extends Omit<ConnectionForm, "password" | "createFil
   key: string;
   hasPassword: boolean;
   passwordLost: boolean;
-  /** Configured in the environment, so it cannot be changed here. */
+  /** Configured in the environment, so server and user cannot be changed here. */
   preset: boolean;
+  /** Whether a connection to the server is open at the moment. */
+  connected: boolean;
 }
 
 export interface Overview {
@@ -160,9 +162,26 @@ export interface RowQuery {
 
 export const connectionPath = (key: string) => `/api/connections/${encodeURIComponent(key)}`;
 
+/** The form that leaves a connection as it is. */
+export const formOf = (c: Connection): ConnectionForm => ({
+  name: c.name,
+  engine: c.engine,
+  host: c.host,
+  port: c.port,
+  username: c.username,
+  password: c.hasPassword || c.preset ? null : "",
+  database: c.database,
+  filePath: c.filePath,
+  tlsMode: c.tlsMode,
+  tlsCa: c.tlsCa,
+  readOnly: c.readOnly,
+  color: c.color,
+});
+
 export const connectionsApi = {
   create: (form: ConnectionForm) => api.post("/api/connections", form),
   update: (key: string, form: ConnectionForm) => api.put(connectionPath(key), form),
+  disconnect: (key: string) => api.post(`${connectionPath(key)}/disconnect`),
   remove: (key: string) => api.delete(connectionPath(key)),
   test: (key: string, form: ConnectionForm) =>
     api

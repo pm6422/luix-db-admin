@@ -61,6 +61,8 @@ type Engine interface {
 	// OpenSnapshot starts to read a schema. With forSQL, the values and statements are meant to be
 	// executed elsewhere; otherwise they look like those of ReadRows.
 	OpenSnapshot(ctx context.Context, schema string, forSQL bool) (Snapshot, error)
+	// Connected tells whether a connection is open at the moment.
+	Connected() bool
 	Close() error
 }
 

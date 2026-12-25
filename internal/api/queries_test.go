@@ -127,8 +127,18 @@ func TestCancel(t *testing.T) {
 	}
 	a.call("POST", "/api/executions/"+started.ID+"/cancel", nil, 404)
 
+	_, events = run(0)
+	for range 3 {
+		_, _ = events.ReadString('\n')
+	}
+	a.call("POST", preset+"/disconnect", nil, 204)
+	_, _ = events.ReadString('\n')
+	if end, _ := events.ReadString('\n'); !strings.Contains(end, `"cancelled"`) {
+		t.Error("the script goes on without its connection", end)
+	}
+
 	run(300 * time.Millisecond) // this browser leaves
-	for deadline := time.Now().Add(3 * time.Second); strings.Count(a.call("GET", preset+"/history", nil, 200), `"cancelled"`) < 2; {
+	for deadline := time.Now().Add(3 * time.Second); strings.Count(a.call("GET", preset+"/history", nil, 200), `"cancelled"`) < 3; {
 		if time.Now().After(deadline) {
 			t.Fatal("the script goes on without its browser")
 		}

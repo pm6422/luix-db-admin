@@ -22,6 +22,7 @@ func (d databases) routes(r chi.Router) {
 	handle("GET", "/api/sqlite-files", d.sqliteFiles)
 	handle("PUT", "/api/connections/{c}", d.update)
 	handle("DELETE", "/api/connections/{c}", d.delete)
+	handle("POST", "/api/connections/{c}/disconnect", d.disconnect)
 	handle("GET", "/api/connections/{c}/overview", d.overview)
 	handle("GET", "/api/connections/{c}/schemas", d.schemas)
 	handle("GET", "/api/connections/{c}/objects", d.objects)
@@ -82,6 +83,14 @@ func (d databases) update(w http.ResponseWriter, r *http.Request) error {
 
 func (d databases) delete(w http.ResponseWriter, r *http.Request) error {
 	if err := d.Delete(r.Context(), connection(r)); err != nil {
+		return err
+	}
+	web.WriteNoContent(w)
+	return nil
+}
+
+func (d databases) disconnect(w http.ResponseWriter, r *http.Request) error {
+	if err := d.Disconnect(r.Context(), connection(r)); err != nil {
 		return err
 	}
 	web.WriteNoContent(w)

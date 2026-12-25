@@ -11,11 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@luixtech/ui";
+import { StarIcon as StarBold } from "@solar-icons/react/bold";
 import {
   AddCircleIcon as AddCircleLinear,
   CodeSquareIcon as CodeSquareLinear,
   DownloadMinimalisticIcon as DownloadLinear,
   EyeIcon as EyeLinear,
+  StarIcon as StarLinear,
   TrashBinMinimalisticIcon as TrashBinMinimalisticLinear,
   Widget4Icon as Widget4Linear,
 } from "@solar-icons/react/linear";
@@ -35,6 +37,7 @@ import {
 interface ObjectTreeProps {
   connection: string;
   readOnly: boolean;
+  onDefault: (database: string) => Promise<void>;
   overview: Overview;
   active: Omit<TableRef, "connection"> | null;
   onOpen: (table: Omit<TableRef, "connection">) => void;
@@ -45,6 +48,7 @@ interface ObjectTreeProps {
 export function ObjectTree({
   connection,
   readOnly,
+  onDefault,
   overview,
   active,
   onOpen,
@@ -58,6 +62,7 @@ export function ObjectTree({
   const [creating, setCreating] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [saving, setSaving] = useState(false);
   const choose = (value: string) => {
     setDatabase(value);
     setSchema(undefined);
@@ -109,6 +114,20 @@ export function ObjectTree({
               options={overview.databaseList}
               onChange={choose}
             />
+            <ActionIconButton
+              label={
+                database === overview.database
+                  ? "Default database"
+                  : "Set as default database"
+              }
+              disabled={!database || database === overview.database || saving}
+              onClick={() => {
+                setSaving(true);
+                void onDefault(database).finally(() => setSaving(false));
+              }}
+            >
+              {database === overview.database ? <StarBold /> : <StarLinear />}
+            </ActionIconButton>
             {!readOnly && (
               <>
                 <ActionIconButton

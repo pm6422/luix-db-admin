@@ -70,6 +70,8 @@ func (d *database) query(ctx context.Context, query string, args []any, scan fun
 	return engine.Each(ctx, d.conn, query, args, scan)
 }
 
+func (d *database) Connected() bool { return d.db.Stats().OpenConnections > 0 }
+
 func (d *database) Close() error { return d.db.Close() }
 
 func (d *database) Capabilities() engine.Capabilities { return engine.Capabilities{} }

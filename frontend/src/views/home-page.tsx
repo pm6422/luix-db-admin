@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import {
   ActionIconButton,
   Badge,
@@ -12,13 +13,19 @@ import {
 import { DatabaseIcon as DatabaseBoldDuotone } from "@solar-icons/react/bold-duotone";
 import {
   AddCircleIcon as AddCircleLinear,
-  AltArrowRightIcon as AltArrowRightLinear,
   Pen2Icon as Pen2Linear,
+  PowerIcon as PowerLinear,
   TrashBin2Icon as TrashBin2Linear,
 } from "@solar-icons/react/linear";
-import { ColorDot, ReadOnlyBadge } from "@/components/connection-badge";
+import {
+  ColorDot,
+  ReadOnlyBadge,
+  StatusDot,
+} from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
+import { EngineLogo } from "@/components/engine-logo";
 import { ErrorText } from "@/components/error-text";
+import { errorMessage } from "@/lib/api";
 import {
   connectionsApi,
   connectionsQuery,
@@ -28,7 +35,8 @@ import {
 } from "@/lib/databases";
 
 export function HomePage() {
-  const connections = useQuery(connectionsQuery);
+  // What is connected changes elsewhere.
+  const connections = useQuery({ ...connectionsQuery, refetchOnMount: "always" });
   const [editing, setEditing] = useState<Connection | "new" | null>(null);
 
   if (connections.isPending) {
@@ -96,9 +104,9 @@ function address(c: Connection): string {
 }
 
 const ENGINE_TINTS: Record<Connection["engine"], string> = {
-  postgres: "bg-blue-500/10 text-blue-500",
-  mysql: "bg-amber-500/10 text-amber-500",
-  sqlite: "bg-emerald-500/10 text-emerald-500",
+  postgres: "bg-blue-500/10",
+  mysql: "bg-amber-500/10",
+  sqlite: "bg-emerald-500/10",
 };
 
 interface ConnectionCardProps {
@@ -109,6 +117,15 @@ interface ConnectionCardProps {
 function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
   const client = useQueryClient();
   const engine = ENGINE_LABELS[connection.engine];
+  const disconnect = async () => {
+    try {
+      await connectionsApi.disconnect(connection.key);
+      client.removeQueries({ queryKey: databaseKey(connection.key) });
+    } catch (error) {
+      toast.error(errorMessage(error, "That failed."));
+    }
+    await client.invalidateQueries({ queryKey: connectionsQuery.queryKey });
+  };
   const remove = async () => {
     await connectionsApi.remove(connection.key);
     client.removeQueries({ queryKey: databaseKey(connection.key) });
@@ -123,7 +140,7 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
           ENGINE_TINTS[connection.engine],
         )}
       >
-        <DatabaseBoldDuotone size={24} />
+        <EngineLogo engine={connection.engine} className="size-6" />
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center gap-2">
@@ -134,6 +151,7 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
           >
             {connection.name}
           </Link>
+          {connection.connected && <StatusDot connected />}
           {connection.name !== engine && (
             <span className="shrink-0 text-xs text-muted-foreground">
               {engine}
@@ -155,16 +173,16 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
           </div>
         )}
       </div>
-      {connection.preset ? (
-        <AltArrowRightLinear
-          size={18}
-          className="shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5"
-        />
-      ) : (
-        <div className="relative z-10 flex shrink-0 gap-1">
-          <ActionIconButton label="Edit" onClick={onEdit}>
-            <Pen2Linear />
+      <div className="relative z-10 flex shrink-0 gap-1">
+        {connection.connected && (
+          <ActionIconButton label="Disconnect" onClick={() => void disconnect()}>
+            <PowerLinear />
           </ActionIconButton>
+        )}
+        <ActionIconButton label="Edit" onClick={onEdit}>
+          <Pen2Linear />
+        </ActionIconButton>
+        {!connection.preset && (
           <ConfirmDialog
             title="Delete Connection?"
             message={`"${connection.name}" is removed from this application. The database itself is not changed.`}
@@ -176,8 +194,8 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
               <TrashBin2Linear />
             </ActionIconButton>
           </ConfirmDialog>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }

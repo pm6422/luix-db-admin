@@ -48,7 +48,8 @@ All settings are described in [.env.example](.env.example).
 
 Supported: PostgreSQL 15 and later, MySQL 8.0 and later, SQLite 3.
 
-Add connections in the browser, or in `.env`. Those from `.env` cannot be changed in the browser:
+Add connections in the browser, or in `.env`. For those from `.env`, the browser can change the name, color and default
+database, and add the read-only switch, but not the server, user and password:
 
 ```bash
 CONNECTION_MAIN_URL=postgres://app@postgres:5432/app?sslmode=require   # disable (default), require or verify-full

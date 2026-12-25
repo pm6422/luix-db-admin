@@ -175,6 +175,71 @@ func TestConnections(t *testing.T) {
 	a.call("PUT", "/api/connections/env:preset", server, 403)
 }
 
+func TestPresets(t *testing.T) {
+	a := newApp(t, func(cfg *config.Config) {
+		cfg.Connections = append(cfg.Connections,
+			config.Connection{Key: "pg", Name: "Server", Target: engine.Target{Engine: engine.Postgres, Host: "127.0.0.1", Port: 1, Username: "u", Password: "pg-secret", Database: "one", TLSMode: engine.TLSDisable}},
+			config.Connection{Key: "fixed", Name: "Fixed", Target: engine.Target{Engine: engine.Postgres, Host: "127.0.0.1", Port: 1, TLSMode: engine.TLSDisable, ReadOnly: true}})
+	})
+	const path = "/api/connections/env:pg"
+	form := fields{"name": "Server", "engine": "postgres", "host": "127.0.0.1", "port": 1, "username": "u", "password": nil, "database": "one", "tlsMode": "disable"}
+	find := func(key string) (found struct {
+		Name, Database, Color       string
+		ReadOnly, Preset, Connected bool
+	}) {
+		t.Helper()
+		var list []json.RawMessage
+		if err := json.Unmarshal([]byte(a.call("GET", "/api/connections", nil, 200)), &list); err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range list {
+			if strings.Contains(string(item), `"key":"`+key+`"`) {
+				_ = json.Unmarshal(item, &found)
+			}
+		}
+		return found
+	}
+
+	answer := a.call("PUT", path, with(form, "name", "Mine", "database", "two", "color", "red", "readOnly", true), 200)
+	if got := find("env:pg"); strings.Contains(answer, "secret") || got.Name != "Mine" || got.Database != "two" || got.Color != "red" || !got.ReadOnly || !got.Preset {
+		t.Errorf("not changed: %+v, %s", got, answer)
+	}
+	for _, change := range [][]any{{"host", "evil.example"}, {"port", 2}, {"username", "v"}, {"tlsMode", "require"}, {"engine", "mysql"}, {"password", "x"}} {
+		a.call("PUT", path, with(form, change...), 403)
+		a.call("POST", "/api/connections/test", with(form, append(change, "key", "env:pg")...), 403)
+	}
+	a.call("PUT", path, with(form, "name", "preset"), 422)
+	a.call("PUT", "/api/connections/env:none", form, 404)
+	// An empty database is the configured one again.
+	a.call("PUT", path, with(form, "database", ""), 200)
+	if got := find("env:pg"); got.Name != "Server" || got.Database != "one" || got.ReadOnly {
+		t.Errorf("not as configured: %+v", got)
+	}
+
+	fixed := with(form, "name", "Fixed", "username", "", "database", "x")
+	a.call("PUT", "/api/connections/env:fixed", fixed, 422)
+	a.call("PUT", "/api/connections/env:fixed", with(fixed, "readOnly", true), 200)
+	if got := find("env:fixed"); !got.ReadOnly || got.Database != "x" {
+		t.Errorf("read-only was lost: %+v", got)
+	}
+
+	t.Run("disconnect", func(t *testing.T) {
+		if find("env:preset").Connected {
+			t.Error("connected before it was used")
+		}
+		a.call("GET", preset+"/overview", nil, 200)
+		if !find("env:preset").Connected {
+			t.Error("not connected")
+		}
+		a.call("POST", preset+"/disconnect", nil, 204)
+		if find("env:preset").Connected {
+			t.Error("still connected")
+		}
+		a.call("GET", preset+"/overview", nil, 200)
+		a.call("POST", "/api/connections/env:none/disconnect", nil, 404)
+	})
+}
+
 func TestSQLiteFiles(t *testing.T) {
 	a := newApp(t)
 	outside := filepath.Join(t.TempDir(), "outside.db")

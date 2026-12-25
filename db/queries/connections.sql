@@ -18,3 +18,13 @@ WHERE id = ?;
 
 -- name: DeleteConnection :execrows
 DELETE FROM db_connection WHERE id = ?;
+
+-- name: ListPresetChanges :many
+SELECT * FROM preset_change;
+
+-- name: SavePresetChange :exec
+INSERT INTO preset_change (connection_key, name, database_name, read_only, color, updated_at)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT (connection_key) DO UPDATE SET
+    name = excluded.name, database_name = excluded.database_name, read_only = excluded.read_only,
+    color = excluded.color, updated_at = excluded.updated_at;

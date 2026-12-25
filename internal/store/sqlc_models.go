@@ -22,6 +22,15 @@ type DbConnection struct {
 	UpdatedAt         string
 }
 
+type PresetChange struct {
+	ConnectionKey string
+	Name          string
+	DatabaseName  string
+	ReadOnly      bool
+	Color         string
+	UpdatedAt     string
+}
+
 type QueryHistory struct {
 	ID            string
 	UserID        string
