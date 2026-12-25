@@ -100,7 +100,13 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
   );
 }
 
-/** The logo with a halo, and a light that travels around its outline. */
+const OUTLINE =
+  "M154 70H250A186 186 0 0 1 250 442H154A44 44 0 0 1 110 398V114A44 44 0 0 1 154 70Z";
+
+/**
+ * The logo with a halo, and a light that travels around its outline. The sharp parts have no
+ * filter, because Safari draws filtered elements in a low resolution.
+ */
 function HeroMark() {
   return (
     <div
@@ -113,7 +119,13 @@ function HeroMark() {
         src="/logo.svg"
         alt=""
         draggable={false}
-        className="relative size-full drop-shadow-[0_18px_30px_rgba(79,34,207,0.25)] dark:drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)]"
+        className="absolute inset-0 size-full translate-y-[18px] opacity-25 blur-[30px] dark:opacity-35 dark:brightness-0"
+      />
+      <img
+        src="/logo.svg"
+        alt=""
+        draggable={false}
+        className="relative size-full"
       />
       <svg
         viewBox="62 48 416 416"
@@ -140,21 +152,13 @@ function HeroMark() {
             width="160%"
             height="160%"
           >
-            <feGaussianBlur stdDeviation="6" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
+            <feGaussianBlur stdDeviation="6" />
           </filter>
         </defs>
-        <path
-          d="M154 70H250A186 186 0 0 1 250 442H154A44 44 0 0 1 110 398V114A44 44 0 0 1 154 70Z"
-          pathLength={1000}
+        <g
           stroke="url(#hero-beam)"
-          strokeWidth="3.2"
           strokeLinecap="round"
           strokeDasharray="170 830"
-          filter="url(#hero-beam-glow)"
         >
           <animate
             attributeName="stroke-dashoffset"
@@ -163,7 +167,14 @@ function HeroMark() {
             dur="6s"
             repeatCount="indefinite"
           />
-        </path>
+          <path
+            d={OUTLINE}
+            pathLength={1000}
+            strokeWidth="5"
+            filter="url(#hero-beam-glow)"
+          />
+          <path d={OUTLINE} pathLength={1000} strokeWidth="3.2" />
+        </g>
       </svg>
     </div>
   );
