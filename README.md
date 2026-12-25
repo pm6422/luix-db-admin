@@ -101,6 +101,7 @@ To create a new database file, add a connection and select "Create this file if 
 - The SQL editor runs the selected text, or everything, and stops at the first error. A transaction that is still open
   at the end is rolled back.
 - `DROP`, `TRUNCATE`, and `UPDATE` or `DELETE` without `WHERE` must be confirmed.
+- To copy a value, use the button that appears on it, or select it and press Ctrl+C or ⌘C.
 - To delete a database, choose it and use the button next to it. The database in which the connection starts cannot be
   deleted.
 - The history keeps the SQL you ran for 30 days, including values in it. Set `HISTORY_RETENTION_DAYS=0` to keep nothing.

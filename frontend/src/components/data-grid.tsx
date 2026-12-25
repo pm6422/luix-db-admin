@@ -15,6 +15,7 @@ import {
   TrashBinMinimalisticIcon as TrashBinMinimalisticLinear,
   UndoLeftIcon as UndoLeftLinear,
 } from "@solar-icons/react/linear";
+import { CopyCell, type CopyCellHandle } from "@/components/copy-cell";
 import { formatSize, type Cell, type Sort } from "@/lib/databases";
 
 const ROW_HEIGHT = 30;
@@ -66,6 +67,7 @@ export function DataGrid({
   className,
 }: DataGridProps) {
   const scroller = useRef<HTMLDivElement>(null);
+  const copyCell = useRef<CopyCellHandle>(null);
   const [selected, setSelected] = useState<[row: number, column: number]>();
   const virtual = useVirtualizer({
     count: rows.length,
@@ -107,6 +109,12 @@ export function DataGrid({
     if (event.key === "Enter" && selected) {
       event.preventDefault();
       onOpen(row, column);
+    } else if (event.key.toLowerCase() === "c" && (event.ctrlKey || event.metaKey)) {
+      const cell = scroller.current.querySelector<HTMLElement>("[data-selected]");
+      // Marked text is copied by the browser.
+      if (!cell || !getSelection()?.isCollapsed) return;
+      event.preventDefault();
+      copyCell.current?.copy(cell);
     } else if (steps[event.key] && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       const [down, right] = selected ? steps[event.key] : [0, 0];
@@ -218,11 +226,12 @@ export function DataGrid({
                     <div
                       key={column}
                       role="cell"
+                      data-cell={`${item.index}:${column}`}
                       data-selected={isSelected || undefined}
                       onPointerUp={(event) => press(event, item.index, column)}
                       onDoubleClick={() => onOpen(item.index, column)}
                       className={cn(
-                        "flex min-w-0 scroll-ml-14 items-center border-l border-border/40 px-2",
+                        "relative flex min-w-0 scroll-ml-14 items-center border-l border-border/40 px-2",
                         row.changed?.has(column) && "bg-amber-500/15",
                         isSelected &&
                           "bg-blue-500/10 ring-1 ring-blue-500 ring-inset",
@@ -241,6 +250,14 @@ export function DataGrid({
             No rows
           </p>
         )}
+        <CopyCell
+          ref={copyCell}
+          scroller={scroller}
+          valueOf={(cell) => {
+            const [row, column] = cell.split(":").map(Number);
+            return rows[row]?.cells[column];
+          }}
+        />
       </div>
     </div>
   );

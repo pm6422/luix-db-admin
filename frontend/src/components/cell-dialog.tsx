@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
 import type { Value } from "@/lib/changes";
+import { copyText } from "@/lib/clipboard";
 import {
   databaseKey,
   formatSize,
@@ -119,7 +120,7 @@ export function CellDialog({ table, open, onClose }: CellDialogProps) {
       {typeof value === "string" && (
         <Button
           variant="outline"
-          onClick={() => void copy(value)}
+          onClick={() => void copyText(value).then((ok) => ok && toast.success("Copied"))}
           disabled={full.isFetching}
         >
           Copy
@@ -328,14 +329,4 @@ function CellEditor({
       )}
     </div>,
   );
-}
-
-async function copy(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast.success("Copied");
-  } catch {
-    // Browsers allow it only over HTTPS and on localhost.
-    toast.error("The browser does not allow copying here.");
-  }
 }
