@@ -33,6 +33,8 @@ export interface GridRow {
   /** Changes that are not saved yet. */
   state?: "added" | "deleted";
   changed?: Set<number>;
+  /** Cannot be marked for deletion. */
+  fixed?: boolean;
   /** Shown for missing values. */
   hints?: string[];
 }
@@ -203,7 +205,11 @@ export function DataGrid({
                     row.state === "added" ? "new" : String(firstRow + item.index)
                   }
                   state={row.state}
-                  onToggle={onToggleRow && (() => onToggleRow(item.index))}
+                  onToggle={
+                    onToggleRow && !row.fixed
+                      ? () => onToggleRow(item.index)
+                      : undefined
+                  }
                 />
                 {row.cells.map((cell, column) => {
                   const isSelected =

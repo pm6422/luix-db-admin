@@ -1,10 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useBlocker,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   ActionIconButton,
   Button,
   cn,
+  ConfirmDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -16,6 +29,7 @@ import {
 } from "@luixtech/ui";
 import {
   AltArrowDownIcon as AltArrowDownLinear,
+  CodeSquareIcon as CodeSquareLinear,
   CloseCircleIcon as CloseCircleLinear,
   HamburgerMenuIcon as HamburgerMenuLinear,
   RestartIcon as RestartLinear,
@@ -30,8 +44,14 @@ import {
   overviewQuery,
   type Connection,
   type Overview,
+  type Place,
   type TableRef,
 } from "@/lib/databases";
+import { removeDraft, writeDraft } from "@/lib/drafts";
+import { losesOnLeave, unsavedInTab } from "@/lib/unsaved";
+
+// The editor is large, and only needed for queries.
+const QueryView = lazy(() => import("@/components/query-view"));
 
 export function WorkspacePage() {
   const { key = "" } = useParams();
@@ -52,7 +72,7 @@ export function WorkspacePage() {
       </div>
     );
   }
-  if (overview.isError) {
+  if (overview.isError && !overview.data) {
     return (
       <div className="mx-auto w-full max-w-2xl p-4">
         <ConnectionTitle connection={connection} />
@@ -63,7 +83,7 @@ export function WorkspacePage() {
       </div>
     );
   }
-  if (overview.isPending) {
+  if (!overview.data) {
     return <InlineLoading text={`Connecting to ${connection.name}...`} />;
   }
   return (
@@ -103,10 +123,13 @@ function ConnectionTitle({ connection }: { connection: Connection }) {
   );
 }
 
-type Tab = Omit<TableRef, "connection">;
+/** A table, or a query, which has an id and a name like "Query 1". */
+interface Tab extends Omit<TableRef, "connection"> {
+  query?: string;
+}
 
-const sameTab = (a: Tab, b: Tab) =>
-  a.database === b.database && a.schema === b.schema && a.name === b.name;
+const tabId = (tab: Tab) =>
+  tab.query ?? JSON.stringify([tab.database, tab.schema, tab.name]);
 
 function readTabs(storageKey: string): Tab[] {
   try {
@@ -122,32 +145,44 @@ interface WorkspaceProps {
   overview: Overview;
 }
 
-/** The address names the visible table, so the browser's back button works; the tabs are remembered. */
+/** The address names the visible tab, so the browser's back button works; the tabs are remembered. */
 function Workspace({ connection, overview }: WorkspaceProps) {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [treeOpen, setTreeOpen] = useState(false);
+  const [closing, setClosing] = useState<{ tab: Tab; message: string }>();
   const storageKey = `tabs:${connection.key}`;
   const [saved, setSaved] = useState(() => readTabs(storageKey));
 
   const name = params.get("table");
+  const query = params.get("query");
   const database = params.get("database") ?? "";
   const schema = params.get("schema") ?? "";
-  const active = useMemo<Tab | null>(
-    () => (name === null ? null : { database, schema, name }),
-    [name, database, schema],
-  );
+  const active = useMemo<Tab | null>(() => {
+    if (query !== null) {
+      return (
+        saved.find((t) => t.query === query) ?? {
+          database: "",
+          schema: "",
+          name: "Query",
+          query,
+        }
+      );
+    }
+    return name === null ? null : { database, schema, name };
+  }, [saved, name, query, database, schema]);
+  const activeId = active && tabId(active);
   const tabs = useMemo(
     () =>
-      active && !saved.some((t) => sameTab(t, active))
+      active && !saved.some((t) => tabId(t) === tabId(active))
         ? [...saved, active]
         : saved,
     [saved, active],
   );
   // Tabs load when they are first shown.
-  const [visited, setVisited] = useState<Tab[]>([]);
-  if (active && !visited.some((t) => sameTab(t, active))) {
-    setVisited([...visited, active]);
+  const [visited, setVisited] = useState<string[]>([]);
+  if (activeId !== null && !visited.includes(activeId)) {
+    setVisited([...visited, activeId]);
   }
 
   useEffect(() => {
@@ -155,34 +190,68 @@ function Workspace({ connection, overview }: WorkspaceProps) {
     if (tabs !== saved) setSaved(tabs);
   }, [storageKey, tabs, saved]);
 
+  // Changing the tab keeps everything; leaving the connection or the page does not.
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      currentLocation.pathname !== nextLocation.pathname && losesOnLeave(),
+  );
+  useEffect(() => {
+    const ask = (event: BeforeUnloadEvent) => {
+      if (losesOnLeave()) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, []);
+
   const show = useCallback(
     (tab: Tab | undefined, replace = false) => {
       setParams(
-        tab
-          ? { database: tab.database, schema: tab.schema, table: tab.name }
-          : {},
+        !tab
+          ? {}
+          : tab.query
+            ? { query: tab.query }
+            : { database: tab.database, schema: tab.schema, table: tab.name },
         { replace },
       );
       setTreeOpen(false);
     },
     [setParams],
   );
+  const openQuery = (place: Omit<Place, "connection">, sql = "") => {
+    const numbers = tabs.map((t) => Number(/^Query (\d+)$/.exec(t.name)?.[1] ?? 0));
+    const tab: Tab = {
+      database: place.database,
+      schema: place.schema,
+      name: `Query ${Math.max(0, ...numbers) + 1}`,
+      query: Date.now().toString(36),
+    };
+    if (sql) writeDraft(connection.key, tab.query!, sql);
+    setSaved([...tabs, tab]);
+    show(tab);
+  };
   const close = (tab: Tab) => {
-    const index = tabs.findIndex((t) => sameTab(t, tab));
-    const rest = tabs.filter((t) => !sameTab(t, tab));
+    const id = tabId(tab);
+    const index = tabs.findIndex((t) => tabId(t) === id);
+    const rest = tabs.filter((t) => tabId(t) !== id);
     setSaved(rest);
-    setVisited(visited.filter((t) => !sameTab(t, tab)));
-    if (active && sameTab(active, tab)) {
-      show(rest[Math.min(index, rest.length - 1)], true);
-    }
+    setVisited(visited.filter((v) => v !== id));
+    if (tab.query) removeDraft(connection.key, tab.query);
+    if (activeId === id) show(rest[Math.min(index, rest.length - 1)], true);
+  };
+  const askToClose = (tab: Tab) => {
+    const message = unsavedInTab(tabId(tab));
+    if (message) setClosing({ tab, message });
+    else close(tab);
   };
 
   const tree = (
     <ObjectTree
       connection={connection.key}
+      readOnly={connection.readOnly}
       overview={overview}
-      active={active}
+      active={active?.query ? null : active}
       onOpen={show}
+      onNewQuery={openQuery}
     />
   );
   return (
@@ -230,13 +299,13 @@ function Workspace({ connection, overview }: WorkspaceProps) {
         {tabs.length > 0 && (
           <div className="no-scrollbar flex shrink-0 overflow-x-auto border-b border-border/60">
             {tabs.map((tab) => {
-              const isActive = active !== null && sameTab(tab, active);
+              const isActive = tabId(tab) === activeId;
               const place = [tab.database, tab.schema, tab.name]
                 .filter(Boolean)
                 .join(" · ");
               return (
                 <div
-                  key={place}
+                  key={tabId(tab)}
                   title={place}
                   className={cn(
                     "flex h-9 max-w-56 shrink-0 items-center border-r border-border/60 text-xs",
@@ -249,14 +318,17 @@ function Workspace({ connection, overview }: WorkspaceProps) {
                     type="button"
                     aria-current={isActive ? "page" : undefined}
                     onClick={() => show(tab)}
-                    className="h-full min-w-0 truncate pl-3"
+                    className="flex h-full min-w-0 items-center gap-1.5 pl-3"
                   >
-                    {tab.name}
+                    {tab.query && (
+                      <CodeSquareLinear size={14} className="shrink-0" />
+                    )}
+                    <span className="truncate">{tab.name}</span>
                   </button>
                   <button
                     type="button"
                     aria-label={`Close ${tab.name}`}
-                    onClick={() => close(tab)}
+                    onClick={() => askToClose(tab)}
                     className="flex h-full items-center px-2 opacity-60 hover:opacity-100"
                   >
                     <CloseCircleLinear size={14} />
@@ -269,7 +341,7 @@ function Workspace({ connection, overview }: WorkspaceProps) {
 
         {!active && (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4 text-center text-sm text-muted-foreground">
-            Choose a table or view.
+            Choose a table or view, or start a query.
             <Button
               variant="outline"
               onClick={() => setTreeOpen(true)}
@@ -279,18 +351,74 @@ function Workspace({ connection, overview }: WorkspaceProps) {
             </Button>
           </div>
         )}
-        {visited.map((tab) => (
-          <div
-            key={JSON.stringify([tab.database, tab.schema, tab.name])}
-            className={cn(
-              "min-h-0 flex-1 flex-col",
-              active && sameTab(tab, active) ? "flex" : "hidden",
-            )}
-          >
-            <TableView table={{ connection: connection.key, ...tab }} />
-          </div>
-        ))}
+        {tabs
+          .filter((tab) => visited.includes(tabId(tab)))
+          .map((tab) => (
+            <div
+              key={tabId(tab)}
+              className={cn(
+                "min-h-0 flex-1 flex-col",
+                tabId(tab) === activeId ? "flex" : "hidden",
+              )}
+            >
+              {tab.query ? (
+                <Suspense fallback={<InlineLoading text="Loading..." />}>
+                  <QueryView
+                    id={tab.query}
+                    tab={tabId(tab)}
+                    place={tab}
+                    connection={connection}
+                    overview={overview}
+                    onPlace={(place) =>
+                      setSaved(
+                        tabs.map((t) =>
+                          t.query === tab.query ? { ...t, ...place } : t,
+                        ),
+                      )
+                    }
+                    onOpenSql={(sql) => openQuery(tab, sql)}
+                  />
+                </Suspense>
+              ) : (
+                <TableView
+                  tab={tabId(tab)}
+                  table={{
+                    connection: connection.key,
+                    database: tab.database,
+                    schema: tab.schema,
+                    name: tab.name,
+                  }}
+                />
+              )}
+            </div>
+          ))}
       </section>
+
+      <ConfirmDialog
+        open={closing !== undefined}
+        onOpenChange={(open) => !open && setClosing(undefined)}
+        title={`Close ${closing?.tab.name ?? ""}`}
+        message={`${closing?.message ?? ""} Close it anyway?`}
+        confirmText="Close"
+        variant="destructive"
+        onClickYes={() => {
+          if (closing) close(closing.tab);
+          setClosing(undefined);
+        }}
+      >
+        <span hidden />
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={blocker.state === "blocked"}
+        onOpenChange={(open) => !open && blocker.reset?.()}
+        title="Leave"
+        message="Unsaved changes would be lost, and running scripts cancelled. Leave anyway?"
+        confirmText="Leave"
+        variant="destructive"
+        onClickYes={() => blocker.proceed?.()}
+      >
+        <span hidden />
+      </ConfirmDialog>
     </div>
   );
 }

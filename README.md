@@ -3,8 +3,8 @@
 A self-hosted web tool for PostgreSQL, MySQL and SQLite, made as a modern replacement for Adminer. It runs as a single
 container and stores its own data in SQLite.
 
-> **Status: early development.** You can manage connections and browse structure and data. Editing rows and running SQL
-> come next, see the [design document](docs/architecture.md) (Chinese).
+> **Status: early development.** You can browse structure and data, edit rows, run SQL and create databases. Exporting data
+> comes next, see the [design document](docs/architecture.md) (Chinese).
 
 ## Quick start
 
@@ -68,6 +68,19 @@ next to it:
   created. If that is not user 1000, set `user: "<uid>:<gid>"` and give that user a writable `/data`.
 - Do not mount the folder read-only; use the read-only switch of the connection instead.
 - Network folders (NFS, SMB) do not work reliably with SQLite.
+
+To create a new database file, add a connection and select "Create this file if it does not exist".
+
+## Editing and SQL
+
+- Changed rows are saved together, after you have seen the SQL. Nothing is saved if somebody else changed one of them in
+  the meantime.
+- A table can be edited if it has a primary key or a unique index without empty values. SQLite tables without one use
+  their `rowid`.
+- The SQL editor runs the selected text, or everything, and stops at the first error. A transaction that is still open
+  at the end is rolled back.
+- `DROP`, `TRUNCATE`, and `UPDATE` or `DELETE` without `WHERE` must be confirmed.
+- The history keeps the SQL you ran for 30 days, including values in it. Set `HISTORY_RETENTION_DAYS=0` to keep nothing.
 
 ## Data and permissions
 

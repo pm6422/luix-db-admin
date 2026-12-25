@@ -139,6 +139,7 @@ export function CellDialog({ table, open, onClose }: CellDialogProps) {
           .filter(Boolean)
           .join(" · ")}
         footer={footer}
+        footerClassName="flex-wrap"
         closeOnOutsideClick={!editing}
       >
         {children}

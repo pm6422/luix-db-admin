@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BaseDialog,
   Button,
+  Checkbox,
   cn,
   Dialog,
   Input,
@@ -193,6 +194,17 @@ export function ConnectionDialog({
                       <option key={file} value={file} />
                     ))}
                   </datalist>
+                  {form.filePath && !files.includes(form.filePath) && (
+                    <label className="flex items-center gap-2 pt-1 text-xs">
+                      <Checkbox
+                        checked={form.createFile ?? false}
+                        onCheckedChange={(checked) =>
+                          change({ createFile: checked === true })
+                        }
+                      />
+                      Create this file if it does not exist
+                    </label>
+                  )}
                 </>
               )}
             </Field>

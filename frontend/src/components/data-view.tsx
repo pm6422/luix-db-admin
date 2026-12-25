@@ -299,7 +299,7 @@ export function DataView({ table, tab }: DataViewProps) {
           sort={sort[0]}
           onSort={locked ? undefined : toggleSort}
           onOpen={openCell}
-          onToggleRow={writable && !data.editProblem ? toggleRow : undefined}
+          onToggleRow={writable ? toggleRow : undefined}
         />
       ) : (
         <InlineLoading text="Loading rows..." />
@@ -324,7 +324,8 @@ function shownRows(data: RowSet, staged: Staged | null): GridRow[] {
   const existing = data.rows.map((row, index): GridRow => {
     const edits = staged?.edits[index];
     const state = staged?.deleted.includes(index) ? "deleted" : undefined;
-    if (!edits) return { cells: row.cells, state };
+    const fixed = data.editProblem !== "";
+    if (!edits) return { cells: row.cells, state, fixed };
     const changed = new Set<number>();
     const cells = row.cells.map((cell, i) => {
       const edit = edits[data.columns[i].name];

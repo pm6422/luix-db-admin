@@ -1,6 +1,6 @@
 # Luix DB Admin 架构设计
 
-> **状态**：第 1、2 阶段（骨架、浏览）已完成，下一步是第 3 阶段（编辑与 SQL）
+> **状态**：第 1～3 阶段（骨架、浏览、编辑与 SQL）已完成，下一步是第 4 阶段（导出与发布）
 > **最后更新**：2026-12-25
 > **定位**：开源、自托管的网页数据库管理工具，支持 PostgreSQL、MySQL、SQLite，用来替代 Adminer
 
@@ -25,6 +25,7 @@
 | 数据浏览：筛选、排序、分页 | ✓ | | |
 | 行内新增、修改、删除 | ✓ | | |
 | SQL 编辑器：补全、多语句、取消、历史、收藏 | ✓ | | |
+| 新建数据库 | ✓ | | |
 | 导出 CSV / SQL | ✓ | | |
 | 建表、改表、索引、外键、视图 | | ✓ | |
 | 导入 CSV / SQL | | ✓ | |
@@ -176,7 +177,7 @@ SQLite 没有网络端口，只能把文件所在目录挂载进容器。
 - 即使只读查询，WAL 模式通常也要能写 `-shm`，所以目录一般不能挂成 `:ro`，应使用连接的只读开关。
 - 容器用户要有文件权限，README 说明如何用 Compose 的 `user:` 对应宿主机 UID。
 - 只支持本机磁盘，不支持 NFS、SMB 等网络目录。
-- 不自动新建文件，路径写错时报错，而不是产生一个空数据库。
+- 默认不新建文件，路径写错时报错，而不是产生一个空数据库。添加连接时勾选“文件不存在时创建”才会新建，且只能建在 `SQLITE_ROOTS` 内，不会覆盖已有文件；“测试连接”不会创建文件。
 
 ---
 
@@ -219,7 +220,7 @@ SQLite 没有网络端口，只能把文件所在目录挂载进容器。
 
 ### 6.3 语句执行
 
-- 后端按方言拆分语句，每次只向数据库发送一条，不启用驱动的多语句模式。拆分要正确处理引号、注释和 PostgreSQL 的 `$$`。第一期不支持 MySQL 的 `DELIMITER`。
+- 后端按方言拆分语句，每次只向数据库发送一条，不启用驱动的多语句模式。拆分要正确处理引号、注释和 PostgreSQL 的 `$$`。支持 MySQL 的 `DELIMITER`。一次最多执行 5000 条语句。
 - 同一次执行里的语句按顺序使用同一个连接，遇到错误即停止。用户可以自己写 `BEGIN` ... `COMMIT`。
 - 执行结束时若仍有未提交的事务，自动回滚并明确提示。
 
@@ -231,7 +232,7 @@ SQLite 没有网络端口，只能把文件所在目录挂载进容器。
 
 ### 6.5 浏览用的连接
 
-浏览只读取数据，所以无论只读开关如何，浏览用的连接池一律以只读方式打开。第 3 阶段的行编辑和 SQL 编辑器使用另外的可写连接。
+浏览只读取数据，所以无论只读开关如何，浏览用的连接池一律以只读方式打开。行编辑、SQL 编辑器和新建数据库使用独立会话；连接设为只读时，编辑器的会话按 6.2 的方式打开，行编辑和新建数据库直接拒绝。
 
 ---
 
@@ -241,7 +242,7 @@ SQLite 没有网络端口，只能把文件所在目录挂载进容器。
 
 ```go
 type Engine interface {
-    // 第 2 阶段，已实现（以 internal/engine/engine.go 为准）
+    // 以 internal/engine/engine.go 为准
     Capabilities()  // 是否有 schema、能否切换数据库
     Version()
     Databases()
@@ -253,12 +254,18 @@ type Engine interface {
     CountRows()
     ReadCell()
 
-    // 第 3 阶段，计划
-    BuildChange(t Table, c RowChange) (Statement, error)
-    ApplyChanges(ctx context.Context, stmts []Statement) error
+    Columns()        // 所有表的列名，用于补全
+    BuildChanges()   // 行编辑的 SQL：带占位符的版本用于执行，带值的版本用于预览
+    CreateDatabase() // 新建数据库的 SQL
+    OpenSession()    // SQL 编辑器、行编辑与导出使用的独立连接
+    Close()
+}
 
-    OpenSession(ctx context.Context) (Session, error) // SQL 编辑器与导出使用的独立连接
-    Close() error
+type Session interface {
+    Run()           // 执行一条语句，返回结果集、影响行数和提示
+    Exec()          // 执行一条行编辑语句，返回匹配的行数
+    InTransaction()
+    Close()         // 回滚未提交的事务
 }
 ```
 
@@ -307,15 +314,25 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 - 修改先暂存在页面，点击保存时显示 SQL，确认后在一个事务里提交。
 - `UPDATE` 同时比较被修改列的原值，每条语句必须正好影响 1 行，否则全部回滚，并提示数据已被别人修改。
 - 视图第一期只能查看。
+- 一次最多保存 1000 处修改。未保存时离开页面或关闭标签页会提示。
 
 ### 8.3 SQL 编辑器
 
-- 默认最多返回 1000 行，超时 60 秒，均可在环境变量中调整。
+- 每个结果默认最多返回 1000 行，每条语句超时 60 秒，均可在环境变量中调整。
 - 不自动给 SQL 加 `LIMIT`，而是读够行数后停止并提示“结果已截断”。改写用户的 SQL 容易出错。
 - 每次执行有一个编号，用于取消。页面关闭时也自动取消。
 - 补全使用当前数据库的表名和列名。
+- 有选中的文字时只执行选中部分，报错行号仍按整个编辑器计算。
+- 危险语句（见 6.1）由后端识别，未确认时返回 409 `CONFIRM`，一条也不执行。
+- SQLite 会话打开 `foreign_keys`。SQLite 默认关闭它，删除被引用的行时会留下无效引用。
+- 历史显示当前连接最近 100 次执行，每次最多保存 20,000 个字符的 SQL。
 
-### 8.4 导出
+### 8.4 新建数据库
+
+- PostgreSQL、MySQL：在数据库选择框旁点击新建，只填写名称，编码等使用服务器默认值。需要其他选项时，在 SQL 编辑器里写 `CREATE DATABASE`。
+- SQLite：一个文件就是一个数据库，因此在添加连接时创建，见 5.3。
+
+### 8.5 导出
 
 - 边读边发送，不在内存或磁盘中保存整个结果。
 - CSV 区分 `NULL` 与空字符串，提供 UTF-8 BOM 选项。提供“防止公式执行”选项，用于在电子表格里打开不可信的数据。
@@ -343,7 +360,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `color` | 界面标识色，用来区分生产与测试环境 |
 | `created_at`、`updated_at` | UTC |
 
-**`query_history`**：`id`、`user_id`、`connection_key`、`database_name`、`source`（`editor` / `row_edit`）、`sql_text`、`status`、`row_count`、`duration_ms`、`error`、`created_at`
+**`query_history`**：`id`、`user_id`、`connection_key`、`database_name`、`source`（`editor` / `row_edit` / `create_database`）、`sql_text`、`status`、`row_count`、`duration_ms`、`error`、`created_at`
 
 **`saved_query`**：`id`、`user_id`、`name`、`engine`、`sql_text`、`created_at`、`updated_at`
 
@@ -368,15 +385,18 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `POST /connections/{c}/rows/query`、`/rows/count` | 查询数据、精确统计行数 |
 | `POST /connections/{c}/rows/cell` | 单元格全文或二进制下载 |
 | `POST /connections/{c}/rows/preview`、`/rows/apply` | 预览、提交修改 |
+| `POST /connections/{c}/databases` | 新建数据库 |
+| `GET /connections/{c}/completion` | 补全用的表名和列名 |
 | `POST /connections/{c}/execute` | 执行 SQL，逐条返回结果（NDJSON） |
 | `POST /executions/{id}/cancel` | 取消执行 |
 | `POST /connections/{c}/export` | 导出 |
-| `GET/DELETE /history`、`/saved-queries` 增删改查 | 历史与收藏 |
+| `GET/DELETE /connections/{c}/history` | 查看、清空自己在该连接上的历史 |
+| `/saved-queries` 增删改查 | 收藏 |
 | `GET /health` | 健康检查，不访问目标库，不需要登录 |
 
 目标库的错误和超时返回 422，不用 502、504，因为部分反向代理会把它们换成自己的错误页。
 
-错误沿用 luix-go 的 `{error, message}`，数据库报错额外包含错误码和出错位置，便于在编辑器里标出。
+错误沿用 luix-go 的 `{error, message}`，数据库报错额外包含错误码和出错位置，便于定位。另有 `CONFIRM`（409，需要确认）、`CONFLICT`（409，数据已被别人修改）、`READ_ONLY`（403，只读连接）。
 
 ---
 
@@ -386,7 +406,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 - **右侧**：标签页，可同时打开多个表和 SQL 编辑器。表页面分为 Data、Structure、DDL。
 - 顶部始终显示当前连接的名称、标识色和只读标记，减少操作错库；点击名称可切换连接。
 - 手机上目录树收进抽屉，可以浏览数据和执行 SQL，不针对大量编辑优化。
-- 编辑器里未执行的 SQL 保存在浏览器本地，刷新不丢失。
+- 编辑器里的 SQL 保存在浏览器的 `sessionStorage`，刷新不丢失，关闭浏览器标签页后清除，因为其中可能有敏感数据。
 
 ---
 
@@ -463,7 +483,7 @@ volumes:
 | 0. 准备 | 解决图标许可证；本地登录移到 luix-go；验证 MySQL 只读与取消、SQLite 原文读取 | 已完成（2026-12-25）：luix-go v0.5.0、luix-ui 0.4.0 已发布 |
 | 1. 骨架 | 配置、双模式登录、自身数据库、CI、镜像 | 已完成（2026-12-25）：两种模式都能登录 |
 | 2. 浏览 | 连接管理、三种引擎的结构与数据读取 | 已完成（2026-12-25）：三种数据库都能浏览 |
-| 3. 编辑与 SQL | 行编辑、SQL 编辑器、取消、历史 | 数据准确性与安全测试通过 |
+| 3. 编辑与 SQL | 行编辑、SQL 编辑器、取消、历史、新建数据库 | 已完成（2026-12-25）：数据准确性与安全测试通过 |
 | 4. 导出与发布 | 导出、README、截图、首个版本 | 能替代日常使用的 Adminer |
 
 ---

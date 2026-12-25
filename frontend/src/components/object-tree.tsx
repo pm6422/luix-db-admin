@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  ActionIconButton,
+  Button,
   cn,
   InlineLoading,
   Input,
@@ -11,10 +13,13 @@ import {
   SelectValue,
 } from "@luixtech/ui";
 import {
+  AddCircleIcon as AddCircleLinear,
+  CodeSquareIcon as CodeSquareLinear,
   EyeIcon as EyeLinear,
   Widget4Icon as Widget4Linear,
 } from "@solar-icons/react/linear";
 import { ErrorText } from "@/components/error-text";
+import { NewDatabaseDialog } from "@/components/new-database-dialog";
 import {
   objectsQuery,
   schemasQuery,
@@ -25,21 +30,30 @@ import {
 
 interface ObjectTreeProps {
   connection: string;
+  readOnly: boolean;
   overview: Overview;
   active: Omit<TableRef, "connection"> | null;
   onOpen: (table: Omit<TableRef, "connection">) => void;
+  onNewQuery: (place: Omit<Place, "connection">) => void;
 }
 
 export function ObjectTree({
   connection,
+  readOnly,
   overview,
   active,
   onOpen,
+  onNewQuery,
 }: ObjectTreeProps) {
   // What the user chose wins; otherwise the lists follow the visible table.
   const [chosenDatabase, setDatabase] = useState<string>();
   const [chosenSchema, setSchema] = useState<string>();
   const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
+  const choose = (value: string) => {
+    setDatabase(value);
+    setSchema(undefined);
+  };
 
   const database = overview.databases
     ? (chosenDatabase ??
@@ -61,15 +75,38 @@ export function ObjectTree({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2 p-2">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onNewQuery({ database, schema })}
+          className="w-full"
+        >
+          <CodeSquareLinear size={16} />
+          New Query
+        </Button>
         {overview.databases && (
-          <Picker
-            label="Database"
-            value={database}
-            options={overview.databaseList}
-            onChange={(value) => {
-              setDatabase(value);
-              setSchema(undefined);
-            }}
+          <div className="flex items-center gap-1">
+            <Picker
+              label="Database"
+              value={database}
+              options={overview.databaseList}
+              onChange={choose}
+            />
+            {!readOnly && (
+              <ActionIconButton
+                label="New database"
+                onClick={() => setCreating(true)}
+              >
+                <AddCircleLinear />
+              </ActionIconButton>
+            )}
+          </div>
+        )}
+        {creating && (
+          <NewDatabaseDialog
+            connection={connection}
+            onCreated={choose}
+            onClose={() => setCreating(false)}
           />
         )}
         {overview.schemas && schemas.data && (
@@ -115,12 +152,12 @@ interface PickerProps {
   onChange: (value: string) => void;
 }
 
-function Picker({ label, value, options, onChange }: PickerProps) {
+export function Picker({ label, value, options, onChange }: PickerProps) {
   // The configured database may be missing in the list, e.g. without permission to see it.
   const all = value && !options.includes(value) ? [value, ...options] : options;
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} size="sm" className="w-full text-xs">
+      <SelectTrigger aria-label={label} size="sm" className="w-full min-w-0 text-xs">
         <span className="text-muted-foreground">{label}</span>
         <span className="min-w-0 flex-1 truncate text-right">
           <SelectValue />
