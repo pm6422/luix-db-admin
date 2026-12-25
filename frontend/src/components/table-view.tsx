@@ -4,6 +4,10 @@ import { DataView } from "@/components/data-view";
 import { DdlView, StructureView } from "@/components/structure-view";
 import type { TableRef } from "@/lib/databases";
 
+// Same look as SELECTED, which cannot be used for a state of the component.
+const VIEW =
+  "px-3 text-xs data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-600 data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-blue-500/15 dark:data-[state=active]:text-blue-400";
+
 export function TableView({ table, tab }: { table: TableRef; tab: string }) {
   const [view, setView] = useState("data");
   return (
@@ -13,14 +17,14 @@ export function TableView({ table, tab }: { table: TableRef; tab: string }) {
       className="min-h-0 flex-1 gap-0"
     >
       <div className="shrink-0 px-2 pt-2 sm:px-3">
-        <TabsList className="h-8">
-          <TabsTrigger value="data" className="text-xs">
+        <TabsList className="h-8 gap-1 bg-transparent p-0">
+          <TabsTrigger value="data" className={VIEW}>
             Data
           </TabsTrigger>
-          <TabsTrigger value="structure" className="text-xs">
+          <TabsTrigger value="structure" className={VIEW}>
             Structure
           </TabsTrigger>
-          <TabsTrigger value="ddl" className="text-xs">
+          <TabsTrigger value="ddl" className={VIEW}>
             DDL
           </TabsTrigger>
         </TabsList>

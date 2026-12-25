@@ -138,7 +138,7 @@ export function CellDialog({ table, open, onClose }: CellDialogProps) {
           .join(" · ")}
         footer={footer}
         className="max-h-[90dvh]"
-        footerClassName="flex-wrap px-4 max-sm:gap-1.5 max-sm:[&>button]:px-3"
+        footerClassName="flex-wrap px-4 max-sm:gap-1 max-sm:[&>button]:px-2.5"
         closeOnOutsideClick={!editing}
       >
         {children}
@@ -252,7 +252,7 @@ function CellEditor({
         Cancel
       </Button>
       <Button onClick={submit} disabled={invalid}>
-        Save
+        Apply
       </Button>
     </>,
     <div className="space-y-3">
@@ -309,10 +309,10 @@ function CellEditor({
           ) : binary ? (
             "Bytes in hexadecimal"
           ) : text.includes("\n") ? (
-            <span className="pointer-coarse:hidden">{RUN_KEY}: Save</span>
+            <span className="pointer-coarse:hidden">{RUN_KEY}: Apply</span>
           ) : (
             <span className="pointer-coarse:hidden">
-              Enter: Save · Shift+Enter: new line
+              Enter: Apply · Shift+Enter: new line
             </span>
           )}
         </span>

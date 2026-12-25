@@ -31,6 +31,7 @@ import {
   type Place,
   type TableRef,
 } from "@/lib/databases";
+import { SELECTED } from "@/lib/styles";
 
 interface ObjectTreeProps {
   connection: string;
@@ -273,7 +274,7 @@ function Objects({ place, search, active, onOpen }: ObjectsProps) {
               className={cn(
                 "flex h-9 w-full items-center gap-2 rounded-md px-2 text-left text-xs md:h-7",
                 isActive
-                  ? "bg-accent font-semibold text-accent-foreground"
+                  ? cn("font-semibold", SELECTED)
                   : "hover:bg-accent/50",
               )}
             >

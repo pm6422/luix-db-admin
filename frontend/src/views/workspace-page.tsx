@@ -59,6 +59,7 @@ import { errorMessage } from "@/lib/api";
 import { removeDraft, writeDraft } from "@/lib/drafts";
 import { losesOnLeave, unsavedInTab } from "@/lib/unsaved";
 import { useActiveInterval } from "@/lib/use-active-interval";
+import { SELECTED } from "@/lib/styles";
 
 // The editor is large, and only needed for queries.
 const QueryView = lazy(() => import("@/components/query-view"));
@@ -402,7 +403,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
                   className={cn(
                     "flex h-9 max-w-56 shrink-0 items-center border-r border-border/60 text-xs",
                     isActive
-                      ? "bg-accent font-semibold text-accent-foreground"
+                      ? cn("font-semibold", SELECTED)
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
