@@ -10,7 +10,7 @@ export const COLORS: Record<string, string> = {
   blue: "bg-blue-500",
 };
 
-/** An oval, to tell it from the round dot of a connected database. */
+/** An upright capsule, to tell it from the round dot of a connected database. */
 export function ColorMark({
   color,
   className,
@@ -22,7 +22,7 @@ export function ColorMark({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-block h-2 w-3.5 shrink-0 rounded-full",
+        "inline-block h-3.5 w-1.5 shrink-0 rounded-full",
         COLORS[color] ?? COLORS[""],
         className,
       )}

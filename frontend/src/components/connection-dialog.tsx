@@ -427,11 +427,11 @@ export function ConnectionDialog({
                     aria-pressed={form.color === color}
                     onClick={() => change({ color })}
                     className={cn(
-                      "flex h-6 w-7 items-center justify-center rounded-full sm:h-7 sm:w-10 border border-transparent",
+                      "flex size-7 items-center justify-center rounded-full border border-transparent",
                       form.color === color && "border-foreground/60",
                     )}
                   >
-                    <ColorMark color={color} className="h-3 w-5 sm:h-3.5 sm:w-6" />
+                    <ColorMark color={color} className="h-4 w-2" />
                   </button>
                 ))}
               </div>
