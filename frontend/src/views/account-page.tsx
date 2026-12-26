@@ -4,7 +4,7 @@ import { Link, matchPath } from "react-router-dom";
 import {
   Button,
   DisplayPreferencesForm,
-  LuixTechBadge,
+  LuixTechFooter,
   Separator,
   ThemeAppearancePicker,
 } from "@luixtech/ui";
@@ -29,52 +29,51 @@ export function AccountPage() {
   const showProviderLogo = Boolean(providerIconUrl && !providerIconFailed);
 
   return (
-    <div className="flex flex-1 flex-col w-full space-y-6 px-3 py-4 sm:px-5 md:py-8">
-      <div className="space-y-3">
-        <BackLink />
-        <h1 className="text-2xl font-black tracking-tight md:text-3xl">
-          Account Settings
-        </h1>
+    <div className="flex flex-1 flex-col">
+      <div className="w-full flex-1 space-y-6 px-3 py-4 sm:px-5 md:py-8">
+        <div className="space-y-3">
+          <BackLink />
+          <h1 className="text-2xl font-black tracking-tight md:text-3xl">
+            Account Settings
+          </h1>
+        </div>
+        <DisplayPreferencesForm
+          user={{ ...user, roleLabel: "ADMIN" }}
+          authProviderLabel={
+            config.mode === "local"
+              ? "Local account"
+              : showProviderLogo
+                ? " "
+                : "Luix Passport"
+          }
+          authProviderIcon={
+            showProviderLogo && providerIconUrl ? (
+              <div className="flex flex-col items-end gap-1">
+                <span className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase leading-none">
+                  Signed in with
+                </span>
+                <img
+                  src={providerIconUrl}
+                  alt="Luix Passport"
+                  title="Signed in with Luix Passport"
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                  onError={() => setProviderIconFailed(true)}
+                  className="h-6 w-auto shrink-0 select-none"
+                />
+              </div>
+            ) : undefined
+          }
+          timezones={timeZones}
+          onSave={async (values) => {
+            await accountApi.updatePreferences(values);
+            refresh();
+          }}
+        />
+        <Separator />
+        <ThemeAppearancePicker description="Applies to this browser." />
       </div>
-      <DisplayPreferencesForm
-        user={{ ...user, roleLabel: "ADMIN" }}
-        authProviderLabel={
-          config.mode === "local"
-            ? "Local account"
-            : showProviderLogo
-              ? " "
-              : "Luix Passport"
-        }
-        authProviderIcon={
-          showProviderLogo && providerIconUrl ? (
-            <div className="flex flex-col items-end gap-1">
-              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase leading-none">
-                Signed in with
-              </span>
-              <img
-                src={providerIconUrl}
-                alt="Luix Passport"
-                title="Signed in with Luix Passport"
-                draggable={false}
-                referrerPolicy="no-referrer"
-                onError={() => setProviderIconFailed(true)}
-                className="h-6 w-auto shrink-0 select-none"
-              />
-            </div>
-          ) : undefined
-        }
-        timezones={timeZones}
-        onSave={async (values) => {
-          await accountApi.updatePreferences(values);
-          refresh();
-        }}
-      />
-      <Separator />
-      <ThemeAppearancePicker description="Applies to this browser." />
-      <Separator />
-      <footer className="mt-auto flex justify-end pt-2 text-xs text-muted-foreground">
-        <LuixTechBadge label="A LuixTech Product" />
-      </footer>
+      <LuixTechFooter appName="Luix DB Admin" />
     </div>
   );
 }
