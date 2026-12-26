@@ -33,7 +33,7 @@ export function AccountPage() {
       <DisplayPreferencesForm
         user={{ ...user, roleLabel: "ADMIN" }}
         authProviderLabel={
-          config.mode === "local" ? "Local account" : "Single sign-on"
+          config.mode === "local" ? "Local account" : "Luix Passport"
         }
         timezones={timeZones}
         onSave={async (values) => {
