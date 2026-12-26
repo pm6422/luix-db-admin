@@ -8,7 +8,6 @@ import {
   ThemeAppearancePicker,
 } from "@luixtech/ui";
 import { ArrowLeftIcon as ArrowLeftLinear } from "@solar-icons/react/linear";
-import { AccountIdentityCard } from "@/components/account-identity-card";
 import { accountApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { connectionsQuery } from "@/lib/databases";
@@ -31,18 +30,10 @@ export function AccountPage() {
             Account Settings
           </h1>
         </div>
-        <AccountIdentityCard
-          name={user.name}
-          email={user.email}
-          picture={user.picture}
-          isAdmin
-          roleLabel="ADMIN"
+        <DisplayPreferencesForm
           authMode={config.mode}
           oidcOrigin={config.oidcOrigin}
-        />
-        <DisplayPreferencesForm
-          showIdentityCard={false}
-          user={{ ...user, roleLabel: "ADMIN" }}
+          user={{ ...user, isAdmin: true, roleLabel: "ADMIN" }}
           timezones={timeZones}
           onSave={async (values) => {
             await accountApi.updatePreferences(values);
