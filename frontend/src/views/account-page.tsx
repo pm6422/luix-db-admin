@@ -4,6 +4,7 @@ import { Link, matchPath } from "react-router-dom";
 import {
   Button,
   DisplayPreferencesForm,
+  LuixTechBadge,
   Separator,
   ThemeAppearancePicker,
 } from "@luixtech/ui";
@@ -44,25 +45,28 @@ export function AccountPage() {
       <ThemeAppearancePicker description="Applies to this browser." />
       <Separator />
       {/* The licence of the icons requires their mention. */}
-      <footer className="space-y-1 text-xs text-muted-foreground">
-        <p>
-          <External href="https://github.com/pm6422/luix-db-admin">
-            Source code
-          </External>
-          {" · "}
-          <External href="https://www.apache.org/licenses/LICENSE-2.0">
-            Apache License 2.0
-          </External>
-        </p>
-        <p>
-          <External href="https://www.figma.com/community/file/1166831539721848736">
-            Solar Icons
-          </External>{" "}
-          by 480 Design,{" "}
-          <External href="https://creativecommons.org/licenses/by/4.0/">
-            CC BY 4.0
-          </External>
-        </p>
+      <footer className="space-y-2 text-xs text-muted-foreground">
+        <LuixTechBadge label="A LuixTech Product" />
+        <div className="space-y-1">
+          <p>
+            <External href="https://github.com/pm6422/luix-db-admin">
+              Source code
+            </External>
+            {" · "}
+            <External href="https://www.apache.org/licenses/LICENSE-2.0">
+              Apache License 2.0
+            </External>
+          </p>
+          <p>
+            <External href="https://www.figma.com/community/file/1166831539721848736">
+              Solar Icons
+            </External>{" "}
+            by 480 Design,{" "}
+            <External href="https://creativecommons.org/licenses/by/4.0/">
+              CC BY 4.0
+            </External>
+          </p>
+        </div>
       </footer>
     </div>
   );

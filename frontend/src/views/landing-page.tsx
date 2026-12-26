@@ -1,7 +1,7 @@
 /* luix-style-ignore: brand hero artwork uses the violet of the logo (#6a35ea → #c4a4ff) */
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AuthErrorBanner } from "@luixtech/ui";
+import { AuthErrorBanner, LuixTechFooter } from "@luixtech/ui";
 import { ArrowRightIcon as ArrowRightLinear } from "@solar-icons/react/linear";
 import { Brand } from "@/components/brand";
 import { LocalSignInDialog } from "@/components/local-sign-in-dialog";
@@ -86,9 +86,10 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
         </div>
       </main>
 
-      <footer className="relative z-10 mx-auto w-full max-w-6xl px-4 py-4 text-center text-xs text-muted-foreground sm:px-6 sm:text-right">
-        © 2026 Luix DB Admin
-      </footer>
+      <LuixTechFooter
+        appName="Luix DB Admin"
+        className="relative z-10 border-t-0 py-4"
+      />
 
       {signingIn && (
         <LocalSignInDialog
