@@ -47,15 +47,20 @@ export function AccountPage() {
         }
         authProviderIcon={
           showProviderLogo && providerIconUrl ? (
-            <img
-              src={providerIconUrl}
-              alt="Luix Passport"
-              title="Signed in with Luix Passport"
-              draggable={false}
-              referrerPolicy="no-referrer"
-              onError={() => setProviderIconFailed(true)}
-              className="h-7 w-auto shrink-0 select-none"
-            />
+            <div className="flex flex-col items-end gap-1">
+              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase leading-none">
+                Signed in with
+              </span>
+              <img
+                src={providerIconUrl}
+                alt="Luix Passport"
+                title="Signed in with Luix Passport"
+                draggable={false}
+                referrerPolicy="no-referrer"
+                onError={() => setProviderIconFailed(true)}
+                className="h-6 w-auto shrink-0 select-none"
+              />
+            </div>
           ) : undefined
         }
         timezones={timeZones}
