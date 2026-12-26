@@ -122,7 +122,7 @@ luix-db-admin/
 | | Standalone（默认） | OIDC |
 | :--- | :--- | :--- |
 | `AUTH_MODE` | `local` | `oidc` |
-| 谁能登录 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` 配置的一个账号 | 身份服务里有 `db-admin:admin` 角色的账号；设置了 `ADMIN_EMAILS` 时，改为白名单里且邮箱已验证的账号 |
+| 谁能登录 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` 配置的一个账号 | 身份服务里有 `luix-db-admin:admin` 角色的账号；设置了 `ADMIN_EMAILS` 时，改为白名单里且邮箱已验证的账号 |
 | 缺少配置 | 没有 `ADMIN_PASSWORD` 拒绝启动 | 没有 OIDC 参数拒绝启动；没有角色也没有白名单时谁都不能登录 |
 | 权限 | 管理员 | 管理员 |
 
@@ -446,7 +446,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `AUTH_MODE` | `local` | `local` / `oidc` |
 | `ADMIN_USERNAME` | `admin` | local 模式 |
 | `ADMIN_PASSWORD` | local 必填 | |
-| `ADMIN_EMAILS` | 空 | 逗号分隔；留空时由身份服务的 `db-admin:admin` 角色决定谁能登录 |
+| `ADMIN_EMAILS` | 空 | 逗号分隔；留空时由身份服务的 `luix-db-admin:admin` 角色决定谁能登录 |
 | `OIDC_ISSUER_URI`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` | oidc 必填 | |
 | `APP_URL` | `http://localhost:8030` | 用于生成 OIDC 回调地址 |
 | `CONNECTION_<KEY>_*` | — | 预置连接，见 5.1 |

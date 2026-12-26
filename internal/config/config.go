@@ -24,7 +24,7 @@ const (
 	AuthOIDC  = "oidc"
 
 	// AdminRole is the role at the identity provider that allows signing in when ADMIN_EMAILS is empty.
-	AdminRole  = "db-admin:admin"
+	AdminRole  = "luix-db-admin:admin"
 	rolesScope = "roles"
 
 	minSecretLength = 16

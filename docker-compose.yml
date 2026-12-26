@@ -18,7 +18,7 @@ services:
       OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:?OIDC_ISSUER_URI is required}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?OIDC_CLIENT_ID is required}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET is required}
-      ADMIN_EMAILS: ${ADMIN_EMAILS:-} # empty: the role db-admin:admin at the identity provider decides
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-} # empty: the role luix-db-admin:admin at the identity provider decides
       APP_URL: ${APP_URL:?APP_URL is required}
       # The shared PostgreSQL, ready to use after signing in. Others can be added in the browser.
       CONNECTION_MAIN_NAME: PostgreSQL
