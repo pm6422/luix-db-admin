@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, matchPath } from "react-router-dom";
 import {
@@ -16,11 +16,16 @@ import { readLastPlace } from "@/lib/last-place";
 
 export function AccountPage() {
   const { user, config, refresh } = useAuth();
+  const [providerIconFailed, setProviderIconFailed] = useState(false);
   const { data: timeZones = [] } = useQuery({
     queryKey: ["account", "time-zones"],
     queryFn: accountApi.timeZones,
     staleTime: Number.POSITIVE_INFINITY,
   });
+  const providerIconUrl =
+    config.mode === "oidc" && config.oidcOrigin
+      ? `${config.oidcOrigin}/favicon.svg`
+      : null;
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 px-3 py-4 sm:px-5 md:py-8">
@@ -34,6 +39,17 @@ export function AccountPage() {
         user={{ ...user, roleLabel: "ADMIN" }}
         authProviderLabel={
           config.mode === "local" ? "Local account" : "Luix Passport"
+        }
+        authProviderIcon={
+          providerIconUrl && !providerIconFailed ? (
+            <img
+              src={providerIconUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setProviderIconFailed(true)}
+              className="size-4 shrink-0 select-none"
+            />
+          ) : undefined
         }
         timezones={timeZones}
         onSave={async (values) => {

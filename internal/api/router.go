@@ -30,12 +30,13 @@ const (
 
 // Deps are the collaborators of the HTTP layer. Exactly one of Local and OIDC is set.
 type Deps struct {
-	StaticDir string
-	Sessions  *scs.SessionManager
-	Accounts  *account.Service
-	Local     *auth.LocalHandler
-	OIDC      *auth.OIDCHandler
-	Service   *service.Service
+	StaticDir  string
+	Sessions   *scs.SessionManager
+	Accounts   *account.Service
+	Local      *auth.LocalHandler
+	OIDC       *auth.OIDCHandler
+	OIDCOrigin string
+	Service    *service.Service
 }
 
 // NewRouter builds the HTTP handler of the application.
@@ -78,7 +79,18 @@ func NewRouter(deps Deps) http.Handler {
 
 func authRoutes(r chi.Router, deps Deps) {
 	if deps.OIDC != nil {
-		r.Get("/open-api/auth/config", auth.ConfigHandler(oidcLoginPath))
+		r.Get("/open-api/auth/config", func(w http.ResponseWriter, _ *http.Request) {
+			resp := struct {
+				Mode         string `json:"mode"`
+				OIDCLoginURL string `json:"oidcLoginUrl"`
+				OIDCOrigin   string `json:"oidcOrigin,omitempty"`
+			}{
+				Mode:         "oidc",
+				OIDCLoginURL: oidcLoginPath,
+				OIDCOrigin:   deps.OIDCOrigin,
+			}
+			web.WriteJSON(w, http.StatusOK, resp)
+		})
 		r.Get(oidcLoginPath, deps.OIDC.HandleLogin)
 		r.Get(OIDCCallbackPath, deps.OIDC.HandleCallback)
 		r.Post("/open-api/auth/logout", deps.OIDC.HandleLogout)

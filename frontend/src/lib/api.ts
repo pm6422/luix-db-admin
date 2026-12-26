@@ -5,6 +5,7 @@ export const api = axios.create();
 export interface AuthConfig {
   mode: "local" | "oidc";
   oidcLoginUrl?: string | null;
+  oidcOrigin?: string | null;
 }
 
 export type TimeFormat = "24H" | "12H" | "ISO";

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/alexedwards/scs/sqlite3store"
@@ -41,6 +42,9 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 	deps = Deps{StaticDir: cfg.StaticDir, Sessions: sessions, Accounts: accounts}
 
 	if cfg.AuthMode == config.AuthOIDC {
+		if u, parseErr := url.Parse(cfg.OIDC.IssuerURI); parseErr == nil && u.Scheme != "" && u.Host != "" {
+			deps.OIDCOrigin = u.Scheme + "://" + u.Host
+		}
 		deps.OIDC, err = auth.NewOIDCHandler(ctx, auth.OIDCConfig{
 			IssuerURI: cfg.OIDC.IssuerURI, ClientID: cfg.OIDC.ClientID, ClientSecret: cfg.OIDC.ClientSecret,
 			Scopes: cfg.OIDC.Scopes, RedirectURI: cfg.AppURL + OIDCCallbackPath, AppURL: cfg.AppURL,
