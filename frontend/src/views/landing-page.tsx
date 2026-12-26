@@ -1,7 +1,11 @@
 /* luix-style-ignore: brand hero artwork uses the violet of the logo (#6a35ea → #c4a4ff) */
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AuthErrorBanner, LuixTechFooter } from "@luixtech/ui";
+import {
+  AuthErrorBanner,
+  LUIXTECH_PORTAL_URL,
+  LuixTechLogo,
+} from "@luixtech/ui";
 import { ArrowRightIcon as ArrowRightLinear } from "@solar-icons/react/linear";
 import { Brand } from "@/components/brand";
 import { LocalSignInDialog } from "@/components/local-sign-in-dialog";
@@ -86,10 +90,21 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
         </div>
       </main>
 
-      <LuixTechFooter
-        appName="Luix DB Admin"
-        className="relative z-10 border-t-0 py-4"
-      />
+      <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 pb-6 pt-4 sm:px-6 sm:pb-8">
+        <a
+          href={LUIXTECH_PORTAL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Visit LuixTech"
+          className="group flex flex-col items-center gap-1.5 opacity-90 transition-opacity hover:opacity-100"
+        >
+          <span className="text-[10px] font-semibold tracking-widest text-muted-foreground/70 uppercase">
+            A product by
+          </span>
+          <LuixTechLogo size={22} showText />
+        </a>
+        <p className="text-xs text-muted-foreground/60">© 2026 Luix DB Admin</p>
+      </footer>
 
       {signingIn && (
         <LocalSignInDialog
