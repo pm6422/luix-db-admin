@@ -32,7 +32,10 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 	// Each mode admits only its own administrators, so sessions do not survive a change of mode.
 	admit := account.AdmitSubject(auth.LocalSubject(cfg.AdminUsername), account.DefaultAdminRole)
 	if cfg.AuthMode == config.AuthOIDC {
-		admit = account.AdmitEmails(cfg.AdminEmails, account.DefaultAdminRole)
+		admit = account.AdmitRoles(map[string]string{config.AdminRole: account.DefaultAdminRole})
+		if len(cfg.AdminEmails) > 0 {
+			admit = account.AdmitEmails(cfg.AdminEmails, account.DefaultAdminRole)
+		}
 	}
 	accounts := account.NewService(sqlitestore.New(conn), account.Properties{Admit: admit})
 	deps = Deps{StaticDir: cfg.StaticDir, Sessions: sessions, Accounts: accounts}

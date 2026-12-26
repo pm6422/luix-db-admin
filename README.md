@@ -46,10 +46,16 @@ The name of the network can be changed with `DOCKER_NETWORK`.
 | `AUTH_MODE` | Who can sign in | Required settings |
 | :--- | :--- | :--- |
 | `local` (default) | One administrator | `ADMIN_PASSWORD` |
-| `oidc` | The verified email addresses in `ADMIN_EMAILS` | `ADMIN_EMAILS`, `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `APP_URL` |
+| `oidc` | Users with the role `db-admin:admin`, or the verified email addresses in `ADMIN_EMAILS` if it is set | `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `APP_URL` |
 
 For OIDC, register `<APP_URL>/open-api/auth/callback` as the redirect address and `<APP_URL>/` as the address after
-signing out. The provider must send the `email` and `email_verified` claims.
+signing out.
+
+- **By role** (default): assign the role `db-admin:admin` at the provider. It must support the `roles` scope and send
+  the role names in the `roles` claim. Without the role, nobody can sign in. Removing the role takes effect at the next sign-in,
+  at the latest when the session ends (7 days, or 24 hours without activity).
+- **By email**: for providers without roles, set `ADMIN_EMAILS`. The provider must send the `email` and
+  `email_verified` claims. Roles are ignored then.
 
 Changing the password, the sign-in mode or `ADMIN_EMAILS` ends the affected sessions at the next start.
 

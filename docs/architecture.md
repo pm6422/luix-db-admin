@@ -122,11 +122,12 @@ luix-db-admin/
 | | Standalone（默认） | OIDC |
 | :--- | :--- | :--- |
 | `AUTH_MODE` | `local` | `oidc` |
-| 谁能登录 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` 配置的一个账号 | `ADMIN_EMAILS` 白名单里、且邮箱已验证的账号 |
-| 缺少配置 | 没有 `ADMIN_PASSWORD` 拒绝启动 | 没有 `ADMIN_EMAILS` 或 OIDC 参数拒绝启动 |
+| 谁能登录 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` 配置的一个账号 | 身份服务里有 `db-admin:admin` 角色的账号；设置了 `ADMIN_EMAILS` 时，改为白名单里且邮箱已验证的账号 |
+| 缺少配置 | 没有 `ADMIN_PASSWORD` 拒绝启动 | 没有 OIDC 参数拒绝启动；没有角色也没有白名单时谁都不能登录 |
 | 权限 | 管理员 | 管理员 |
 
-- **白名单**：使用 luix-go 的 `account.AdmitEmails`。配置后“首个登录者成为管理员”自动失效，并且每次请求都会重新检查，移除邮箱并重启即可收回权限。
+- **角色**（默认）：使用 luix-go 的 `account.AdmitRoles`，自动请求 `roles` scope，读取 `roles` 声明。取消角色后，已有会话最长还能用到会话到期（7 天，或 24 小时无操作）。
+- **白名单**（可选，给没有角色功能的身份服务）：使用 luix-go 的 `account.AdmitEmails`。配置后“首个登录者成为管理员”自动失效，并且每次请求都会重新检查，移除邮箱并重启即可收回权限。
 - **切换模式**：local 模式也要设置准入规则，只接受 `local:<ADMIN_USERNAME>`。否则从 OIDC 切到 local 后，旧的 OIDC 会话仍然有效。
 - **修改密码**：会话里保存登录凭据的 HMAC 指纹，与当前配置不一致的会话立即失效。
 - **会话**：最长 7 天，24 小时无操作失效。比其他应用的 30 天短，因为这里能直接修改数据。
@@ -445,7 +446,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `AUTH_MODE` | `local` | `local` / `oidc` |
 | `ADMIN_USERNAME` | `admin` | local 模式 |
 | `ADMIN_PASSWORD` | local 必填 | |
-| `ADMIN_EMAILS` | oidc 必填 | 逗号分隔 |
+| `ADMIN_EMAILS` | 空 | 逗号分隔；留空时由身份服务的 `db-admin:admin` 角色决定谁能登录 |
 | `OIDC_ISSUER_URI`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` | oidc 必填 | |
 | `APP_URL` | `http://localhost:8030` | 用于生成 OIDC 回调地址 |
 | `CONNECTION_<KEY>_*` | — | 预置连接，见 5.1 |

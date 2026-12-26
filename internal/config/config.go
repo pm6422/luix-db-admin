@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -21,6 +22,10 @@ const (
 
 	AuthLocal = "local"
 	AuthOIDC  = "oidc"
+
+	// AdminRole is the role at the identity provider that allows signing in when ADMIN_EMAILS is empty.
+	AdminRole  = "db-admin:admin"
+	rolesScope = "roles"
 
 	minSecretLength = 16
 )
@@ -37,7 +42,7 @@ type Config struct {
 	AuthMode      string // AuthLocal or AuthOIDC
 	AdminUsername string
 	AdminPassword string
-	AdminEmails   []string
+	AdminEmails   []string // empty: the identity provider decides with AdminRole
 	OIDC          OIDC
 
 	Connections  []Connection
@@ -124,7 +129,9 @@ func Load() (Config, error) {
 			problems = append(problems, "OIDC_ISSUER_URI, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET are required when AUTH_MODE=oidc")
 		}
 		if len(c.AdminEmails) == 0 {
-			problems = append(problems, "ADMIN_EMAILS is required when AUTH_MODE=oidc: only these accounts may sign in")
+			if !slices.Contains(c.OIDC.Scopes, rolesScope) {
+				c.OIDC.Scopes = append(c.OIDC.Scopes, rolesScope)
+			}
 		}
 	default:
 		problems = append(problems, "AUTH_MODE must be local or oidc")

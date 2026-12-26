@@ -31,7 +31,8 @@ func TestLoad(t *testing.T) {
 		"nothing set":      {nil, "APP_SECRET_KEY"},
 		"no password":      {with(local, "ADMIN_PASSWORD", "  "), "ADMIN_PASSWORD"},
 		"short secret":     {with(local, "APP_SECRET_KEY", "short"), "APP_SECRET_KEY"},
-		"no allowlist":     {with(oidc, "ADMIN_EMAILS", " , "), "ADMIN_EMAILS"},
+		"oidc roles":       {with(oidc, "ADMIN_EMAILS", " , "), ""},
+		"oidc own scopes":  {with(with(oidc, "ADMIN_EMAILS", ""), "OIDC_SCOPES", "openid roles"), ""},
 		"no client":        {with(oidc, "OIDC_CLIENT_ID", ""), "OIDC_CLIENT_ID"},
 		"unknown mode":     {with(local, "AUTH_MODE", "none"), "AUTH_MODE"},
 		"no time":          {with(local, "QUERY_TIMEOUT_SEC", "0"), "QUERY_TIMEOUT_SEC"},
@@ -59,6 +60,12 @@ func TestLoad(t *testing.T) {
 			}
 			if name == "oidc" && (c.AuthMode != AuthOIDC || !slices.Equal(c.AdminEmails, []string{"a@x.dev", "b@x.dev"})) {
 				t.Errorf("unexpected configuration: %+v", c)
+			}
+			wantScopes := map[string][]string{
+				"oidc": {"openid", "profile", "email"}, "oidc roles": {"openid", "profile", "email", "roles"}, "oidc own scopes": {"openid", "roles"},
+			}[name]
+			if wantScopes != nil && !slices.Equal(c.OIDC.Scopes, wantScopes) {
+				t.Errorf("got scopes %v, want %v", c.OIDC.Scopes, wantScopes)
 			}
 			if name == "local" && (c.AuthMode != AuthLocal || c.AdminUsername != "admin" || c.Port != 8030 || c.QueryMaxRows != 1000 || c.HistoryKept.Hours() != 720) {
 				t.Errorf("unexpected defaults: %+v", c)

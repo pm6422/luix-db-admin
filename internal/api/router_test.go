@@ -170,6 +170,44 @@ func TestOIDCSignIn(t *testing.T) {
 	}
 }
 
+func TestOIDCRoleSignIn(t *testing.T) {
+	for name, tc := range map[string]struct {
+		roles []string
+		want  int
+	}{
+		"role":       {[]string{"video:admin", config.AdminRole}, 200},
+		"other role": {[]string{"video:admin"}, 401},
+		"no roles":   {nil, 401},
+	} {
+		t.Run(name, func(t *testing.T) {
+			provider := newProvider(t, "admin@example.com", true, tc.roles...)
+			conn, jar := openStore(t), newJar(t)
+			cfg := localConfig()
+			cfg.AuthMode = config.AuthOIDC
+			cfg.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email", "roles"}}
+			srv, client := startApp(t, cfg, conn, jar)
+			status(t, client, "GET", srv.URL+oidcLoginPath, "")
+			expect(t, "access", status(t, client, "GET", srv.URL+protectedPath, ""), tc.want)
+		})
+	}
+}
+
+// Without ADMIN_EMAILS the role decides, also for those who are already signed in.
+func TestRemovingEmailsEndsSessionsWithoutRole(t *testing.T) {
+	provider := newProvider(t, "admin@example.com", true)
+	conn, jar := openStore(t), newJar(t)
+	cfg := localConfig()
+	cfg.AuthMode, cfg.AdminEmails = config.AuthOIDC, []string{"admin@example.com"}
+	cfg.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
+	srv, client := startApp(t, cfg, conn, jar)
+	status(t, client, "GET", srv.URL+oidcLoginPath, "")
+	expect(t, "listed email", status(t, client, "GET", srv.URL+protectedPath, ""), 200)
+
+	cfg.AdminEmails = nil
+	byRole, client := startApp(t, cfg, conn, jar)
+	expect(t, "email session without role", status(t, client, "GET", byRole.URL+protectedPath, ""), 401)
+}
+
 func TestModeChangeEndsSessions(t *testing.T) {
 	provider := newProvider(t, "admin@example.com", true)
 	conn, jar := openStore(t), newJar(t)
@@ -185,7 +223,7 @@ func TestModeChangeEndsSessions(t *testing.T) {
 }
 
 // newProvider is an identity provider that signs everybody in as one account.
-func newProvider(t *testing.T, email string, verified bool) *httptest.Server {
+func newProvider(t *testing.T, email string, verified bool, roles ...string) *httptest.Server {
 	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -219,7 +257,7 @@ func newProvider(t *testing.T, email string, verified bool) *httptest.Server {
 	})
 	mux.HandleFunc("/token", func(w http.ResponseWriter, _ *http.Request) {
 		payload, _ := json.Marshal(map[string]any{
-			"iss": srv.URL, "aud": "client", "sub": "user-1", "email": email, "email_verified": verified, "nonce": nonce,
+			"iss": srv.URL, "aud": "client", "sub": "user-1", "email": email, "email_verified": verified, "roles": roles, "nonce": nonce,
 			"iat": time.Now().Unix(), "exp": time.Now().Add(time.Hour).Unix(),
 		})
 		signed, err := signer.Sign(payload)
