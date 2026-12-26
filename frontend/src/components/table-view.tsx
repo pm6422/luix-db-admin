@@ -6,7 +6,7 @@ import type { TableRef } from "@/lib/databases";
 
 // Same look as SELECTED, which cannot be used for a state of the component.
 const VIEW =
-  "px-3 text-xs data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-600 data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-blue-500/15 dark:data-[state=active]:text-blue-400";
+  "px-3 text-xs data-[state=active]:bg-violet-500/10 data-[state=active]:text-violet-600 data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-violet-500/15 dark:data-[state=active]:text-violet-400"; // luix-style-ignore: DB Admin brand violet selection accent
 
 export function TableView({ table, tab }: { table: TableRef; tab: string }) {
   const [view, setView] = useState("data");
