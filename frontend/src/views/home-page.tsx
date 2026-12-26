@@ -64,7 +64,7 @@ export function HomePage() {
         {connections.data.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <DatabaseBoldDuotone size={48} className="text-muted-foreground/60" />
-            <h1 className="text-lg font-bold tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
               No connections yet
             </h1>
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -75,7 +75,7 @@ export function HomePage() {
         ) : (
           <>
             <div className="mb-5 flex items-center justify-between gap-3">
-              <h1 className="text-lg font-bold tracking-tight">Connections</h1>
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">Connections</h1>
               {addButton}
             </div>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

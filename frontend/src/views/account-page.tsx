@@ -33,7 +33,7 @@ export function AccountPage() {
       <div className="w-full flex-1 space-y-6 px-3 py-4 sm:px-5 md:py-8">
         <div className="space-y-3">
           <BackLink />
-          <h1 className="text-2xl font-black tracking-tight md:text-3xl">
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
             Account Settings
           </h1>
         </div>
