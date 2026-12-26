@@ -24,8 +24,9 @@ export function AccountPage() {
   });
   const providerIconUrl =
     config.mode === "oidc" && config.oidcOrigin
-      ? `${config.oidcOrigin}/favicon.svg`
+      ? `${config.oidcOrigin}/assets/images/logos/logo-with-text.svg`
       : null;
+  const showProviderLogo = Boolean(providerIconUrl && !providerIconFailed);
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 px-3 py-4 sm:px-5 md:py-8">
@@ -38,16 +39,22 @@ export function AccountPage() {
       <DisplayPreferencesForm
         user={{ ...user, roleLabel: "ADMIN" }}
         authProviderLabel={
-          config.mode === "local" ? "Local account" : "Luix Passport"
+          config.mode === "local"
+            ? "Local account"
+            : showProviderLogo
+              ? " "
+              : "Luix Passport"
         }
         authProviderIcon={
-          providerIconUrl && !providerIconFailed ? (
+          showProviderLogo && providerIconUrl ? (
             <img
               src={providerIconUrl}
-              alt=""
+              alt="Luix Passport"
+              title="Signed in with Luix Passport"
+              draggable={false}
               referrerPolicy="no-referrer"
               onError={() => setProviderIconFailed(true)}
-              className="size-4 shrink-0 select-none"
+              className="h-7 w-auto shrink-0 select-none"
             />
           ) : undefined
         }
