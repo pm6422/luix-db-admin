@@ -11,7 +11,7 @@ export function AppLayout() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const isAccount = pathname === "/account";
+  const isAccount = /^\/account(\/|$)/.test(pathname);
 
   useEffect(() => {
     if (!isAccount) rememberPlace(pathname + search);
