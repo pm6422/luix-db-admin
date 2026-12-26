@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, matchPath } from "react-router-dom";
 import {
@@ -29,7 +29,7 @@ export function AccountPage() {
   const showProviderLogo = Boolean(providerIconUrl && !providerIconFailed);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 px-3 py-4 sm:px-5 md:py-8">
+    <div className="flex flex-1 flex-col w-full space-y-6 px-3 py-4 sm:px-5 md:py-8">
       <div className="space-y-3">
         <BackLink />
         <h1 className="text-2xl font-black tracking-tight md:text-3xl">
@@ -72,29 +72,8 @@ export function AccountPage() {
       <Separator />
       <ThemeAppearancePicker description="Applies to this browser." />
       <Separator />
-      {/* The licence of the icons requires their mention. */}
-      <footer className="space-y-2 text-xs text-muted-foreground">
+      <footer className="mt-auto flex justify-end pt-2 text-xs text-muted-foreground">
         <LuixTechBadge label="A LuixTech Product" />
-        <div className="space-y-1">
-          <p>
-            <External href="https://github.com/pm6422/luix-db-admin">
-              Source code
-            </External>
-            {" · "}
-            <External href="https://www.apache.org/licenses/LICENSE-2.0">
-              Apache License 2.0
-            </External>
-          </p>
-          <p>
-            <External href="https://www.figma.com/community/file/1166831539721848736">
-              Solar Icons
-            </External>{" "}
-            by 480 Design,{" "}
-            <External href="https://creativecommons.org/licenses/by/4.0/">
-              CC BY 4.0
-            </External>
-          </p>
-        </div>
       </footer>
     </div>
   );
@@ -124,18 +103,5 @@ function BackLink() {
         </span>
       </Link>
     </Button>
-  );
-}
-
-function External({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="underline-offset-4 hover:text-foreground hover:underline"
-    >
-      {children}
-    </a>
   );
 }

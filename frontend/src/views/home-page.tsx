@@ -60,7 +60,7 @@ export function HomePage() {
   );
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 py-5 sm:px-5">
+      <div className="flex w-full flex-1 flex-col px-3 py-5 sm:px-5">
         {connections.data.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <DatabaseBoldDuotone size={48} className="text-muted-foreground/60" />
@@ -78,7 +78,7 @@ export function HomePage() {
               <h1 className="text-lg font-bold tracking-tight">Connections</h1>
               {addButton}
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {connections.data.map((connection) => (
                 <ConnectionCard
                   key={connection.key}
