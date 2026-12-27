@@ -4,6 +4,7 @@ import {
   AccountHubRow,
   AccountHubSignOut,
   AccountIdentityCard,
+  switchAccountUrl,
 } from "@luixtech/ui";
 import {
   PaletteIcon as PaletteBoldDuotone,
@@ -42,7 +43,17 @@ export function MobileAccountHub() {
           onClick={() => navigate("/account/appearance")}
         />
       </AccountHubGroup>
-      <AccountHubSignOut onSignOut={signOut} />
+      <AccountHubSignOut
+        onSignOut={signOut}
+        onSwitchAccount={
+          config.oidcLoginUrl
+            ? () =>
+                window.location.assign(
+                  switchAccountUrl(config.oidcLoginUrl ?? ""),
+                )
+            : undefined
+        }
+      />
     </div>
   );
 }

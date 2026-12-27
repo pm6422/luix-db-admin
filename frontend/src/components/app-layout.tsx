@@ -1,12 +1,12 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { AccountMenu, cn } from "@luixtech/ui";
+import { AccountMenu, cn, switchAccountUrl } from "@luixtech/ui";
 import { UserIcon as UserBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { Brand } from "@/components/brand";
 import { useAuth } from "@/lib/auth-context";
 import { signOut } from "@/lib/sign-out";
 
 export function AppLayout() {
-  const { user } = useAuth();
+  const { user, config } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isAccount = /^\/account(\/|$)/.test(pathname);
@@ -41,6 +41,14 @@ export function AppLayout() {
               },
             ]}
             onSignOut={signOut}
+            onSwitchAccount={
+              config.oidcLoginUrl
+                ? () =>
+                    window.location.assign(
+                      switchAccountUrl(config.oidcLoginUrl ?? ""),
+                    )
+                : undefined
+            }
           />
         </div>
       </header>

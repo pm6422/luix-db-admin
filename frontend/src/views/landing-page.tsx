@@ -5,6 +5,7 @@ import {
   AuthErrorBanner,
   LUIXTECH_PORTAL_URL,
   LuixTechLogo,
+  signInUrl,
 } from "@luixtech/ui";
 import { ArrowRightIcon as ArrowRightLinear } from "@solar-icons/react/linear";
 import { Brand } from "@/components/brand";
@@ -26,6 +27,7 @@ interface LandingPageProps {
 /** What everybody sees who is not signed in. Built like the ones of the other Luix applications. */
 export function LandingPage({ config, onSignedIn }: LandingPageProps) {
   const [params] = useSearchParams();
+  const errorCode = params.get("error");
   const [signingIn, setSigningIn] = useState(false);
 
   /** Opens the form, or leads to the identity provider. */
@@ -39,7 +41,7 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
         {children}
       </button>
     ) : (
-      <a href={config.oidcLoginUrl ?? ""} className={className}>
+      <a href={signInUrl(config.oidcLoginUrl ?? "", errorCode)} className={className}>
         {children}
       </a>
     );
@@ -73,7 +75,7 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
           </h1>
           <div className="mt-1 flex flex-col items-center gap-3 text-center sm:mt-2">
             <AuthErrorBanner
-              errorCode={params.get("error")}
+              errorCode={errorCode}
               messages={ERROR_MESSAGES}
             />
             {signIn(
