@@ -17,12 +17,12 @@ export function AppLayout() {
         <Link to="/" className="flex transition-opacity hover:opacity-90">
           <Brand />
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link
             to="/"
             aria-current={pathname === "/" ? "page" : undefined}
             className={cn(
-              "relative hidden h-11 items-center text-[11px] font-black tracking-[0.16em] uppercase transition-colors hover:text-foreground sm:inline-flex",
+              "relative inline-flex h-11 items-center text-[11px] font-black tracking-[0.16em] uppercase transition-colors hover:text-foreground",
               isAccount ? "text-muted-foreground" : "text-foreground",
             )}
           >
