@@ -64,11 +64,11 @@ func TestExecute(t *testing.T) {
 	})
 
 	t.Run("invalid", func(t *testing.T) {
-		a.call("POST", preset+"/execute", fields{"sql": " -- nothing"}, 422)
-		a.call("POST", preset+"/execute", fields{"sql": strings.Repeat("x", 4<<20)}, 422)
+		a.call("POST", preset+"/execute", fields{"sql": " -- nothing"}, 400)
+		a.call("POST", preset+"/execute", fields{"sql": strings.Repeat("x", 4<<20)}, 400)
 		a.call("POST", "/api/connections/none/execute", fields{"sql": "SELECT 1"}, 404)
-		a.call("POST", preset+"/databases", fields{"name": "x"}, 422)
-		a.call("DELETE", preset+"/databases?name=x", nil, 422)
+		a.call("POST", preset+"/databases", fields{"name": "x"}, 400)
+		a.call("DELETE", preset+"/databases?name=x", nil, 400)
 	})
 
 	t.Run("history", func(t *testing.T) {
@@ -180,9 +180,9 @@ func TestChangeRows(t *testing.T) {
 	if a.count("id > 0") != `[["2"]]` {
 		t.Error("a failed change left something behind")
 	}
-	a.call("POST", preset+"/rows/apply", change(), 422)
+	a.call("POST", preset+"/rows/apply", change(), 400)
 	a.call("POST", preset+"/rows/apply", fields{"name": "none", "changes": []fields{insert}}, 404)
-	a.call("POST", preset+"/rows/apply", change(fields{"kind": "insert", "values": fields{"v": 5}}), 422)
+	a.call("POST", preset+"/rows/apply", change(fields{"kind": "insert", "values": fields{"v": 5}}), 400)
 
 	var entries []struct{ Source, SQL, Status string }
 	_ = json.Unmarshal([]byte(a.call("GET", preset+"/history", nil, 200)), &entries)
@@ -242,7 +242,7 @@ func TestSavedQueries(t *testing.T) {
 		t.Error(list)
 	}
 	for _, change := range [][]any{{"name", ""}, {"sql", " "}, {"engine", "oracle"}, {"sql", strings.Repeat("x", 100_001)}} {
-		a.call("POST", "/api/saved-queries", with(query, change...), 422)
+		a.call("POST", "/api/saved-queries", with(query, change...), 400)
 	}
 	// Nobody else can use it, nor cancel what somebody runs.
 	if _, err := a.conn.Exec(`INSERT INTO app_user (id, oidc_sub, created_at, updated_at) VALUES ('other', 'other', '', ''); UPDATE saved_query SET user_id = 'other'`); err != nil {
@@ -274,12 +274,12 @@ func TestCreateFile(t *testing.T) {
 	for _, path := range []string{
 		"new.db", outside + "/new.db", a.folder + "/link/new.db", a.folder + "/dangling.db", a.folder + "/missing/new.db", a.folder + "/../new.db", a.folder, a.folder + "/link",
 	} {
-		a.call("POST", "/api/connections", form(path), 422)
+		a.call("POST", "/api/connections", form(path), 400)
 	}
 	path := a.folder + "/new.db"
-	a.call("POST", "/api/connections", with(form(path), "createFile", false), 422)
-	a.call("POST", "/api/connections", with(form(path), "color", "pink"), 422)
-	a.call("POST", "/api/connections/test", form(path), 422)
+	a.call("POST", "/api/connections", with(form(path), "createFile", false), 400)
+	a.call("POST", "/api/connections", with(form(path), "color", "pink"), 400)
+	a.call("POST", "/api/connections/test", form(path), 400)
 	entries, _ := os.ReadDir(outside)
 	if _, err := os.Stat(path); err == nil || len(entries) > 0 {
 		t.Fatal("a file was created", entries)

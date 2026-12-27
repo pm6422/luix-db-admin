@@ -42,7 +42,7 @@ type Deps struct {
 // NewRouter builds the HTTP handler of the application.
 func NewRouter(deps Deps) http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.Recoverer, securityHeaders)
+	r.Use(middleware.Recoverer, web.SecurityHeaders, strictHeaders)
 	r.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
 		web.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
@@ -103,12 +103,11 @@ func authRoutes(r chi.Router, deps Deps) {
 	r.Post("/open-api/auth/logout", auth.LocalLogoutHandler(deps.Sessions))
 }
 
-// securityHeaders limits what a page can load, because it shows content from arbitrary databases.
-func securityHeaders(next http.Handler) http.Handler {
+// strictHeaders also limits what a page can load, because it shows content from arbitrary databases.
+func strictHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", contentSecurityPolicy)
-		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		// File names under /assets/ change with their content; everything else must be checked.
 		if !strings.HasPrefix(r.URL.Path, "/assets/") {

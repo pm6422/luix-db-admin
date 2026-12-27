@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/pm6422/luix-go/env"
+
 	"github.com/pm6422/luix-db-admin/internal/engine"
 )
 
@@ -15,7 +17,7 @@ var connectionURL = regexp.MustCompile(`^CONNECTION_([A-Z0-9_]+)_URL$`)
 
 // connections reads CONNECTION_<KEY>_URL and the variables that belong to it. The problems never
 // quote a URL, because it may contain a password.
-func connections() (out []Connection, problems []string) {
+func connections(e *env.Env) (out []Connection) {
 	for _, entry := range os.Environ() {
 		variable, raw, _ := strings.Cut(entry, "=")
 		match := connectionURL.FindStringSubmatch(variable)
@@ -23,25 +25,21 @@ func connections() (out []Connection, problems []string) {
 			continue
 		}
 		prefix := "CONNECTION_" + match[1] + "_"
-		c := Connection{Key: strings.ToLower(match[1]), Name: env(prefix+"NAME", match[1])}
+		c := Connection{Key: strings.ToLower(match[1]), Name: e.String(prefix+"NAME", match[1])}
 		target, problem := parseConnectionURL(strings.TrimSpace(raw))
 		if problem != "" {
-			problems = append(problems, variable+" "+problem)
+			e.Problem("%s %s", variable, problem)
 			continue
 		}
 		c.Target = target
 		if password := os.Getenv(prefix + "PASSWORD"); password != "" {
 			c.Password = password
 		}
-		readOnly, err := strconv.ParseBool(env(prefix+"READ_ONLY", "false"))
-		if err != nil {
-			problems = append(problems, prefix+"READ_ONLY must be true or false")
-		}
-		c.ReadOnly = readOnly
+		c.ReadOnly = e.Bool(prefix+"READ_ONLY", false)
 		out = append(out, c)
 	}
 	slices.SortFunc(out, func(a, b Connection) int { return strings.Compare(a.Key, b.Key) })
-	return out, problems
+	return out
 }
 
 func parseConnectionURL(raw string) (t engine.Target, problem string) {

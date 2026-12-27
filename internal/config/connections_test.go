@@ -1,8 +1,11 @@
 package config
 
 import (
+	"os"
 	"strings"
 	"testing"
+
+	"github.com/pm6422/luix-go/env"
 
 	"github.com/pm6422/luix-db-admin/internal/engine"
 )
@@ -14,9 +17,10 @@ func TestConnections(t *testing.T) {
 	t.Setenv("CONNECTION_MAIN_DB_READ_ONLY", "true")
 	t.Setenv("CONNECTION_FILE_URL", "sqlite:///databases/a%20b/x.db")
 	t.Setenv("CONNECTION_MY_URL", "mysql://root:p%40ss@[::1]")
-	got, problems := connections()
-	if len(problems) > 0 {
-		t.Fatal(problems)
+	e := env.New(os.LookupEnv)
+	got := connections(e)
+	if err := e.Err(); err != nil {
+		t.Fatal(err)
 	}
 	want := []Connection{
 		{Key: "file", Name: "FILE", Target: engine.Target{Engine: engine.SQLite, FilePath: "/databases/a b/x.db"}},
@@ -39,9 +43,10 @@ func TestInvalidConnections(t *testing.T) {
 		"postgres://u:topsecret@h:x/d", "postgres://u:topsecret@h/d?sslmode=prefer", "postgres:///d", "sqlite://databases/x.db", "oracle://u:topsecret@h",
 	} {
 		t.Setenv("CONNECTION_A_URL", raw)
-		_, problems := connections()
-		if len(problems) != 1 || strings.Contains(problems[0], "topsecret") {
-			t.Errorf("%s: got %q", raw, problems)
+		e := env.New(os.LookupEnv)
+		connections(e)
+		if err := e.Err(); err == nil || strings.Contains(err.Error(), "topsecret") {
+			t.Errorf("%s: got %v", raw, err)
 		}
 	}
 }

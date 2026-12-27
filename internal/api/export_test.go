@@ -50,10 +50,13 @@ func TestExport(t *testing.T) {
 
 	for _, form := range []fields{
 		{"format": "csv"}, {"format": "xml", "name": "a/b"}, {"format": "sql", "name": "a/b"}, {"format": "sql", "sql": "SELECT 1", "data": true},
-		{"format": "csv", "sql": "SELECT 1; SELECT 2"}, {"format": "csv", "sql": "SELECT * FROM absent"}, {"format": "csv", "sql": `DELETE FROM "a/b" RETURNING id`},
+		{"format": "csv", "sql": "SELECT 1; SELECT 2"},
 		{"format": "csv", "name": "a/b", "filters": []fields{{"column": "absent", "op": "null"}}}, {"format": "csv", "name": "a/b", "csv": fields{"delimiter": "xx"}},
 	} {
-		a.call("POST", preset+"/export", form, 422)
+		a.call("POST", preset+"/export", form, 400)
+	}
+	for _, sql := range []string{"SELECT * FROM absent", `DELETE FROM "a/b" RETURNING id`} { // the database refuses
+		a.call("POST", preset+"/export", fields{"format": "csv", "sql": sql}, 422)
 	}
 	a.call("POST", preset+"/export", fields{"format": "csv", "name": "absent"}, 404)
 	a.call("POST", "/api/connections/none/export", fields{"format": "csv", "name": "x"}, 404)

@@ -33,7 +33,7 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var confirm *service.ConfirmError
 	switch {
 	case errors.As(err, &invalid):
-		web.WriteError(w, http.StatusUnprocessableEntity, "INVALID", invalid.Message)
+		web.WriteFailure(w, r, web.Invalid("%s", invalid.Message))
 	case errors.As(err, &confirm):
 		web.WriteJSON(w, http.StatusConflict, map[string]any{"error": "CONFIRM", "message": "Please confirm these statements", "statements": confirm.Statements})
 	case errors.Is(err, engine.ErrConflict):
@@ -43,7 +43,7 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, service.ErrLocked):
 		web.WriteError(w, http.StatusForbidden, "LOCKED", "This is configured in the environment and cannot be changed here")
 	case errors.Is(err, engine.ErrNotFound):
-		web.WriteError(w, http.StatusNotFound, "NOT_FOUND", "It does not exist any more")
+		web.WriteFailure(w, r, web.NotFound("It does not exist any more"))
 	// Not 502 or 504: proxies replace such answers by their own error page.
 	case errors.Is(err, context.DeadlineExceeded):
 		web.WriteError(w, http.StatusUnprocessableEntity, "TIMEOUT", "The database did not answer in time")
@@ -52,19 +52,17 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case errors.As(err, &database):
 		web.WriteError(w, http.StatusUnprocessableEntity, "DATABASE_ERROR", database.Error())
 	default:
-		web.WriteInternalError(w, r, err)
+		web.WriteFailure(w, r, err)
 	}
 }
 
 func readJSON(r *http.Request, dst any) error {
-	if err := web.DecodeJSON(r, dst); err != nil {
-		var large *http.MaxBytesError
-		if errors.As(err, &large) {
-			return engine.Invalid("This is too much at once: the limit is 4 MB")
-		}
-		return engine.Invalid("The request is not valid")
+	err := web.DecodeJSON(r, dst)
+	var large *http.MaxBytesError
+	if errors.As(err, &large) {
+		return web.Invalid("This is too much at once: the limit is 4 MB")
 	}
-	return nil
+	return web.InvalidBody(err)
 }
 
 // answer writes the result of a query on a target database.

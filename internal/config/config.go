@@ -2,17 +2,12 @@
 package config
 
 import (
-	"errors"
-	"fmt"
-	"net/url"
-	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
-	"github.com/joho/godotenv"
+	"github.com/pm6422/luix-go/env"
 
 	"github.com/pm6422/luix-db-admin/internal/engine"
 )
@@ -70,91 +65,54 @@ type OIDC struct {
 // Load reads .env (which never overrides real variables) and the environment. It reports every
 // problem at once. Nothing that protects the server has a default value.
 func Load() (Config, error) {
-	if err := godotenv.Load(".env"); err != nil && !os.IsNotExist(err) {
-		return Config{}, fmt.Errorf("read .env: %w", err)
-	}
+	e := env.Load()
 	c := Config{
-		LogLevel:      env("LOG_LEVEL", "info"),
-		DBPath:        filepath.Join(env("DATA_DIR", "/data"), "luix-db-admin.db"),
-		StaticDir:     env("STATIC_DIR", "static"),
-		AppURL:        strings.TrimRight(env("APP_URL", "http://localhost:8030"), "/"),
-		SecretKey:     env("APP_SECRET_KEY", ""),
-		AuthMode:      strings.ToLower(env("AUTH_MODE", AuthLocal)),
-		AdminUsername: env("ADMIN_USERNAME", "admin"),
-		AdminPassword: os.Getenv("ADMIN_PASSWORD"), // spaces may be intended
-		AdminEmails:   list(env("ADMIN_EMAILS", "")),
+		LogLevel:      e.String("LOG_LEVEL", "info"),
+		DBPath:        filepath.Join(e.String("DATA_DIR", "/data"), "luix-db-admin.db"),
+		StaticDir:     e.String("STATIC_DIR", "static"),
+		AppURL:        e.Origin("APP_URL", "http://localhost:8030"),
+		SecretKey:     e.String("APP_SECRET_KEY", ""),
+		AuthMode:      e.OneOf("AUTH_MODE", AuthLocal, AuthLocal, AuthOIDC),
+		AdminUsername: e.String("ADMIN_USERNAME", "admin"),
+		AdminPassword: e.Secret("ADMIN_PASSWORD", ""),
+		AdminEmails:   e.List("ADMIN_EMAILS", ""),
 		OIDC: OIDC{
 			// Kept as given: the issuer must match the provider's own spelling exactly.
-			IssuerURI:    env("OIDC_ISSUER_URI", ""),
-			ClientID:     env("OIDC_CLIENT_ID", ""),
-			ClientSecret: env("OIDC_CLIENT_SECRET", ""),
-			Scopes:       strings.Fields(env("OIDC_SCOPES", "openid profile email")),
+			IssuerURI:    e.String("OIDC_ISSUER_URI", ""),
+			ClientID:     e.String("OIDC_CLIENT_ID", ""),
+			ClientSecret: e.String("OIDC_CLIENT_SECRET", ""),
+			Scopes:       strings.Fields(e.String("OIDC_SCOPES", "openid profile email")),
 		},
 	}
 
-	var problems []string
-	for _, root := range list(env("SQLITE_ROOTS", "/databases")) {
+	for _, root := range e.List("SQLITE_ROOTS", "/databases") {
 		if !filepath.IsAbs(root) {
-			problems = append(problems, "SQLITE_ROOTS must contain absolute paths")
+			e.Problem("SQLITE_ROOTS must contain absolute paths")
 		}
 		c.SQLiteRoots = append(c.SQLiteRoots, filepath.Clean(root))
 	}
-	number := func(key string, def, least, most int) int {
-		n, err := strconv.Atoi(env(key, strconv.Itoa(def)))
-		if err != nil || n < least || n > most {
-			problems = append(problems, fmt.Sprintf("%s must be a number between %d and %d", key, least, most))
-		}
-		return n
-	}
-	c.QueryTimeout = time.Duration(number("QUERY_TIMEOUT_SEC", 60, 1, 24*60*60)) * time.Second
-	c.QueryMaxRows = number("QUERY_MAX_ROWS", 1000, 1, 10_000)
-	c.HistoryKept = time.Duration(number("HISTORY_RETENTION_DAYS", 30, 0, 3650)) * 24 * time.Hour
-	var connectionProblems []string
-	c.Connections, connectionProblems = connections()
-	problems = append(problems, connectionProblems...)
-	c.Port = number("SERVER_PORT", 8030, 1, 65535)
-	if u, err := url.Parse(c.AppURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.Path != "" {
-		problems = append(problems, "APP_URL must look like https://db.example.com")
-	}
+	c.QueryTimeout = time.Duration(e.Int("QUERY_TIMEOUT_SEC", 60, 1, 24*60*60)) * time.Second
+	c.QueryMaxRows = e.Int("QUERY_MAX_ROWS", 1000, 1, 10_000)
+	c.HistoryKept = time.Duration(e.Int("HISTORY_RETENTION_DAYS", 30, 0, 3650)) * 24 * time.Hour
+	c.Connections = connections(e)
+	c.Port = e.Int("SERVER_PORT", 8030, 1, 65535)
 	if len(c.SecretKey) < minSecretLength {
-		problems = append(problems, fmt.Sprintf("APP_SECRET_KEY is required and needs at least %d characters", minSecretLength))
+		e.Problem("APP_SECRET_KEY is required and needs at least %d characters", minSecretLength)
 	}
 	switch c.AuthMode {
 	case AuthLocal:
-		if strings.TrimSpace(c.AdminPassword) == "" {
-			problems = append(problems, "ADMIN_PASSWORD is required when AUTH_MODE=local")
+		if c.AdminPassword == "" {
+			e.Problem("ADMIN_PASSWORD is required when AUTH_MODE=local")
 		}
 	case AuthOIDC:
 		if c.OIDC.IssuerURI == "" || c.OIDC.ClientID == "" || c.OIDC.ClientSecret == "" {
-			problems = append(problems, "OIDC_ISSUER_URI, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET are required when AUTH_MODE=oidc")
+			e.Problem("OIDC_ISSUER_URI, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET are required when AUTH_MODE=oidc")
 		}
 		if len(c.AdminEmails) == 0 {
 			if !slices.Contains(c.OIDC.Scopes, rolesScope) {
 				c.OIDC.Scopes = append(c.OIDC.Scopes, rolesScope)
 			}
 		}
-	default:
-		problems = append(problems, "AUTH_MODE must be local or oidc")
 	}
-	if len(problems) > 0 {
-		return Config{}, errors.New(strings.Join(problems, "; "))
-	}
-	return c, nil
-}
-
-func env(key, def string) string {
-	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
-		return v
-	}
-	return def
-}
-
-func list(raw string) []string {
-	var out []string
-	for part := range strings.SplitSeq(raw, ",") {
-		if part = strings.TrimSpace(part); part != "" {
-			out = append(out, part)
-		}
-	}
-	return out
+	return c, e.Err()
 }

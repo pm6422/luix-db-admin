@@ -135,8 +135,8 @@ func TestConnections(t *testing.T) {
 		keep := with(server, "password", nil, "name", "Renamed", "database", "x")
 		a.call("PUT", path, keep, 200)
 		for _, change := range [][]any{{"host", "evil.example"}, {"port", 2}, {"username", "v"}, {"tlsMode", "disable"}, {"engine", "mysql"}} {
-			a.call("PUT", path, with(keep, change...), 422)
-			a.call("POST", "/api/connections/test", with(keep, append(change, "key", created.Key)...), 422)
+			a.call("PUT", path, with(keep, change...), 400)
+			a.call("POST", "/api/connections/test", with(keep, append(change, "key", created.Key)...), 400)
 		}
 		a.call("PUT", path, with(keep, "host", "localhost", "password", "new-secret"), 200)
 	})
@@ -146,7 +146,7 @@ func TestConnections(t *testing.T) {
 			{"name", " "}, {"name", "preset"}, {"engine", "oracle"}, {"host", ""}, {"port", 0}, {"port", 70000}, {"color", "url(x)"},
 			{"tlsMode", "prefer"}, {"tlsMode", "verify-full", "tlsCa", "no certificate"},
 		} {
-			a.call("POST", "/api/connections", with(with(server, "name", "Other"), change...), 422)
+			a.call("POST", "/api/connections", with(with(server, "name", "Other"), change...), 400)
 		}
 	})
 
@@ -165,7 +165,7 @@ func TestConnections(t *testing.T) {
 		if list := b.call("GET", "/api/connections", nil, 200); !strings.Contains(list, `"passwordLost":true`) {
 			t.Error(list)
 		}
-		b.call("GET", path+"/overview", nil, 422)
+		b.call("GET", path+"/overview", nil, 400)
 	})
 
 	a.call("DELETE", path, nil, 204)
@@ -208,7 +208,7 @@ func TestPresets(t *testing.T) {
 		a.call("PUT", path, with(form, change...), 403)
 		a.call("POST", "/api/connections/test", with(form, append(change, "key", "env:pg")...), 403)
 	}
-	a.call("PUT", path, with(form, "name", "preset"), 422)
+	a.call("PUT", path, with(form, "name", "preset"), 400)
 	a.call("PUT", "/api/connections/env:none", form, 404)
 	// An empty database is the configured one again.
 	a.call("PUT", path, with(form, "database", ""), 200)
@@ -217,7 +217,7 @@ func TestPresets(t *testing.T) {
 	}
 
 	fixed := with(form, "name", "Fixed", "username", "", "database", "x")
-	a.call("PUT", "/api/connections/env:fixed", fixed, 422)
+	a.call("PUT", "/api/connections/env:fixed", fixed, 400)
 	a.call("PUT", "/api/connections/env:fixed", with(fixed, "readOnly", true), 200)
 	if got := find("env:fixed"); !got.ReadOnly || got.Database != "x" {
 		t.Errorf("read-only was lost: %+v", got)
@@ -259,8 +259,8 @@ func TestSQLiteFiles(t *testing.T) {
 	for _, path := range []string{
 		"", "app.db", outside, link, a.folder, a.folder + "/../roots", a.folder + "/missing.db", a.folder + "x/app.db", a.folder + "/../" + filepath.Base(outside), "/etc/passwd",
 	} {
-		a.call("POST", "/api/connections", form(path), 422)
-		a.call("POST", "/api/connections/test", form(path), 422)
+		a.call("POST", "/api/connections", form(path), 400)
+		a.call("POST", "/api/connections/test", form(path), 400)
 	}
 	a.call("POST", "/api/connections/test", form(a.folder+"/notes.txt"), 422)
 	if version := a.call("POST", "/api/connections/test", form(a.folder+"/app.db"), 200); !strings.Contains(version, "SQLite 3") {
@@ -282,7 +282,7 @@ func TestOwnDatabaseIsNotOffered(t *testing.T) {
 	srv, client := startApp(t, cfg, conn, newJar(t))
 	a := &app{t: t, url: srv.URL, client: client}
 	a.call("POST", "/open-api/auth/login", fields{"username": "admin", "password": "correct horse"}, 200)
-	a.call("POST", "/api/connections", fields{"name": "Own", "engine": "sqlite", "filePath": own}, 422)
+	a.call("POST", "/api/connections", fields{"name": "Own", "engine": "sqlite", "filePath": own}, 400)
 	if files := a.call("GET", "/api/sqlite-files", nil, 200); strings.TrimSpace(files) != "[]" {
 		t.Error(files)
 	}
@@ -305,7 +305,7 @@ func TestBrowse(t *testing.T) {
 	if !strings.Contains(rows, `["9007199254740993","\u003cb\u003e"]`) { // too large for a JavaScript number
 		t.Error(rows)
 	}
-	a.call("POST", base+"/rows/query", fields{"name": "a/b", "limit": 501}, 422)
+	a.call("POST", base+"/rows/query", fields{"name": "a/b", "limit": 501}, 400)
 	if count := a.call("POST", base+"/rows/count", fields{"name": "a/b"}, 200); !strings.Contains(count, `"count":1`) {
 		t.Error(count)
 	}
