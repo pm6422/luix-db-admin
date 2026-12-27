@@ -1,21 +1,15 @@
-import { useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AccountMenu, cn } from "@luixtech/ui";
 import { UserIcon as UserBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { Brand } from "@/components/brand";
 import { useAuth } from "@/lib/auth-context";
-import { rememberPlace } from "@/lib/last-place";
 import { signOut } from "@/lib/sign-out";
 
 export function AppLayout() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const isAccount = /^\/account(\/|$)/.test(pathname);
-
-  useEffect(() => {
-    if (!isAccount) rememberPlace(pathname + search);
-  }, [isAccount, pathname, search]);
 
   return (
     <div className="flex min-h-svh flex-col">

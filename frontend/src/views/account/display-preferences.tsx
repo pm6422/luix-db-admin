@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { DisplayPreferencesForm } from "@luixtech/ui";
+import { DisplayPreferencesForm, SideNavSection } from "@luixtech/ui";
 import { accountApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { AccountSection } from "./section";
 
 export function DisplayPreferences() {
   const { user, config, refresh } = useAuth();
@@ -13,7 +12,7 @@ export function DisplayPreferences() {
   });
 
   return (
-    <AccountSection
+    <SideNavSection
       title="Display Preferences"
       description="Set your preferred time zone and time format."
     >
@@ -27,6 +26,6 @@ export function DisplayPreferences() {
           refresh();
         }}
       />
-    </AccountSection>
+    </SideNavSection>
   );
 }

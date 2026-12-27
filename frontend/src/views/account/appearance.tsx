@@ -1,13 +1,12 @@
-import { ThemeAppearancePicker } from "@luixtech/ui";
-import { AccountSection } from "./section";
+import { SideNavSection, ThemeAppearancePicker } from "@luixtech/ui";
 
 export function Appearance() {
   return (
-    <AccountSection
+    <SideNavSection
       title="Appearance"
       description="Customize the appearance of the application."
     >
-      <ThemeAppearancePicker description="Applies to this browser." />
-    </AccountSection>
+      <ThemeAppearancePicker />
+    </SideNavSection>
   );
 }
