@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"github.com/pm6422/luix-go/web"
@@ -53,8 +52,7 @@ func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case errors.As(err, &database):
 		web.WriteError(w, http.StatusUnprocessableEntity, "DATABASE_ERROR", database.Error())
 	default:
-		slog.Error("Failed to handle a request.", "method", r.Method, "path", r.URL.Path, "error", err)
-		web.WriteError(w, http.StatusInternalServerError, "INTERNAL_ERROR", "Something went wrong, see the server log")
+		web.WriteInternalError(w, r, err)
 	}
 }
 

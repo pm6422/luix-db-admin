@@ -3,9 +3,7 @@ package api
 import (
 	"context"
 	"database/sql"
-	"log/slog"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/alexedwards/scs/sqlite3store"
@@ -13,6 +11,7 @@ import (
 	"github.com/pm6422/luix-go/account/sqlitestore"
 	"github.com/pm6422/luix-go/auth"
 	"github.com/pm6422/luix-go/session"
+	"github.com/pm6422/luix-go/web"
 
 	"github.com/pm6422/luix-db-admin/internal/config"
 )
@@ -42,9 +41,7 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 	deps = Deps{StaticDir: cfg.StaticDir, Sessions: sessions, Accounts: accounts}
 
 	if cfg.AuthMode == config.AuthOIDC {
-		if u, parseErr := url.Parse(cfg.OIDC.IssuerURI); parseErr == nil && u.Scheme != "" && u.Host != "" {
-			deps.OIDCOrigin = u.Scheme + "://" + u.Host
-		}
+		deps.OIDCOrigin = web.Origin(cfg.OIDC.IssuerURI)
 		deps.OIDC, err = auth.NewOIDCHandler(ctx, auth.OIDCConfig{
 			IssuerURI: cfg.OIDC.IssuerURI, ClientID: cfg.OIDC.ClientID, ClientSecret: cfg.OIDC.ClientSecret,
 			Scopes: cfg.OIDC.Scopes, RedirectURI: cfg.AppURL + OIDCCallbackPath, AppURL: cfg.AppURL,
@@ -60,11 +57,7 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 		return Deps{}, nil, err
 	}
 	if deps.OIDC != nil {
-		go func() { // whoever is signed in can keep working while the identity provider is down
-			if err := deps.OIDC.Discover(ctx); err != nil && ctx.Err() == nil {
-				slog.Warn("The identity provider is not reachable yet; it is tried again at the next sign-in.", "error", err)
-			}
-		}()
+		deps.OIDC.DiscoverInBackground(ctx) // whoever is signed in can keep working while the identity provider is down
 	}
 	return deps, sessionStore.StopCleanup, nil
 }

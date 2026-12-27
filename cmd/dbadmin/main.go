@@ -19,9 +19,9 @@ import (
 	"github.com/pm6422/luix-db-admin/internal/api"
 	"github.com/pm6422/luix-db-admin/internal/config"
 	"github.com/pm6422/luix-db-admin/internal/service"
-	"github.com/pm6422/luix-db-admin/internal/store"
 
 	"github.com/pm6422/luix-go/banner"
+	"github.com/pm6422/luix-go/sqlite"
 )
 
 const shutdownGrace = 5 * time.Second
@@ -44,12 +44,12 @@ func main() {
 }
 
 func run(ctx context.Context, cfg config.Config) error {
-	conn, err := store.Open(ctx, cfg.DBPath)
+	conn, err := sqlite.Open(ctx, cfg.DBPath)
 	if err != nil {
 		return err
 	}
 	defer conn.Close()
-	if err := store.Migrate(ctx, conn, dbadmin.Migrations); err != nil {
+	if err := sqlite.Migrate(ctx, conn, dbadmin.Migrations); err != nil {
 		return err
 	}
 	deps, stopCleanup, err := api.NewAuth(ctx, cfg, conn)

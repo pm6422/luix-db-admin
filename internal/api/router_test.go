@@ -22,19 +22,19 @@ import (
 	dbadmin "github.com/pm6422/luix-db-admin"
 	"github.com/pm6422/luix-db-admin/internal/config"
 	"github.com/pm6422/luix-db-admin/internal/service"
-	"github.com/pm6422/luix-db-admin/internal/store"
+	"github.com/pm6422/luix-go/sqlite"
 )
 
 const protectedPath = "/api/accounts/all-supported-time-zones"
 
 func openStore(t *testing.T) *sql.DB {
 	t.Helper()
-	conn, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "data", "test.db"))
+	conn, err := sqlite.Open(t.Context(), filepath.Join(t.TempDir(), "data", "test.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = conn.Close() })
-	if err := store.Migrate(t.Context(), conn, dbadmin.Migrations); err != nil {
+	if err := sqlite.Migrate(t.Context(), conn, dbadmin.Migrations); err != nil {
 		t.Fatal(err)
 	}
 	return conn
