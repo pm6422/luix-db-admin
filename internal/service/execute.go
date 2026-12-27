@@ -114,11 +114,12 @@ func (s *Service) Execute(ctx context.Context, user string, at Location, script 
 	s.mu.Lock()
 	s.running[started.ID] = execution{user: user, connection: at.Connection, cancel: cancel}
 	s.mu.Unlock()
-	defer func() {
+	finish := func() {
 		s.mu.Lock()
 		delete(s.running, started.ID)
 		s.mu.Unlock()
-	}()
+	}
+	defer finish()
 	emit(started)
 
 	begin := time.Now()
@@ -161,6 +162,7 @@ func (s *Service) Execute(ctx context.Context, user string, at Location, script 
 	end.RolledBack = !target.ReadOnly && (ctx.Err() != nil && inTransaction || ctx.Err() == nil && session.InTransaction(ctx))
 	entry.status, entry.duration = end.Status, time.Since(begin)
 	s.record(ctx, entry)
+	finish() // before the browser learns of the end, so that it cannot cancel any more
 	emit(end)
 	return nil
 }
