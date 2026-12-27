@@ -28,8 +28,7 @@ createRoot(document.getElementById("root")!).render(
       <ThemeProvider defaultTheme="dark" storageKey="ui-theme">
         <TooltipProvider delayDuration={200}>
           <RouterProvider router={router} />
-          {/* The top left would cover the navigation. */}
-          <Toaster position="bottom-right" />
+          <Toaster />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
