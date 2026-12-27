@@ -105,7 +105,7 @@ luix-db-admin/
 │   ├── pool/               # 目标库连接池
 │   ├── sqlsplit/           # 按方言拆分多条语句
 │   ├── config/             # 环境变量
-│   └── store/              # sqlc 生成代码
+│   └── db/                 # sqlc 生成代码
 ├── frontend/
 ├── docs/
 ├── Dockerfile

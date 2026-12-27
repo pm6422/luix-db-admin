@@ -2,7 +2,7 @@
 // versions:
 //   sqlc v1.31.1
 
-package store
+package db
 
 type DbConnection struct {
 	ID                string

@@ -66,7 +66,7 @@ func (d databases) download(w http.ResponseWriter, r *http.Request) error {
 			return nil
 		case err != nil:
 			if !service.IsStopped(err) {
-				slog.Error("An export failed after it had started.", "error", err)
+				slog.Error("An export failed after it had started.", "err", err)
 			}
 			panic(http.ErrAbortHandler) // the browser must not take the file for complete
 		}

@@ -37,7 +37,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, cfg); err != nil {
-		slog.Error("Failed to run the server.", "error", err)
+		slog.Error("Failed to run the server.", "err", err)
 		os.Exit(1)
 	}
 	slog.Info("Stopped the server.")

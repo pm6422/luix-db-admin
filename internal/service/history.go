@@ -10,8 +10,8 @@ import (
 
 	"github.com/pm6422/luix-go/id"
 
+	"github.com/pm6422/luix-db-admin/internal/db"
 	"github.com/pm6422/luix-db-admin/internal/engine"
-	"github.com/pm6422/luix-db-admin/internal/store"
 )
 
 const (
@@ -59,7 +59,7 @@ func (s *Service) record(ctx context.Context, e historyEntry) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	now := time.Now().UTC()
-	err := s.queries.InsertHistory(ctx, store.InsertHistoryParams{
+	err := s.queries.InsertHistory(ctx, db.InsertHistoryParams{
 		ID: id.NextIDString(), UserID: e.user, ConnectionKey: e.at.Connection, DatabaseName: e.at.Database, Source: e.source,
 		SqlText: shorten(e.sql, maxHistorySQL), Status: e.status, RowCount: e.rows, DurationMs: e.duration.Milliseconds(),
 		Error: shorten(e.err, 1000), CreatedAt: now.Format(timeLayout),
@@ -68,13 +68,13 @@ func (s *Service) record(ctx context.Context, e historyEntry) {
 		err = s.queries.PurgeHistory(ctx, now.Add(-s.retention).Format(timeLayout))
 	}
 	if err != nil {
-		slog.Error("Failed to store the query history.", "error", err)
+		slog.Error("Failed to store the query history.", "err", err)
 	}
 }
 
 // History returns the latest entries of a user for a connection.
 func (s *Service) History(ctx context.Context, user, connection string) ([]HistoryEntry, error) {
-	rows, err := s.queries.ListHistory(ctx, store.ListHistoryParams{UserID: user, ConnectionKey: connection})
+	rows, err := s.queries.ListHistory(ctx, db.ListHistoryParams{UserID: user, ConnectionKey: connection})
 	out := make([]HistoryEntry, 0, len(rows))
 	for _, r := range rows {
 		out = append(out, HistoryEntry{
@@ -87,7 +87,7 @@ func (s *Service) History(ctx context.Context, user, connection string) ([]Histo
 
 // ClearHistory deletes the entries of a user for a connection.
 func (s *Service) ClearHistory(ctx context.Context, user, connection string) error {
-	return s.queries.ClearHistory(ctx, store.ClearHistoryParams{UserID: user, ConnectionKey: connection})
+	return s.queries.ClearHistory(ctx, db.ClearHistoryParams{UserID: user, ConnectionKey: connection})
 }
 
 // SavedQuery is a script that a user has kept.
@@ -131,17 +131,17 @@ func (s *Service) SaveQuery(ctx context.Context, user string, q SavedQuery) (Sav
 	now := time.Now().UTC().Format(timeLayout)
 	if q.ID == "" {
 		q.ID = id.NextIDString()
-		return q, s.queries.InsertSavedQuery(ctx, store.InsertSavedQueryParams{
+		return q, s.queries.InsertSavedQuery(ctx, db.InsertSavedQueryParams{
 			ID: q.ID, UserID: user, Name: q.Name, Engine: q.Engine, SqlText: q.SQL, CreatedAt: now, UpdatedAt: now,
 		})
 	}
-	n, err := s.queries.UpdateSavedQuery(ctx, store.UpdateSavedQueryParams{Name: q.Name, Engine: q.Engine, SqlText: q.SQL, UpdatedAt: now, ID: q.ID, UserID: user})
+	n, err := s.queries.UpdateSavedQuery(ctx, db.UpdateSavedQueryParams{Name: q.Name, Engine: q.Engine, SqlText: q.SQL, UpdatedAt: now, ID: q.ID, UserID: user})
 	return q, missing(n, err)
 }
 
 // DeleteSavedQuery deletes a script of a user.
 func (s *Service) DeleteSavedQuery(ctx context.Context, user, query string) error {
-	return missing(s.queries.DeleteSavedQuery(ctx, store.DeleteSavedQueryParams{ID: query, UserID: user}))
+	return missing(s.queries.DeleteSavedQuery(ctx, db.DeleteSavedQueryParams{ID: query, UserID: user}))
 }
 
 func missing(affected int64, err error) error {

@@ -31,5 +31,6 @@ WORKDIR /app
 USER 1000:1000
 VOLUME /data
 EXPOSE 8030
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD wget -qO /dev/null "http://127.0.0.1:${SERVER_PORT}/health" || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${SERVER_PORT}/health" || exit 1
 ENTRYPOINT ["/app/luix-db-admin"]

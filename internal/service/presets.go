@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/pm6422/luix-db-admin/internal/config"
+	"github.com/pm6422/luix-db-admin/internal/db"
 	"github.com/pm6422/luix-db-admin/internal/engine"
-	"github.com/pm6422/luix-db-admin/internal/store"
 )
 
 // preset is a connection from the environment, with what was changed in the interface.
@@ -29,7 +29,7 @@ func (s *Service) changedPresets(ctx context.Context) ([]preset, error) {
 	if err != nil {
 		return nil, err
 	}
-	changes := map[string]store.PresetChange{}
+	changes := map[string]db.PresetChange{}
 	for _, row := range rows {
 		changes[row.ConnectionKey] = row
 	}
@@ -53,7 +53,7 @@ func (s *Service) changedPreset(ctx context.Context, key string) (preset, error)
 	return preset{}, engine.ErrNotFound
 }
 
-func combine(configured config.Connection, change store.PresetChange) preset {
+func combine(configured config.Connection, change db.PresetChange) preset {
 	p := preset{Connection: configured, color: change.Color}
 	if change.Name != "" {
 		p.Name = change.Name
@@ -66,8 +66,8 @@ func combine(configured config.Connection, change store.PresetChange) preset {
 }
 
 // changePreset checks a form and returns the preset it leads to, with what has to be stored.
-func (s *Service) changePreset(ctx context.Context, key string, form ConnectionForm) (preset, store.PresetChange, error) {
-	fail := func(err error) (preset, store.PresetChange, error) { return preset{}, store.PresetChange{}, err }
+func (s *Service) changePreset(ctx context.Context, key string, form ConnectionForm) (preset, db.PresetChange, error) {
+	fail := func(err error) (preset, db.PresetChange, error) { return preset{}, db.PresetChange{}, err }
 	var configured *config.Connection
 	for i := range s.presets {
 		if envPrefix+s.presets[i].Key == key {
@@ -88,7 +88,7 @@ func (s *Service) changePreset(ctx context.Context, key string, form ConnectionF
 	if c.ReadOnly && !form.ReadOnly {
 		return fail(engine.Invalid("Read-only is switched on in the environment, so it cannot be switched off here"))
 	}
-	change := store.PresetChange{
+	change := db.PresetChange{
 		ConnectionKey: key, ReadOnly: form.ReadOnly && !c.ReadOnly, Color: form.Color, UpdatedAt: time.Now().UTC().Format(time.RFC3339),
 	}
 	if form.Name != c.Name {
@@ -105,7 +105,7 @@ func (s *Service) updatePreset(ctx context.Context, key string, form ConnectionF
 	if err != nil {
 		return Connection{}, err
 	}
-	err = s.queries.SavePresetChange(ctx, store.SavePresetChangeParams(change))
+	err = s.queries.SavePresetChange(ctx, db.SavePresetChangeParams(change))
 	s.pool.Close(key)
 	return s.viewPreset(p), err
 }

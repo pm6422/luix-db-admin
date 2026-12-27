@@ -45,7 +45,7 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 		deps.OIDC, err = auth.NewOIDCHandler(ctx, auth.OIDCConfig{
 			IssuerURI: cfg.OIDC.IssuerURI, ClientID: cfg.OIDC.ClientID, ClientSecret: cfg.OIDC.ClientSecret,
 			Scopes: cfg.OIDC.Scopes, RedirectURI: cfg.AppURL + OIDCCallbackPath, AppURL: cfg.AppURL,
-			FailureErrorCode: "sign_in_failed", LazyDiscovery: true,
+			FailureErrorCode: "authentication_failed", LazyDiscovery: true,
 		}, sessions, accounts)
 	} else {
 		deps.Local, err = auth.NewLocalHandler(auth.LocalConfig{

@@ -147,15 +147,15 @@ Go 1.27 and Node.js 22 are needed.
 
 ```bash
 cp .env.example .env            # set APP_SECRET_KEY and ADMIN_PASSWORD
-DATA_DIR=./data go run ./cmd/dbadmin
-
-cd frontend && npm install && npm run dev   # http://localhost:8031
+(cd frontend && npm ci)
+npm run dev                     # http://localhost:8031
+npm run stop
 ```
 
 For OIDC during development, set `APP_URL=http://localhost:8031`.
 
 ```bash
-go test ./...                   # needs Docker, starts PostgreSQL and MySQL
+npm run test:backend            # needs Docker, starts PostgreSQL and MySQL
 scripts/check-licenses.sh       # no GPL dependencies in the image
 ```
 

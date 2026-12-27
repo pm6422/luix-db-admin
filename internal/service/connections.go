@@ -15,9 +15,9 @@ import (
 	"github.com/pm6422/luix-go/id"
 
 	"github.com/pm6422/luix-db-admin/internal/config"
+	"github.com/pm6422/luix-db-admin/internal/db"
 	"github.com/pm6422/luix-db-admin/internal/engine"
 	"github.com/pm6422/luix-db-admin/internal/pool"
-	"github.com/pm6422/luix-db-admin/internal/store"
 )
 
 // envPrefix starts the key of connections from the environment. Stored ones use their id.
@@ -70,7 +70,7 @@ type ConnectionForm struct {
 
 // Service manages connections and works with databases.
 type Service struct {
-	queries *store.Queries
+	queries *db.Queries
 	crypto  *crypto.AesGcmCrypto
 	pool    *pool.Pool
 	files   files
@@ -85,13 +85,13 @@ type Service struct {
 }
 
 // New sets up the service.
-func New(cfg config.Config, db *sql.DB) (*Service, error) {
+func New(cfg config.Config, conn *sql.DB) (*Service, error) {
 	secrets, err := crypto.NewStandard(cfg.SecretKey)
 	if err != nil {
 		return nil, err
 	}
 	return &Service{
-		queries: store.New(db), crypto: secrets, pool: pool.New(), presets: cfg.Connections, timeout: cfg.QueryTimeout,
+		queries: db.New(conn), crypto: secrets, pool: pool.New(), presets: cfg.Connections, timeout: cfg.QueryTimeout,
 		maxRows: cfg.QueryMaxRows, retention: cfg.HistoryKept, running: map[string]execution{}, exports: map[string]*Export{},
 		files: files{roots: cfg.SQLiteRoots, own: cfg.DBPath},
 	}, nil
@@ -123,7 +123,7 @@ func (s *Service) List(ctx context.Context) ([]Connection, error) {
 	return out, nil
 }
 
-func (s *Service) view(row store.DbConnection) Connection {
+func (s *Service) view(row db.DbConnection) Connection {
 	_, err := s.password(row)
 	return Connection{
 		Key: row.ID, Name: row.Name, Engine: row.Engine, Host: row.Host, Port: int(row.Port), Username: row.Username,
@@ -132,7 +132,7 @@ func (s *Service) view(row store.DbConnection) Connection {
 	}
 }
 
-func (s *Service) password(row store.DbConnection) (string, error) {
+func (s *Service) password(row db.DbConnection) (string, error) {
 	if row.PasswordEncrypted == "" {
 		return "", nil
 	}
@@ -150,7 +150,7 @@ func (s *Service) Create(ctx context.Context, form ConnectionForm) (Connection, 
 		return Connection{}, err
 	}
 	row.ID = id.NextIDString()
-	err = s.queries.InsertConnection(ctx, store.InsertConnectionParams(row))
+	err = s.queries.InsertConnection(ctx, db.InsertConnectionParams(row))
 	return s.view(row), err
 }
 
@@ -163,7 +163,7 @@ func (s *Service) Update(ctx context.Context, key string, form ConnectionForm) (
 	if err != nil {
 		return Connection{}, err
 	}
-	err = s.queries.UpdateConnection(ctx, store.UpdateConnectionParams{
+	err = s.queries.UpdateConnection(ctx, db.UpdateConnectionParams{
 		Name: row.Name, Engine: row.Engine, Host: row.Host, Port: row.Port, Username: row.Username, PasswordEncrypted: row.PasswordEncrypted,
 		DatabaseName: row.DatabaseName, FilePath: row.FilePath, TlsMode: row.TlsMode, TlsCa: row.TlsCa, ReadOnly: row.ReadOnly, Color: row.Color,
 		UpdatedAt: row.UpdatedAt, ID: key,
@@ -273,13 +273,13 @@ func (s *Service) checkLabels(ctx context.Context, key string, form *ConnectionF
 }
 
 // row checks a form and combines it with what is stored under key.
-func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (store.DbConnection, error) {
-	fail := func(format string, args ...any) (store.DbConnection, error) {
-		return store.DbConnection{}, engine.Invalid(format, args...)
+func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (db.DbConnection, error) {
+	fail := func(format string, args ...any) (db.DbConnection, error) {
+		return db.DbConnection{}, engine.Invalid(format, args...)
 	}
 	now := time.Now().UTC().Format(time.RFC3339)
-	row := store.DbConnection{ID: key, CreatedAt: now, UpdatedAt: now}
-	var stored store.DbConnection
+	row := db.DbConnection{ID: key, CreatedAt: now, UpdatedAt: now}
+	var stored db.DbConnection
 	if key != "" {
 		var err error
 		if stored, err = s.queries.GetConnection(ctx, key); err != nil {
@@ -340,7 +340,7 @@ func (s *Service) row(ctx context.Context, key string, form ConnectionForm) (sto
 	return row, nil
 }
 
-func (s *Service) target(row store.DbConnection) (engine.Target, error) {
+func (s *Service) target(row db.DbConnection) (engine.Target, error) {
 	password, err := s.password(row)
 	if err != nil {
 		return engine.Target{}, err
