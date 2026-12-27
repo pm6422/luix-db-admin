@@ -31,7 +31,7 @@ export const authApi = {
 
 export const accountApi = {
   currentUser: () =>
-    api.get<CurrentUser | null>("/open-api/accounts/user").then((r) => r.data),
+    api.get<CurrentUser>("/open-api/accounts/user").then((r) => r.data),
   updatePreferences: (body: {
     timeZoneId: string | null;
     timeFormatId: string;
