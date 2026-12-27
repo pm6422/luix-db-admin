@@ -43,8 +43,9 @@ export function App() {
   }, [refetch]);
 
   // Uses the account that is signed in to another LuixTech app, without a click on the sign-in button.
+  // The server answers null when nobody is signed in; undefined means that it did not answer.
   const leaving = useSilentSignIn(
-    account.data?.isAuthenticated,
+    account.data === null ? false : account.data?.isAuthenticated,
     config.data?.mode === "oidc"
       ? (config.data.oidcLoginUrl ?? undefined)
       : undefined,
