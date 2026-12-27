@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Button, RouteLoading } from "@luixtech/ui";
+import { Button, RouteLoading, useSilentSignIn } from "@luixtech/ui";
 import { AppLayout } from "@/components/app-layout";
 import { accountApi, api, authApi } from "@/lib/api";
 import { AuthContext } from "@/lib/auth-context";
@@ -42,7 +42,15 @@ export function App() {
     return () => api.interceptors.response.eject(id);
   }, [refetch]);
 
-  if (config.isPending || account.isPending) {
+  // Uses the account that is signed in to another LuixTech app, without a click on the sign-in button.
+  const leaving = useSilentSignIn(
+    account.data?.isAuthenticated,
+    config.data?.mode === "oidc"
+      ? (config.data.oidcLoginUrl ?? undefined)
+      : undefined,
+  );
+
+  if (config.isPending || account.isPending || leaving) {
     return <RouteLoading text="Loading Luix DB Admin..." />;
   }
   if (!config.data || account.data === undefined) {
