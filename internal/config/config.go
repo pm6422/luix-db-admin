@@ -72,7 +72,7 @@ func Load() (Config, error) {
 		StaticDir:     e.String("STATIC_DIR", "static"),
 		AppURL:        e.Origin("APP_URL", "http://localhost:8030"),
 		SecretKey:     e.String("APP_SECRET_KEY", ""),
-		AuthMode:      e.OneOf("AUTH_MODE", AuthLocal, AuthLocal, AuthOIDC),
+		AuthMode:      e.OneOf("AUTH_MODE", AuthOIDC, AuthOIDC, AuthLocal),
 		AdminUsername: e.String("ADMIN_USERNAME", "admin"),
 		AdminPassword: e.Secret("ADMIN_PASSWORD", ""),
 		AdminEmails:   e.List("ADMIN_EMAILS", ""),

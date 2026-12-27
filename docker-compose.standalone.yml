@@ -9,6 +9,7 @@ services:
     env_file: .env # see .env.example
     environment:
       TZ: ${TZ:-UTC}
+      AUTH_MODE: ${AUTH_MODE:-local}
       SERVER_PORT: 8030 # inside the container; .env sets the port on the host
     ports:
       - "${SERVER_PORT:-8030}:8030"

@@ -45,8 +45,8 @@ The name of the network can be changed with `DOCKER_NETWORK`.
 
 | `AUTH_MODE` | Who can sign in | Required settings |
 | :--- | :--- | :--- |
-| `local` (default) | One administrator | `ADMIN_PASSWORD` |
-| `oidc` | Users with the role `luix-db-admin:admin`, or the verified email addresses in `ADMIN_EMAILS` if it is set | `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `APP_URL` |
+| `local` (default of `docker-compose.standalone.yml`) | One administrator | `ADMIN_PASSWORD` |
+| `oidc` (default) | Users with the role `luix-db-admin:admin`, or the verified email addresses in `ADMIN_EMAILS` if it is set | `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `APP_URL` |
 
 For OIDC, register `<APP_URL>/api/auth/callback` as the redirect address and `<APP_URL>/` as the address after
 signing out.

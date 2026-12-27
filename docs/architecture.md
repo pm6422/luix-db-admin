@@ -119,7 +119,7 @@ luix-db-admin/
 
 ## 4. 登录
 
-| | Standalone（默认） | OIDC |
+| | Standalone | OIDC（默认） |
 | :--- | :--- | :--- |
 | `AUTH_MODE` | `local` | `oidc` |
 | 谁能登录 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` 配置的一个账号 | 身份服务里有 `luix-db-admin:admin` 角色的账号；设置了 `ADMIN_EMAILS` 时，改为白名单里且邮箱已验证的账号 |
@@ -444,7 +444,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | 变量 | 默认值 | 说明 |
 | :--- | :--- | :--- |
 | `APP_SECRET_KEY` | 必填 | 加密连接密码，需要备份 |
-| `AUTH_MODE` | `local` | `local` / `oidc` |
+| `AUTH_MODE` | `oidc` | `oidc` / `local`；`docker-compose.standalone.yml` 默认 `local` |
 | `ADMIN_USERNAME` | `admin` | local 模式 |
 | `ADMIN_PASSWORD` | local 必填 | |
 | `ADMIN_EMAILS` | 空 | 逗号分隔；留空时由身份服务的 `luix-db-admin:admin` 角色决定谁能登录 |

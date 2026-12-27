@@ -20,7 +20,7 @@ func TestLoad(t *testing.T) {
 		m[key] = value
 		return m
 	}
-	local := map[string]string{"APP_SECRET_KEY": secret, "ADMIN_PASSWORD": "pw"}
+	local := map[string]string{"APP_SECRET_KEY": secret, "AUTH_MODE": "local", "ADMIN_PASSWORD": "pw"}
 
 	for name, tc := range map[string]struct {
 		env     map[string]string
@@ -28,6 +28,7 @@ func TestLoad(t *testing.T) {
 	}{
 		"local":            {local, ""},
 		"oidc":             {oidc, ""},
+		"oidc by default":  {with(oidc, "AUTH_MODE", ""), ""},
 		"nothing set":      {nil, "APP_SECRET_KEY"},
 		"no password":      {with(local, "ADMIN_PASSWORD", "  "), "ADMIN_PASSWORD"},
 		"short secret":     {with(local, "APP_SECRET_KEY", "short"), "APP_SECRET_KEY"},
@@ -57,6 +58,9 @@ func TestLoad(t *testing.T) {
 			}
 			if err != nil {
 				t.Fatal(err)
+			}
+			if strings.HasPrefix(name, "oidc") && c.AuthMode != AuthOIDC {
+				t.Errorf("got mode %q", c.AuthMode)
 			}
 			if name == "oidc" && (c.AuthMode != AuthOIDC || !slices.Equal(c.AdminEmails, []string{"a@x.dev", "b@x.dev"})) {
 				t.Errorf("unexpected configuration: %+v", c)
