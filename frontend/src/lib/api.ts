@@ -1,7 +1,10 @@
 import axios from "axios";
 import type { DisplayPreferencesPayload, DisplayTimeFormat } from "@luixtech/ui";
 
-export const api = axios.create();
+export const http = axios.create({
+  baseURL: "/api",
+  withCredentials: true,
+});
 
 export interface AuthConfig {
   mode: "oidc" | "local";
@@ -27,24 +30,24 @@ export interface CurrentUser {
 }
 
 export const authApi = {
-  getConfig: () => api.get<AuthConfig>("/api/auth/config").then((r) => r.data),
+  getConfig: () => http.get<AuthConfig>("/auth/config").then((r) => r.data),
   login: (body: { username: string; password: string }) =>
-    api.post("/api/auth/login", body),
+    http.post("/auth/login", body),
 };
 
 export const accountApi = {
   /** Null when nobody is signed in, or somebody who may not use this application. */
   getCurrentUser: () =>
-    api
-      .get<CurrentUser>("/api/users/me", {
+    http
+      .get<CurrentUser>("/users/me", {
         validateStatus: (status) => [200, 401, 403].includes(status),
       })
       .then((r) => (r.status === 200 ? r.data : null)),
   updatePreferences: (body: DisplayPreferencesPayload) =>
-    api.patch("/api/users/me", body),
+    http.patch("/users/me", body),
   getTimeZones: () =>
-    api
-      .get<Array<{ dictCode: string; dictName: string }>>("/api/time-zones")
+    http
+      .get<Array<{ dictCode: string; dictName: string }>>("/time-zones")
       .then((r) => r.data),
 };
 

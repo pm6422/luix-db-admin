@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { http } from "@/lib/api";
 import {
   connectionPath,
   type Filter,
@@ -25,7 +25,7 @@ export const prepareExport = (
   form: ExportForm,
   signal: AbortSignal,
 ) =>
-  api
+  http
     .post<{ id: string; name: string }>(
       `${connectionPath(connection)}/export`,
       { ...form, database, schema },

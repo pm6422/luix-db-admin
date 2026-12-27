@@ -5,13 +5,13 @@ import {
   cn,
   ConfirmDialog,
   Dialog,
-  InlineLoading,
+  formatUserTime,
   getErrorMessage,
+  InlineLoading,
 } from "@luixtech/ui";
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
 import { countRows } from "@/components/query-results";
-import { type CurrentUser } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { clearHistory, historyQuery, type HistoryEntry } from "@/lib/queries";
 
@@ -90,7 +90,7 @@ export function HistoryDialog({
                 className="w-full min-w-0 rounded-lg border border-border/60 p-2 text-left text-xs hover:bg-accent/50"
               >
                 <span className="flex flex-wrap gap-x-3 text-muted-foreground tabular-nums">
-                  <span>{formatTime(entry.createdAt, user)}</span>
+                  <span>{formatUserTime(entry.createdAt, user)}</span>
                   <span className={cn("font-semibold", STATUS[entry.status])}>
                     {entry.status}
                   </span>
@@ -115,14 +115,4 @@ export function HistoryDialog({
       </BaseDialog>
     </Dialog>
   );
-}
-
-function formatTime(value: string, user: CurrentUser): string {
-  const zone = user.timeZoneId || undefined;
-  const time = new Date(value);
-  if (user.timeFormatId === "12H") {
-    return time.toLocaleString("en-US", { timeZone: zone });
-  }
-  // Swedish writes dates like ISO 8601.
-  return time.toLocaleString("sv-SE", { timeZone: zone });
 }

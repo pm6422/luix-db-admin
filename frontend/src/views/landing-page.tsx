@@ -3,14 +3,14 @@ import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AuthErrorBanner,
+  LocalSignInDialog,
   LUIXTECH_PORTAL_URL,
   LuixTechLogo,
   signInUrl,
 } from "@luixtech/ui";
 import { ArrowRightIcon as ArrowRightLinear } from "@solar-icons/react/linear";
 import { Brand } from "@/components/brand";
-import { LocalSignInDialog } from "@/components/local-sign-in-dialog";
-import type { AuthConfig } from "@/lib/api";
+import { authApi, type AuthConfig } from "@/lib/api";
 
 const ERROR_MESSAGES = {
   access_denied: "This account is not allowed to use this application.",
@@ -110,6 +110,7 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
 
       {signingIn && (
         <LocalSignInDialog
+          login={authApi.login}
           onSignedIn={onSignedIn}
           onClose={() => setSigningIn(false)}
         />

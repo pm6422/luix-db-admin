@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { http } from "@/lib/api";
 import type { Change } from "@/lib/changes";
 import {
   connectionPath,
@@ -80,7 +80,7 @@ export async function execute(
 ): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(`${connectionPath(connection)}/execute`, {
+    response = await fetch(`/api${connectionPath(connection)}/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ database, schema, sql, confirmed }),
@@ -120,13 +120,13 @@ export async function execute(
 }
 
 export const cancelExecution = (id: string) =>
-  api.post(`/api/executions/${id}/cancel`);
+  http.post(`/executions/${id}/cancel`);
 
 export const completionQuery = ({ connection, ...params }: Place) =>
   queryOptions({
     queryKey: [...databaseKey(connection), "completion", params],
     queryFn: ({ signal }) =>
-      api
+      http
         .get<Record<string, string[]>>(
           `${connectionPath(connection)}/completion`,
           { params, signal },
@@ -151,14 +151,14 @@ export const historyQuery = (connection: string) =>
   queryOptions({
     queryKey: ["history", connection],
     queryFn: () =>
-      api
+      http
         .get<HistoryEntry[]>(`${connectionPath(connection)}/history`)
         .then((r) => r.data),
     staleTime: 0,
   });
 
 export const clearHistory = (connection: string) =>
-  api.delete(`${connectionPath(connection)}/history`);
+  http.delete(`${connectionPath(connection)}/history`);
 
 export interface SavedQuery {
   id: string;
@@ -170,23 +170,23 @@ export interface SavedQuery {
 export const savedQueriesQuery = queryOptions({
   queryKey: ["saved-queries"],
   queryFn: () =>
-    api.get<SavedQuery[]>("/api/saved-queries").then((r) => r.data),
+    http.get<SavedQuery[]>("/saved-queries").then((r) => r.data),
 });
 
 export const savedQueriesApi = {
   /** An empty id creates a new one. */
   save: ({ id, ...query }: SavedQuery) =>
     id
-      ? api.put(`/api/saved-queries/${id}`, query)
-      : api.post("/api/saved-queries", query),
-  remove: (id: string) => api.delete(`/api/saved-queries/${id}`),
+      ? http.put(`/saved-queries/${id}`, query)
+      : http.post("/saved-queries", query),
+  remove: (id: string) => http.delete(`/saved-queries/${id}`),
 };
 
 export const previewChanges = (
   { connection, ...table }: TableRef,
   changes: Change[],
 ) =>
-  api
+  http
     .post<string[]>(`${connectionPath(connection)}/rows/preview`, {
       ...table,
       changes,
@@ -197,13 +197,13 @@ export const applyChanges = (
   { connection, ...table }: TableRef,
   changes: Change[],
 ) =>
-  api.post(`${connectionPath(connection)}/rows/apply`, { ...table, changes });
+  http.post(`${connectionPath(connection)}/rows/apply`, { ...table, changes });
 
 export const createDatabase = (connection: string, name: string) =>
-  api.post(`${connectionPath(connection)}/databases`, { name });
+  http.post(`${connectionPath(connection)}/databases`, { name });
 
 /** With force, programs that use the database are disconnected. */
 export const dropDatabase = (connection: string, name: string, force: boolean) =>
-  api.delete(`${connectionPath(connection)}/databases`, {
+  http.delete(`${connectionPath(connection)}/databases`, {
     params: { name, force },
   });

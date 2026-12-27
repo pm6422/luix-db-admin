@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import axios from "axios";
-import { api } from "@/lib/api";
+import { http } from "@/lib/api";
 
 export type EngineName = "postgres" | "mysql" | "sqlite";
 export type TlsMode = "disable" | "require" | "verify-full";
@@ -160,7 +160,7 @@ export interface RowQuery {
   offset: number;
 }
 
-export const connectionPath = (key: string) => `/api/connections/${encodeURIComponent(key)}`;
+export const connectionPath = (key: string) => `/connections/${encodeURIComponent(key)}`;
 
 /** The form that leaves a connection as it is. */
 export const formOf = (c: Connection): ConnectionForm => ({
@@ -179,14 +179,14 @@ export const formOf = (c: Connection): ConnectionForm => ({
 });
 
 export const connectionsApi = {
-  create: (form: ConnectionForm) => api.post("/api/connections", form),
-  update: (key: string, form: ConnectionForm) => api.put(connectionPath(key), form),
-  disconnect: (key: string) => api.post(`${connectionPath(key)}/disconnect`),
-  remove: (key: string) => api.delete(connectionPath(key)),
+  create: (form: ConnectionForm) => http.post("/connections", form),
+  update: (key: string, form: ConnectionForm) => http.put(connectionPath(key), form),
+  disconnect: (key: string) => http.post(`${connectionPath(key)}/disconnect`),
+  remove: (key: string) => http.delete(connectionPath(key)),
   test: (key: string, form: ConnectionForm, signal?: AbortSignal) =>
-    api
+    http
       .post<{ version: string; databaseList: string[] | null }>(
-        "/api/connections/test",
+        "/connections/test",
         { ...form, key },
         { signal },
       )
@@ -196,12 +196,12 @@ export const connectionsApi = {
 export const connectionsQuery = queryOptions({
   queryKey: ["connections"],
   queryFn: () =>
-    api.get<Connection[]>("/api/connections").then((r) => r.data),
+    http.get<Connection[]>("/connections").then((r) => r.data),
 });
 
 export const sqliteFilesQuery = queryOptions({
   queryKey: ["sqlite-files"],
-  queryFn: () => api.get<string[]>("/api/sqlite-files").then((r) => r.data),
+  queryFn: () => http.get<string[]>("/sqlite-files").then((r) => r.data),
 });
 
 /** Everything read from one connection starts with this key. */
@@ -211,7 +211,7 @@ export const overviewQuery = (connection: string) =>
   queryOptions({
     queryKey: [...databaseKey(connection), "overview"],
     queryFn: ({ signal }) =>
-      api
+      http
         .get<Overview>(`${connectionPath(connection)}/overview`, { signal })
         .then((r) => r.data),
   });
@@ -220,7 +220,7 @@ export const schemasQuery = (connection: string, database: string) =>
   queryOptions({
     queryKey: [...databaseKey(connection), "schemas", database],
     queryFn: ({ signal }) =>
-      api
+      http
         .get<string[]>(`${connectionPath(connection)}/schemas`, {
           params: { database },
           signal,
@@ -232,7 +232,7 @@ export const objectsQuery = ({ connection, database, schema }: Place) =>
   queryOptions({
     queryKey: [...databaseKey(connection), "objects", database, schema],
     queryFn: ({ signal }) =>
-      api
+      http
         .get<DbObject[]>(`${connectionPath(connection)}/objects`, {
           params: { database, schema },
           signal,
@@ -244,7 +244,7 @@ export const tableQuery = ({ connection, ...params }: TableRef) =>
   queryOptions({
     queryKey: [...databaseKey(connection), "table", params],
     queryFn: ({ signal }) =>
-      api
+      http
         .get<TableDetails>(`${connectionPath(connection)}/table`, { params, signal })
         .then((r) => r.data),
   });
@@ -253,7 +253,7 @@ export const rowsQuery = ({ connection, ...table }: TableRef, query: RowQuery) =
   queryOptions({
     queryKey: [...databaseKey(connection), "rows", table, query],
     queryFn: ({ signal }) =>
-      api
+      http
         .post<RowSet>(
           `${connectionPath(connection)}/rows/query`,
           { ...table, ...query },
@@ -269,7 +269,7 @@ export const countQuery = (
   queryOptions({
     queryKey: [...databaseKey(connection), "count", table, filters],
     queryFn: ({ signal }) =>
-      api
+      http
         .post<{ count: number }>(
           `${connectionPath(connection)}/rows/count`,
           { ...table, filters },
@@ -285,7 +285,7 @@ export async function loadCell(
   key: string[],
 ): Promise<Blob> {
   try {
-    const response = await api.post<Blob>(
+    const response = await http.post<Blob>(
       `${connectionPath(connection)}/rows/cell`,
       { ...table, column, key },
       { responseType: "blob" },
