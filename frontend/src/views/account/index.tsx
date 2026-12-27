@@ -27,7 +27,7 @@ export function AccountLayout() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="w-full flex-1 px-3 py-4 sm:px-5 md:py-8">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-5 md:py-5 lg:px-6">
         <SideNavLayout
           title="Account Settings"
           description="Update your account, preferences, and appearance."
