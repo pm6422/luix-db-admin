@@ -76,6 +76,7 @@ export function App() {
           <Route path="/c/:key" element={<WorkspacePage />} />
           <Route path="/account" element={<AccountLayout />}>
             <Route index element={<DisplayPreferences />} />
+            <Route path="settings" element={<DisplayPreferences />} />
             <Route path="appearance" element={<Appearance />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

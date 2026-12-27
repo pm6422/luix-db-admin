@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { DisplayPreferencesForm, SideNavSection } from "@luixtech/ui";
 import { accountApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
 export function DisplayPreferences() {
   const { user, config, refresh } = useAuth();
+  const navigate = useNavigate();
   const { data: timeZones = [] } = useQuery({
     queryKey: ["account", "time-zones"],
     queryFn: accountApi.timeZones,
@@ -15,6 +17,7 @@ export function DisplayPreferences() {
     <SideNavSection
       title="Display Preferences"
       description="Set your preferred time zone and time format."
+      onBack={() => navigate("/account")}
     >
       <DisplayPreferencesForm
         authMode={config.mode}

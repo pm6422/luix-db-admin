@@ -4,11 +4,13 @@ import {
   PaletteIcon as PaletteBoldDuotone,
   SettingsIcon as SettingsBoldDuotone,
 } from "@solar-icons/react/bold-duotone";
+import { MobileAccountHub } from "./mobile-account-hub";
 
 const SECTIONS = [
   {
     title: "Display Preferences",
     href: "/account",
+    aliases: ["/account/", "/account/settings"],
     icon: <SettingsBoldDuotone size={18} />,
   },
   {
@@ -21,6 +23,7 @@ const SECTIONS = [
 export function AccountLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const isHub = /^\/account\/?$/.test(pathname);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -31,6 +34,8 @@ export function AccountLayout() {
           items={SECTIONS}
           pathname={pathname}
           onNavigate={navigate}
+          mobileHub={isHub && <MobileAccountHub />}
+          mobileNav={false}
         >
           <Outlet />
         </SideNavLayout>
