@@ -6,11 +6,12 @@ import {
   ConfirmDialog,
   Dialog,
   InlineLoading,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
 import { countRows } from "@/components/query-results";
-import { errorMessage, type CurrentUser } from "@/lib/api";
+import { type CurrentUser } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { clearHistory, historyQuery, type HistoryEntry } from "@/lib/queries";
 
@@ -48,7 +49,7 @@ export function HistoryDialog({
         queryKey: historyQuery(connection).queryKey,
       });
     } catch (error) {
-      toast.error(errorMessage(error, "The history could not be cleared."));
+      toast.error(getErrorMessage(error, "The history could not be cleared."));
     }
   };
   return (

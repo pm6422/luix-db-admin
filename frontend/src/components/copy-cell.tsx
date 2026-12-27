@@ -11,9 +11,8 @@ import {
   CheckReadIcon as CheckReadLinear,
   CopyIcon as CopyLinear,
 } from "@solar-icons/react/linear";
-import { cn } from "@luixtech/ui";
+import { cn, copyText } from "@luixtech/ui";
 import { toast } from "sonner";
-import { copyText } from "@/lib/clipboard";
 import type { Cell } from "@/lib/databases";
 
 export interface CopyCellHandle {
@@ -82,7 +81,10 @@ export function CopyCell({ ref, scroller, valueOf }: CopyCellProps) {
       if (value) toast.info("Open this value to copy all of it.");
       return;
     }
-    if (!(await copyText(value))) return;
+    if (!(await copyText(value))) {
+      toast.error("Copying failed");
+      return;
+    }
     moveTo(element);
     setCopied(true);
     window.clearTimeout(timer.current);

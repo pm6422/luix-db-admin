@@ -7,9 +7,10 @@ import {
   Input,
   Label,
   LoadingButton,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { toast } from "sonner";
-import { errorCode, errorMessage } from "@/lib/api";
+import { errorCode } from "@/lib/api";
 import { databaseKey, overviewQuery } from "@/lib/databases";
 import { dropDatabase } from "@/lib/queries";
 
@@ -42,7 +43,7 @@ export function DropDatabaseDialog({
       await dropDatabase(connection, name, inUse);
     } catch (failure) {
       setInUse(errorCode(failure) === "IN_USE");
-      setError(errorMessage(failure, "The database could not be deleted."));
+      setError(getErrorMessage(failure, "The database could not be deleted."));
       setBusy(false);
       return;
     }

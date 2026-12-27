@@ -10,9 +10,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { SelectList } from "@/components/select-list";
-import { errorMessage } from "@/lib/api";
 import type { Filter, Place, Sort } from "@/lib/databases";
 import { download, prepareExport, type ExportFormat } from "@/lib/export";
 
@@ -80,7 +80,7 @@ export function ExportDialog({ source, onClose }: ExportDialogProps) {
       onClose();
     } catch (failure) {
       if (controller.signal.aborted) return;
-      setError(errorMessage(failure, "The export failed."));
+      setError(getErrorMessage(failure, "The export failed."));
       setBusy(false);
     }
   };

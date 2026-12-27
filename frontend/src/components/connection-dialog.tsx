@@ -15,11 +15,11 @@ import {
   SelectValue,
   Switch,
   Textarea,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { ColorMark, COLORS } from "@/components/connection-badge";
 import { EngineLogo } from "@/components/engine-logo";
 import { SelectList } from "@/components/select-list";
-import { errorMessage } from "@/lib/api";
 import {
   connectionsApi,
   connectionsQuery,
@@ -133,7 +133,7 @@ export function ConnectionDialog({
       await client.invalidateQueries({ queryKey: connectionsQuery.queryKey });
       onClose();
     } catch (error) {
-      setResult({ ok: false, text: errorMessage(error, "That failed.") });
+      setResult({ ok: false, text: getErrorMessage(error, "That failed.") });
     } finally {
       setBusy(null);
     }

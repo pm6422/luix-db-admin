@@ -30,6 +30,7 @@ import {
   Sheet,
   SheetContent,
   SheetTitle,
+  getErrorMessage,
 } from "@luixtech/ui";
 import {
   AltArrowDownIcon as AltArrowDownLinear,
@@ -55,7 +56,6 @@ import {
   type Place,
   type TableRef,
 } from "@/lib/databases";
-import { errorMessage } from "@/lib/api";
 import { removeDraft, writeDraft } from "@/lib/drafts";
 import { losesOnLeave, unsavedInTab } from "@/lib/unsaved";
 import { useActiveInterval } from "@/lib/use-active-interval";
@@ -264,7 +264,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
       connectionsApi
         .disconnect(key)
         .catch((error: unknown) => {
-          toast.error(errorMessage(error, "The connection was not closed."));
+          toast.error(getErrorMessage(error, "The connection was not closed."));
         })
         .finally(() => {
           client.removeQueries({ queryKey: databaseKey(key) });

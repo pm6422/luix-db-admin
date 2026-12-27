@@ -1,9 +1,8 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { AccountMenu, cn } from "@luixtech/ui";
+import { AccountMenu, cn, accountSwitcher, signOut } from "@luixtech/ui";
 import { UserIcon as UserBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { Brand } from "@/components/brand";
 import { useAuth } from "@/lib/auth-context";
-import { accountSwitcher, signOut } from "@/lib/sign-out";
 
 export function AppLayout() {
   const { user, config } = useAuth();

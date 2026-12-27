@@ -10,6 +10,7 @@ import {
   ConfirmDialog,
   InlineLoading,
   LuixTechFooter,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { DatabaseIcon as DatabaseBoldDuotone } from "@solar-icons/react/bold-duotone";
 import {
@@ -22,7 +23,6 @@ import { ConnectionName, ReadOnlyBadge } from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
 import { EngineLogo } from "@/components/engine-logo";
 import { ErrorText } from "@/components/error-text";
-import { errorMessage } from "@/lib/api";
 import {
   connectionsApi,
   connectionsQuery,
@@ -125,7 +125,7 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
       await connectionsApi.disconnect(connection.key);
       client.removeQueries({ queryKey: databaseKey(connection.key) });
     } catch (error) {
-      toast.error(errorMessage(error, "That failed."));
+      toast.error(getErrorMessage(error, "That failed."));
     }
     await client.invalidateQueries({ queryKey: connectionsQuery.queryKey });
   };

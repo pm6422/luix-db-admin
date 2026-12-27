@@ -6,11 +6,11 @@ import {
   Dialog,
   InlineLoading,
   Textarea,
+  copyText,
 } from "@luixtech/ui";
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
 import type { Value } from "@/lib/changes";
-import { copyText } from "@/lib/clipboard";
 import {
   databaseKey,
   formatSize,
@@ -116,7 +116,11 @@ export function CellDialog({ table, open, onClose }: CellDialogProps) {
       {typeof value === "string" && (
         <Button
           variant="ghost"
-          onClick={() => void copyText(value).then((ok) => ok && toast.success("Copied"))}
+          onClick={() =>
+            void copyText(value).then((ok) =>
+              ok ? toast.success("Copied") : toast.error("Copying failed"),
+            )
+          }
           disabled={full.isFetching}
         >
           Copy

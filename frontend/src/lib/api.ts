@@ -53,12 +53,3 @@ export const errorCode = (error: unknown) =>
   axios.isAxiosError<{ error?: string }>(error)
     ? error.response?.data?.error
     : undefined;
-
-/** The server's message for a failed request. */
-export function errorMessage(error: unknown, fallback: string): string {
-  if (axios.isAxiosError<{ message?: string }>(error)) {
-    if (!error.response) return "The server cannot be reached.";
-    return error.response.data?.message || fallback;
-  }
-  return fallback;
-}

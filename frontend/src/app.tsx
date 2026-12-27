@@ -2,14 +2,17 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { RouteLoading, useSilentSignIn } from "@luixtech/ui";
+import {
+  RouteLoading,
+  useSilentSignIn,
+  ServerUnreachable,
+  AccountAppearance,
+} from "@luixtech/ui";
 import { AppLayout } from "@/components/app-layout";
-import { ServerUnreachable } from "@/components/server-unreachable";
 import { accountApi, api, authApi } from "@/lib/api";
 import { AuthContext } from "@/lib/auth-context";
 import { AccountLayout } from "@/views/account";
-import { Appearance } from "@/views/account/appearance";
-import { DisplayPreferences } from "@/views/account/display-preferences";
+import { AccountSettingsView } from "@/views/account/settings-view";
 import { HomePage } from "@/views/home-page";
 import { LandingPage } from "@/views/landing-page";
 import { WorkspacePage } from "@/views/workspace-page";
@@ -72,9 +75,9 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/c/:key" element={<WorkspacePage />} />
           <Route path="/account" element={<AccountLayout />}>
-            <Route index element={<DisplayPreferences />} />
-            <Route path="settings" element={<DisplayPreferences />} />
-            <Route path="appearance" element={<Appearance />} />
+            <Route index element={<AccountSettingsView />} />
+            <Route path="settings" element={<AccountSettingsView />} />
+            <Route path="appearance" element={<AccountAppearance />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

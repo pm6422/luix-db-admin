@@ -12,6 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  getErrorMessage,
 } from "@luixtech/ui";
 import {
   AddCircleIcon as AddCircleLinear,
@@ -29,7 +30,6 @@ import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
 import { FilterBar } from "@/components/filter-bar";
 import { SelectList } from "@/components/select-list";
-import { errorMessage } from "@/lib/api";
 import {
   isEmpty,
   sameValue,
@@ -446,7 +446,7 @@ function Total({
       </button>
       {Boolean(error) && !counting && (
         <span role="alert" className="truncate text-rose-500">
-          {errorMessage(error, "Counting failed.")}
+          {getErrorMessage(error, "Counting failed.")}
         </span>
       )}
     </span>

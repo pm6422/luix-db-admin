@@ -4,7 +4,7 @@ import { DisplayPreferencesForm, SideNavSection } from "@luixtech/ui";
 import { accountApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
-export function DisplayPreferences() {
+export function AccountSettingsView() {
   const { user, config, refetch } = useAuth();
   const navigate = useNavigate();
   const { data: timeZones = [] } = useQuery({

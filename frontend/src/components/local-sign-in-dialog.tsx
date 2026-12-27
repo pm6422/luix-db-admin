@@ -5,8 +5,9 @@ import {
   Input,
   Label,
   LoadingButton,
+  getErrorMessage,
 } from "@luixtech/ui";
-import { authApi, errorMessage } from "@/lib/api";
+import { authApi } from "@/lib/api";
 
 interface LocalSignInDialogProps {
   onSignedIn: () => void;
@@ -32,7 +33,7 @@ export function LocalSignInDialog({
       });
       onSignedIn();
     } catch (err) {
-      setError(errorMessage(err, "Signing in failed. Please try again."));
+      setError(getErrorMessage(err, "Signing in failed. Please try again."));
     } finally {
       setSubmitting(false);
     }

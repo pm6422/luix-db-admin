@@ -7,9 +7,9 @@ import {
   Input,
   Label,
   LoadingButton,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { toast } from "sonner";
-import { errorMessage } from "@/lib/api";
 import { overviewQuery } from "@/lib/databases";
 import { createDatabase } from "@/lib/queries";
 
@@ -44,7 +44,7 @@ export function NewDatabaseDialog({
       onCreated(name);
       onClose();
     } catch (failure) {
-      setError(errorMessage(failure, "The database could not be created."));
+      setError(getErrorMessage(failure, "The database could not be created."));
       setBusy(false);
     }
   };

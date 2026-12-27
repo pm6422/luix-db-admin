@@ -10,11 +10,11 @@ import {
   Input,
   Label,
   LoadingButton,
+  getErrorMessage,
 } from "@luixtech/ui";
 import { TrashBinMinimalisticIcon as TrashBinMinimalisticLinear } from "@solar-icons/react/linear";
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
-import { errorMessage } from "@/lib/api";
 import { ENGINE_LABELS, type EngineName } from "@/lib/databases";
 import {
   savedQueriesApi,
@@ -37,7 +37,7 @@ export function SavedQueriesDialog({
     try {
       await savedQueriesApi.remove(query.id);
     } catch (error) {
-      toast.error(errorMessage(error, "The query could not be deleted."));
+      toast.error(getErrorMessage(error, "The query could not be deleted."));
     }
     await client.invalidateQueries({ queryKey: savedQueriesQuery.queryKey });
   };
@@ -123,7 +123,7 @@ export function SaveQueryDialog({
       onSaved();
       onClose();
     } catch (failure) {
-      setError(errorMessage(failure, "The query could not be saved."));
+      setError(getErrorMessage(failure, "The query could not be saved."));
       setBusy(false);
     }
   };
