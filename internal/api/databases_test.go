@@ -43,7 +43,7 @@ func newApp(t *testing.T, change ...func(*config.Config)) *app {
 	}
 	srv, client := startApp(t, cfg, a.conn, newJar(t))
 	a.url, a.client = srv.URL, client
-	expect(t, "sign-in", status(t, client, "POST", srv.URL+"/open-api/auth/login", `{"username":"admin","password":"correct horse"}`), 200)
+	expect(t, "sign-in", status(t, client, "POST", srv.URL+"/api/auth/login", `{"username":"admin","password":"correct horse"}`), 200)
 	return a
 }
 
@@ -102,7 +102,7 @@ func TestEveryRouteNeedsSignIn(t *testing.T) {
 	srv, client := startApp(t, localConfig(), openStore(t), nil)
 	checked := 0
 	err = chi.Walk(router, func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
-		if route != "/health" && !strings.HasPrefix(route, "/open-api/") {
+		if route != "/health" && !strings.HasPrefix(route, "/api/auth/") {
 			checked++
 			expect(t, method+" "+route, status(t, client, method, srv.URL+strings.NewReplacer("{c}", "env:preset", "{id}", "x").Replace(route), "{}"), 401)
 		}
@@ -161,7 +161,7 @@ func TestConnections(t *testing.T) {
 		cfg.SecretKey = "another-secret-key"
 		srv, client := startApp(t, cfg, a.conn, newJar(t))
 		b := &app{t: t, url: srv.URL, client: client}
-		b.call("POST", "/open-api/auth/login", fields{"username": "admin", "password": "correct horse"}, 200)
+		b.call("POST", "/api/auth/login", fields{"username": "admin", "password": "correct horse"}, 200)
 		if list := b.call("GET", "/api/connections", nil, 200); !strings.Contains(list, `"passwordLost":true`) {
 			t.Error(list)
 		}
@@ -281,7 +281,7 @@ func TestOwnDatabaseIsNotOffered(t *testing.T) {
 	cfg.DBPath, cfg.SQLiteRoots = own, []string{filepath.Dir(own)}
 	srv, client := startApp(t, cfg, conn, newJar(t))
 	a := &app{t: t, url: srv.URL, client: client}
-	a.call("POST", "/open-api/auth/login", fields{"username": "admin", "password": "correct horse"}, 200)
+	a.call("POST", "/api/auth/login", fields{"username": "admin", "password": "correct horse"}, 200)
 	a.call("POST", "/api/connections", fields{"name": "Own", "engine": "sqlite", "filePath": own}, 400)
 	if files := a.call("GET", "/api/sqlite-files", nil, 200); strings.TrimSpace(files) != "[]" {
 		t.Error(files)

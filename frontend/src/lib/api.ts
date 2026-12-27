@@ -1,46 +1,50 @@
 import axios from "axios";
+import type { DisplayPreferencesPayload, DisplayTimeFormat } from "@luixtech/ui";
 
 export const api = axios.create();
 
 export interface AuthConfig {
-  mode: "local" | "oidc";
-  oidcLoginUrl?: string | null;
-  oidcOrigin?: string | null;
+  mode: "oidc" | "local";
+  /** Null in local mode. */
+  oidcLoginUrl: string | null;
+  /** Where the logo of the identity provider is. */
+  oidcOrigin: string | null;
+  /** The identity provider assigns the roles, so they cannot be edited here. */
+  rolesManaged: boolean;
 }
-
-export type TimeFormat = "24H" | "12H" | "ISO";
 
 export interface CurrentUser {
   id: string;
-  username: string;
-  email: string;
   name: string;
-  picture?: string | null;
-  timeZoneId?: string | null;
-  timeFormatId: TimeFormat;
-  isAuthenticated: boolean;
+  email: string;
+  picture: string | null;
+  /** Null when times follow the browser. */
+  timeZoneId: string | null;
+  timeFormatId: DisplayTimeFormat;
+  enabled: boolean;
+  roleIds: string[];
   isAdmin: boolean;
 }
 
 export const authApi = {
-  config: () =>
-    api.get<AuthConfig>("/open-api/auth/config").then((r) => r.data),
+  getConfig: () => api.get<AuthConfig>("/api/auth/config").then((r) => r.data),
   login: (body: { username: string; password: string }) =>
-    api.post("/open-api/auth/login", body),
+    api.post("/api/auth/login", body),
 };
 
 export const accountApi = {
-  currentUser: () =>
-    api.get<CurrentUser>("/open-api/accounts/user").then((r) => r.data),
-  updatePreferences: (body: {
-    timeZoneId: string | null;
-    timeFormatId: string;
-  }) => api.put("/api/accounts/user", body),
-  timeZones: () =>
+  /** Null when nobody is signed in, or somebody who may not use this application. */
+  getCurrentUser: () =>
     api
-      .get<
-        Array<{ dictCode: string; dictName: string }>
-      >("/api/accounts/all-supported-time-zones")
+      .get<CurrentUser>("/api/users/me", {
+        validateStatus: (status) => [200, 401, 403].includes(status),
+      })
+      .then((r) => (r.status === 200 ? r.data : null)),
+  updatePreferences: (body: DisplayPreferencesPayload) =>
+    api.patch("/api/users/me", body),
+  getTimeZones: () =>
+    api
+      .get<Array<{ dictCode: string; dictName: string }>>("/api/time-zones")
       .then((r) => r.data),
 };
 

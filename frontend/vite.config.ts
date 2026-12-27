@@ -18,7 +18,6 @@ export default defineConfig({
     // The original Host header is kept, so the server accepts these requests as same-origin.
     proxy: {
       "/api": { target: BACKEND, changeOrigin: false },
-      "/open-api": { target: BACKEND, changeOrigin: false },
     },
   },
 });

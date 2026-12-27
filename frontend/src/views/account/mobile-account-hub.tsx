@@ -4,14 +4,13 @@ import {
   AccountHubRow,
   AccountHubSignOut,
   AccountIdentityCard,
-  switchAccountUrl,
 } from "@luixtech/ui";
 import {
   PaletteIcon as PaletteBoldDuotone,
   SettingsIcon as SettingsBoldDuotone,
 } from "@solar-icons/react/bold-duotone";
 import { useAuth } from "@/lib/auth-context";
-import { signOut } from "@/lib/sign-out";
+import { accountSwitcher, signOut } from "@/lib/sign-out";
 
 /** The first account page on a phone. */
 export function MobileAccountHub() {
@@ -45,14 +44,7 @@ export function MobileAccountHub() {
       </AccountHubGroup>
       <AccountHubSignOut
         onSignOut={signOut}
-        onSwitchAccount={
-          config.oidcLoginUrl
-            ? () =>
-                window.location.assign(
-                  switchAccountUrl(config.oidcLoginUrl ?? ""),
-                )
-            : undefined
-        }
+        onSwitchAccount={accountSwitcher(config.oidcLoginUrl)}
       />
     </div>
   );

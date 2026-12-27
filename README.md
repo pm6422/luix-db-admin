@@ -48,7 +48,7 @@ The name of the network can be changed with `DOCKER_NETWORK`.
 | `local` (default) | One administrator | `ADMIN_PASSWORD` |
 | `oidc` | Users with the role `luix-db-admin:admin`, or the verified email addresses in `ADMIN_EMAILS` if it is set | `OIDC_ISSUER_URI`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `APP_URL` |
 
-For OIDC, register `<APP_URL>/open-api/auth/callback` as the redirect address and `<APP_URL>/` as the address after
+For OIDC, register `<APP_URL>/api/auth/callback` as the redirect address and `<APP_URL>/` as the address after
 signing out.
 
 - **By role** (default): assign the role `luix-db-admin:admin` at the provider. It must support the `roles` scope and send

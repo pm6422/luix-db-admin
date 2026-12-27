@@ -4,7 +4,7 @@ import type { AuthConfig, CurrentUser } from "@/lib/api";
 export interface AuthContextValue {
   user: CurrentUser;
   config: AuthConfig;
-  refresh: () => void;
+  refetch: () => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

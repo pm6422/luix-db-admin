@@ -11,7 +11,6 @@ import (
 	"github.com/pm6422/luix-go/account/sqlitestore"
 	"github.com/pm6422/luix-go/auth"
 	"github.com/pm6422/luix-go/session"
-	"github.com/pm6422/luix-go/web"
 
 	"github.com/pm6422/luix-db-admin/internal/config"
 )
@@ -41,10 +40,9 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 	deps = Deps{StaticDir: cfg.StaticDir, Sessions: sessions, Accounts: accounts}
 
 	if cfg.AuthMode == config.AuthOIDC {
-		deps.OIDCOrigin = web.Origin(cfg.OIDC.IssuerURI)
 		deps.OIDC, err = auth.NewOIDCHandler(ctx, auth.OIDCConfig{
 			IssuerURI: cfg.OIDC.IssuerURI, ClientID: cfg.OIDC.ClientID, ClientSecret: cfg.OIDC.ClientSecret,
-			Scopes: cfg.OIDC.Scopes, RedirectURI: cfg.AppURL + OIDCCallbackPath, AppURL: cfg.AppURL,
+			Scopes: cfg.OIDC.Scopes, AppURL: cfg.AppURL,
 			LazyDiscovery: true,
 		}, sessions, accounts)
 	} else {

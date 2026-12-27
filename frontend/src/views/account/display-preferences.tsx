@@ -5,11 +5,11 @@ import { accountApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
 export function DisplayPreferences() {
-  const { user, config, refresh } = useAuth();
+  const { user, config, refetch } = useAuth();
   const navigate = useNavigate();
   const { data: timeZones = [] } = useQuery({
     queryKey: ["account", "time-zones"],
-    queryFn: accountApi.timeZones,
+    queryFn: accountApi.getTimeZones,
     staleTime: Number.POSITIVE_INFINITY,
   });
 
@@ -26,7 +26,7 @@ export function DisplayPreferences() {
         timezones={timeZones}
         onSave={async (values) => {
           await accountApi.updatePreferences(values);
-          refresh();
+          refetch();
         }}
       />
     </SideNavSection>

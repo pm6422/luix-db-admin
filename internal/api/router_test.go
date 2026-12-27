@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/go-jose/go-jose/v4"
+	"github.com/pm6422/luix-go/auth"
 
 	dbadmin "github.com/pm6422/luix-db-admin"
 	"github.com/pm6422/luix-db-admin/internal/config"
@@ -25,7 +26,7 @@ import (
 	"github.com/pm6422/luix-go/sqlite"
 )
 
-const protectedPath = "/api/accounts/all-supported-time-zones"
+const protectedPath = "/api/time-zones"
 
 func openStore(t *testing.T) *sql.DB {
 	t.Helper()
@@ -105,7 +106,7 @@ func expect(t *testing.T, what string, got, want int) {
 func TestLocalSignIn(t *testing.T) {
 	conn, jar := openStore(t), newJar(t)
 	srv, client := startApp(t, localConfig(), conn, jar)
-	login := srv.URL + "/open-api/auth/login"
+	login := srv.URL + "/api/auth/login"
 
 	expect(t, "health", status(t, client, "GET", srv.URL+"/health", ""), 200)
 	expect(t, "page", status(t, client, "GET", srv.URL+"/account", ""), 200)
@@ -118,14 +119,14 @@ func TestLocalSignIn(t *testing.T) {
 	expect(t, "sign-in", status(t, client, "POST", login, good), 200)
 	expect(t, "after sign-in", status(t, client, "GET", srv.URL+protectedPath, ""), 200)
 
-	expect(t, "sign-out", status(t, client, "POST", srv.URL+"/open-api/auth/logout", ""), 200)
+	expect(t, "sign-out", status(t, client, "POST", srv.URL+"/api/auth/logout", ""), 200)
 	expect(t, "after sign-out", status(t, client, "GET", srv.URL+protectedPath, ""), 401)
 }
 
 func TestPasswordChangeEndsSessions(t *testing.T) {
 	conn, jar := openStore(t), newJar(t)
 	srv, client := startApp(t, localConfig(), conn, jar)
-	expect(t, "sign-in", status(t, client, "POST", srv.URL+"/open-api/auth/login", `{"username":"admin","password":"correct horse"}`), 200)
+	expect(t, "sign-in", status(t, client, "POST", srv.URL+"/api/auth/login", `{"username":"admin","password":"correct horse"}`), 200)
 
 	// Cookies ignore the port, so the second server receives the same session.
 	same, client := startApp(t, localConfig(), conn, jar)
@@ -135,7 +136,7 @@ func TestPasswordChangeEndsSessions(t *testing.T) {
 	cfg.AdminPassword = "new password"
 	changed, client := startApp(t, cfg, conn, jar)
 	expect(t, "after a password change", status(t, client, "GET", changed.URL+protectedPath, ""), 401)
-	expect(t, "new sign-in", status(t, client, "POST", changed.URL+"/open-api/auth/login", `{"username":"admin","password":"new password"}`), 200)
+	expect(t, "new sign-in", status(t, client, "POST", changed.URL+"/api/auth/login", `{"username":"admin","password":"new password"}`), 200)
 }
 
 func TestOIDCSignIn(t *testing.T) {
@@ -157,9 +158,9 @@ func TestOIDCSignIn(t *testing.T) {
 			}
 			srv, client := startApp(t, cfg, conn, jar)
 			// The client follows the redirects to the provider and back.
-			expect(t, "sign-in ends on a page", status(t, client, "GET", srv.URL+oidcLoginPath, ""), 200)
+			expect(t, "sign-in ends on a page", status(t, client, "GET", srv.URL+auth.LoginPath, ""), 200)
 			expect(t, "access", status(t, client, "GET", srv.URL+protectedPath, ""), tc.want)
-			expect(t, "password sign-in is absent", status(t, client, "POST", srv.URL+"/open-api/auth/login", "{}"), 404)
+			expect(t, "password sign-in is absent", status(t, client, "POST", srv.URL+"/api/auth/login", "{}"), 405)
 
 			if tc.want == 200 {
 				cfg.AdminEmails = []string{"someone@example.com"}
@@ -186,7 +187,7 @@ func TestOIDCRoleSignIn(t *testing.T) {
 			cfg.AuthMode = config.AuthOIDC
 			cfg.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email", "roles"}}
 			srv, client := startApp(t, cfg, conn, jar)
-			status(t, client, "GET", srv.URL+oidcLoginPath, "")
+			status(t, client, "GET", srv.URL+auth.LoginPath, "")
 			expect(t, "access", status(t, client, "GET", srv.URL+protectedPath, ""), tc.want)
 		})
 	}
@@ -200,7 +201,7 @@ func TestRemovingEmailsEndsSessionsWithoutRole(t *testing.T) {
 	cfg.AuthMode, cfg.AdminEmails = config.AuthOIDC, []string{"admin@example.com"}
 	cfg.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
 	srv, client := startApp(t, cfg, conn, jar)
-	status(t, client, "GET", srv.URL+oidcLoginPath, "")
+	status(t, client, "GET", srv.URL+auth.LoginPath, "")
 	expect(t, "listed email", status(t, client, "GET", srv.URL+protectedPath, ""), 200)
 
 	cfg.AdminEmails = nil
@@ -215,7 +216,7 @@ func TestModeChangeEndsSessions(t *testing.T) {
 	oidc.AuthMode, oidc.AdminEmails = config.AuthOIDC, []string{"admin@example.com"}
 	oidc.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
 	srv, client := startApp(t, oidc, conn, jar)
-	status(t, client, "GET", srv.URL+oidcLoginPath, "")
+	status(t, client, "GET", srv.URL+auth.LoginPath, "")
 	expect(t, "OIDC session", status(t, client, "GET", srv.URL+protectedPath, ""), 200)
 
 	local, client := startApp(t, localConfig(), conn, jar)

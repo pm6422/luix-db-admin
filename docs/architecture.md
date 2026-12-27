@@ -132,7 +132,7 @@ luix-db-admin/
 - **修改密码**：会话里保存登录凭据的 HMAC 指纹，与当前配置不一致的会话立即失效。
 - **会话**：最长 7 天，24 小时无操作失效。比其他应用的 30 天短，因为这里能直接修改数据。
 - **登录限流**：沿用 luix-scheduler 的规则，每分钟每个地址最多失败 5 次、总共 30 次。
-- **OIDC 通用性**：变量统一用 `OIDC_*`，任何标准 OIDC 服务都可使用。回调地址为 `/open-api/auth/callback`。
+- **OIDC 通用性**：变量统一用 `OIDC_*`，任何标准 OIDC 服务都可使用。回调地址为 `/api/auth/callback`。
 
 本地登录由 luix-go（v0.5.0 起）提供，与 luix-scheduler 共用：
 
@@ -398,11 +398,12 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 ## 10. 接口
 
-除登录和健康检查外，均以 `/api` 开头。`{c}` 是连接标识，数据库、schema、表名放在查询参数或请求体里，避免特殊字符影响路径。
+除健康检查外，均以 `/api` 开头。`{c}` 是连接标识，数据库、schema、表名放在查询参数或请求体里，避免特殊字符影响路径。
 
 | 方法与路径 | 用途 |
 | :--- | :--- |
-| `GET /open-api/auth/config`、`POST /open-api/auth/login`、`GET /open-api/auth/oidc`、`GET /open-api/auth/callback`、`POST /open-api/auth/logout` | 登录，公开。不放在 `/api` 下，因为会话被收回后 `/api` 一律返回 401，会导致无法重新登录 |
+| `GET /auth/config`、`GET` / `POST /auth/login`、`GET /auth/callback`、`POST /auth/logout`、`POST /auth/backchannel-logout` | 登录，公开。会话被收回后 `/api` 返回 401，但 `/api/auth/` 仍可使用，所以能重新登录 |
+| `GET /users/me`、`PATCH /users/me`、`GET /time-zones` | 当前用户，个人时区与时间格式 |
 | `GET/POST /connections`、`PUT/DELETE /connections/{c}` | 连接管理 |
 | `POST /connections/test` | 测试连接，返回版本和数据库列表，供选择默认数据库 |
 | `POST /connections/{c}/disconnect` | 断开连接 |

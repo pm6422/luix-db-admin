@@ -2,8 +2,9 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Button, RouteLoading, useSilentSignIn } from "@luixtech/ui";
+import { RouteLoading, useSilentSignIn } from "@luixtech/ui";
 import { AppLayout } from "@/components/app-layout";
+import { ServerUnreachable } from "@/components/server-unreachable";
 import { accountApi, api, authApi } from "@/lib/api";
 import { AuthContext } from "@/lib/auth-context";
 import { AccountLayout } from "@/views/account";
@@ -16,25 +17,21 @@ import { WorkspacePage } from "@/views/workspace-page";
 export function App() {
   const config = useQuery({
     queryKey: ["auth", "config"],
-    queryFn: authApi.config,
+    queryFn: authApi.getConfig,
     staleTime: Number.POSITIVE_INFINITY,
   });
   const account = useQuery({
     queryKey: ["account", "current"],
-    queryFn: accountApi.currentUser,
+    queryFn: accountApi.getCurrentUser,
     // The session may have ended in another tab.
     refetchOnWindowFocus: "always",
   });
-  const { refetch } = account;
+  const { data: user, refetch } = account;
 
   // A 401 means that the session ended; asking for the user again shows the sign-in page.
   useEffect(() => {
     const id = api.interceptors.response.use(undefined, (error: unknown) => {
-      if (
-        axios.isAxiosError(error) &&
-        error.response?.status === 401 &&
-        error.config?.url?.startsWith("/api/")
-      ) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
         void refetch();
       }
       return Promise.reject(error);
@@ -44,41 +41,31 @@ export function App() {
 
   // Uses the account that is signed in to another LuixTech app, without a click on the sign-in button.
   const leaving = useSilentSignIn(
-    account.data?.isAuthenticated,
-    config.data?.mode === "oidc"
-      ? (config.data.oidcLoginUrl ?? undefined)
-      : undefined,
+    user === undefined ? undefined : user !== null,
+    config.data?.oidcLoginUrl ?? undefined,
   );
 
   if (config.isPending || account.isPending || leaving) {
     return <RouteLoading text="Loading Luix DB Admin..." />;
   }
-  if (!config.data || account.data === undefined) {
+  if (!config.data || user === undefined) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-sm text-muted-foreground">
-          The server cannot be reached.
-        </p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            void config.refetch();
-            void refetch();
-          }}
-        >
-          Try again
-        </Button>
-      </div>
+      <ServerUnreachable
+        onRetry={() => {
+          void config.refetch();
+          void refetch();
+        }}
+      />
     );
   }
-
-  const refresh = () => void refetch();
-  if (!account.data?.isAuthenticated) {
-    return <LandingPage config={config.data} onSignedIn={refresh} />;
+  if (!user) {
+    return (
+      <LandingPage config={config.data} onSignedIn={() => void refetch()} />
+    );
   }
   return (
     <AuthContext.Provider
-      value={{ user: account.data, config: config.data, refresh }}
+      value={{ user, config: config.data, refetch: () => void refetch() }}
     >
       <Routes>
         <Route element={<AppLayout />}>
