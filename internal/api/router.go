@@ -94,6 +94,8 @@ func authRoutes(r chi.Router, deps Deps) {
 		r.Get(oidcLoginPath, deps.OIDC.HandleLogin)
 		r.Get(OIDCCallbackPath, deps.OIDC.HandleCallback)
 		r.Post("/open-api/auth/logout", deps.OIDC.HandleLogout)
+		// Passport reports here that the user signed out of, or switched accounts in, another application.
+		r.Post("/open-api/auth/backchannel-logout", deps.OIDC.HandleBackchannelLogout)
 		return
 	}
 	r.Get("/open-api/auth/config", auth.ConfigHandler(""))

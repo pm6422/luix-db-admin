@@ -22,6 +22,8 @@ export function App() {
   const account = useQuery({
     queryKey: ["account", "current"],
     queryFn: accountApi.currentUser,
+    // The session may have ended in another tab.
+    refetchOnWindowFocus: "always",
   });
   const { refetch } = account;
 
