@@ -356,7 +356,7 @@ function Workspace({
     />
   );
   return (
-    <div className="flex h-[calc(100svh-env(safe-area-inset-top,0px)-3.5rem)] min-w-0">
+    <div className="flex h-[calc(100dvh-env(safe-area-inset-top,0px)-3.5rem)] min-w-0">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border/60 md:flex lg:w-72">
         {tree}
       </aside>
