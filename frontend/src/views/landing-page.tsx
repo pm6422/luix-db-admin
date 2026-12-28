@@ -7,6 +7,7 @@ import {
   LuixTechLogo,
   cn,
   signInUrl,
+  usePendingNavigation,
 } from "@luixtech/ui";
 import { ArrowRightIcon as ArrowRightLinear } from "@solar-icons/react/linear";
 import { Brand } from "@/components/brand";
@@ -30,6 +31,8 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
   const errorCode = params.get("error");
   const isLocal = config.mode === "local";
   const signInLink = signInUrl(config.oidcLoginUrl ?? "", errorCode);
+  const { pending: signingIn, onNavigate: onSignInClick } =
+    usePendingNavigation();
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)]">
@@ -46,9 +49,20 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
         {!isLocal && (
           <a
             href={signInLink}
-            className="inline-flex h-9 shrink-0 items-center rounded-full bg-secondary/80 px-4 text-xs font-semibold tracking-tight text-secondary-foreground transition-all duration-200 hover:bg-secondary active:scale-95"
+            onClick={onSignInClick}
+            aria-busy={signingIn}
+            className={cn(
+              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary/80 px-4 text-xs font-semibold tracking-tight text-secondary-foreground transition-all duration-200 hover:bg-secondary active:scale-95",
+              signingIn && "pointer-events-none opacity-80",
+            )}
           >
-            Sign In
+            {signingIn && (
+              <span
+                aria-hidden="true"
+                className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+            )}
+            {signingIn ? "Signing In..." : "Sign In"}
           </a>
         )}
       </header>
@@ -75,14 +89,26 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
               />
               <a
                 href={signInLink}
-                className="group inline-flex rounded-full bg-gradient-to-r from-[#6a35ea] via-[#c4a4ff]/70 to-[#6a35ea] p-px shadow-[0_16px_36px_-6px_rgba(15,23,42,0.22),0_0_28px_-4px_rgba(143,92,255,0.35)] transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] dark:shadow-[0_18px_40px_-6px_rgba(0,0,0,0.9),0_0_32px_-4px_rgba(143,92,255,0.4)]"
+                onClick={onSignInClick}
+                aria-busy={signingIn}
+                className={cn(
+                  "group inline-flex rounded-full bg-gradient-to-r from-[#6a35ea] via-[#c4a4ff]/70 to-[#6a35ea] p-px shadow-[0_16px_36px_-6px_rgba(15,23,42,0.22),0_0_28px_-4px_rgba(143,92,255,0.35)] transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] dark:shadow-[0_18px_40px_-6px_rgba(0,0,0,0.9),0_0_32px_-4px_rgba(143,92,255,0.4)]",
+                  signingIn && "pointer-events-none opacity-85",
+                )}
               >
                 <span className="flex h-12 items-center gap-3 rounded-full bg-zinc-950 px-8 text-sm font-black tracking-tight text-white transition-colors duration-300 group-hover:bg-zinc-900 sm:h-13 sm:px-10 sm:text-base dark:bg-[#0a0812] dark:group-hover:bg-[#120e20]">
-                  Sign In to Start
-                  <ArrowRightLinear
-                    size={18}
-                    className="text-[#b08cff] transition-transform duration-200 group-hover:translate-x-1"
-                  />
+                  {signingIn ? "Signing In..." : "Sign In to Start"}
+                  {signingIn ? (
+                    <span
+                      aria-hidden="true"
+                      className="size-4 animate-spin rounded-full border-2 border-[#b08cff] border-t-transparent"
+                    />
+                  ) : (
+                    <ArrowRightLinear
+                      size={18}
+                      className="text-[#b08cff] transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  )}
                 </span>
               </a>
             </div>
