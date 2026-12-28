@@ -35,14 +35,14 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
     usePendingNavigation();
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+    <div className="relative flex min-h-dvh [@media(display-mode:standalone)]:min-h-screen flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_46%,#000_25%,transparent_100%)] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] dark:bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)]"
+        className="pointer-events-none fixed inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_46%,#000_25%,transparent_100%)] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] dark:bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_60%_26%,rgba(196,164,255,0.18)_0%,rgba(143,92,255,0.08)_42%,transparent_80%),radial-gradient(75%_60%_at_42%_74%,rgba(106,53,234,0.24)_0%,rgba(79,34,207,0.10)_44%,transparent_82%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(60%_50%_at_60%_26%,rgba(196,164,255,0.18)_0%,rgba(143,92,255,0.08)_42%,transparent_80%),radial-gradient(75%_60%_at_42%_74%,rgba(106,53,234,0.24)_0%,rgba(79,34,207,0.10)_44%,transparent_82%)]"
       />
       <header className="relative z-20 mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Brand />
