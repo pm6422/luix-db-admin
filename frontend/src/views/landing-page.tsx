@@ -32,7 +32,7 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
   const signInLink = signInUrl(config.oidcLoginUrl ?? "", errorCode);
 
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)]">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_46%,#000_25%,transparent_100%)] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] dark:bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)]"

@@ -11,7 +11,7 @@ export function AppLayout() {
   const isAccount = /^\/account(\/|$)/.test(pathname);
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 flex h-[calc(env(safe-area-inset-top,0px)+3.5rem)] items-center justify-between border-b border-border/60 bg-background/95 px-3 pt-[env(safe-area-inset-top,0px)] sm:px-5">
         <Link to="/" className="flex transition-opacity hover:opacity-90">
           <Brand />
