@@ -28,7 +28,6 @@ import {
   type Overview,
   type Place,
 } from "@/lib/databases";
-import { readDraft, writeDraft } from "@/lib/drafts";
 import { RUN_KEY } from "@/lib/platform";
 import {
   cancelExecution,
@@ -37,6 +36,7 @@ import {
   ExecuteError,
   type Danger,
 } from "@/lib/queries";
+import type { TabStorage } from "@/lib/tabs";
 import { useUnsaved } from "@/lib/unsaved";
 
 type Location = Omit<Place, "connection">;
@@ -48,6 +48,8 @@ interface QueryViewProps {
   place: Location;
   connection: Connection;
   overview: Overview;
+  /** Remembers the text. */
+  storage: TabStorage;
   onPlace: (place: Location) => void;
   onOpenSql: (sql: string) => void;
 }
@@ -58,15 +60,16 @@ export default function QueryView({
   place,
   connection,
   overview,
+  storage,
   onPlace,
   onOpenSql,
 }: QueryViewProps) {
   const client = useQueryClient();
   const editor = useRef<SqlEditorHandle>(null);
-  const [initial] = useState(() => readDraft(connection.key, id));
-  const [text, setText] = useState(initial);
+  const [initial] = useState(() => storage.getText(id));
+  const [text, setText] = useState(initial.sql);
   // What is in the history, saved, or was opened from there.
-  const [kept, setKept] = useState(initial);
+  const [kept, setKept] = useState(initial.unsaved ? "" : initial.sql);
   const [execution, setExecution] = useState<Execution>();
   const [confirm, setConfirm] = useState<Danger[]>();
   const [dialog, setDialog] = useState<"history" | "saved" | "save" | null>(null);
@@ -90,11 +93,16 @@ export default function QueryView({
   });
 
   const isRunning = execution?.running ?? false;
+  const unsaved = text.trim() !== "" && text !== kept;
+  useEffect(
+    () => storage.setText(id, { sql: text, unsaved }),
+    [storage, id, text, unsaved],
+  );
   useUnsaved(
     tab,
     isRunning
       ? "A script is still running and would be cancelled."
-      : text.trim() && text !== kept
+      : unsaved
         ? "The text of this query is not saved."
         : null,
     isRunning, // the text stays when the page is left
@@ -239,11 +247,8 @@ export default function QueryView({
           handle={editor}
           engine={connection.engine}
           schema={completion.data}
-          initial={initial}
-          onChange={(value) => {
-            setText(value);
-            writeDraft(connection.key, id, value);
-          }}
+          initial={initial.sql}
+          onChange={setText}
           onRun={() => void run()}
         />
       </div>

@@ -259,6 +259,46 @@ func TestSavedQueries(t *testing.T) {
 	a.call("DELETE", path, nil, 204)
 }
 
+func TestTabs(t *testing.T) {
+	a := newApp(t)
+	open := func(path string) string { return strings.TrimSpace(a.call("GET", path+"/tabs", nil, 200)) }
+	if got := open(preset); got != "[]" {
+		t.Error(got)
+	}
+	tabs := `[{"database":"","schema":"","name":"a/b"},{"database":"","schema":"","name":"Query 1","query":"q1","sql":"SELECT 1","unsaved":true}]`
+	a.call("PUT", preset+"/tabs", json.RawMessage(tabs), 204)
+	if got := open(preset); got != tabs {
+		t.Error(got)
+	}
+	a.call("PUT", preset+"/tabs", fields{"no": "list"}, 400)
+	a.call("PUT", preset+"/tabs", []fields{{"name": "Query 1", "query": "q1", "sql": strings.Repeat("x", 4<<20)}}, 400)
+	a.call("PUT", "/api/connections/none/tabs", []fields{}, 404)
+	if got := open(preset); got != tabs {
+		t.Error("a refused request changed the tabs", got)
+	}
+
+	// Everybody has their own.
+	if _, err := a.conn.Exec(`INSERT INTO app_user (id, oidc_sub, created_at, updated_at) VALUES ('other', 'other', '', ''); UPDATE workspace SET user_id = 'other'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := open(preset); got != "[]" {
+		t.Error(got)
+	}
+	a.call("PUT", preset+"/tabs", []fields{}, 204)
+
+	// They go together with the connection.
+	var created struct{ Key string }
+	form := fields{"name": "Mine", "engine": "sqlite", "filePath": a.folder + "/app.db"}
+	_ = json.Unmarshal([]byte(a.call("POST", "/api/connections", form, 201)), &created)
+	path := "/api/connections/" + created.Key
+	a.call("PUT", path+"/tabs", json.RawMessage(tabs), 204)
+	a.call("DELETE", path, nil, 204)
+	var left int
+	if err := a.conn.QueryRow("SELECT count(*) FROM workspace").Scan(&left); err != nil || left != 2 {
+		t.Error("tabs left:", left, err)
+	}
+}
+
 func TestCreateFile(t *testing.T) {
 	a := newApp(t)
 	outside := t.TempDir()

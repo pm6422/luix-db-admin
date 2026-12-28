@@ -23,6 +23,8 @@ func (d databases) queryRoutes(r chi.Router) {
 	handle("POST", "/api/connections/{c}/rows/apply", d.applyChanges)
 	handle("GET", "/api/connections/{c}/history", d.history)
 	handle("DELETE", "/api/connections/{c}/history", d.clearHistory)
+	handle("GET", "/api/connections/{c}/tabs", d.tabs)
+	handle("PUT", "/api/connections/{c}/tabs", d.saveTabs)
 	handle("GET", "/api/saved-queries", d.savedQueries)
 	handle("POST", "/api/saved-queries", d.saveQuery)
 	handle("PUT", "/api/saved-queries/{id}", d.saveQuery)
@@ -136,6 +138,27 @@ func (d databases) history(w http.ResponseWriter, r *http.Request) error {
 
 func (d databases) clearHistory(w http.ResponseWriter, r *http.Request) error {
 	if err := d.ClearHistory(r.Context(), user(r), connection(r)); err != nil {
+		return err
+	}
+	web.WriteNoContent(w)
+	return nil
+}
+
+func (d databases) tabs(w http.ResponseWriter, r *http.Request) error {
+	tabs, err := d.Tabs(r.Context(), user(r), connection(r))
+	if err != nil {
+		return err
+	}
+	web.WriteJSON(w, http.StatusOK, tabs)
+	return nil
+}
+
+func (d databases) saveTabs(w http.ResponseWriter, r *http.Request) error {
+	var tabs []service.Tab
+	if err := readJSON(r, &tabs); err != nil {
+		return err
+	}
+	if err := d.SaveTabs(r.Context(), user(r), connection(r), tabs); err != nil {
 		return err
 	}
 	web.WriteNoContent(w)

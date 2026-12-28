@@ -390,6 +390,8 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 **`saved_query`**：`id`、`user_id`、`name`、`engine`、`sql_text`、`created_at`、`updated_at`
 
+**`workspace`**：`user_id`、`connection_key`、`tabs`（JSON，含 SQL）、`updated_at`，每个用户每个连接一行，删除连接时一起删除
+
 - `connection_key` 是连接 ID 或 `env:<名称>`，这样预置连接也能记录历史。
 - 历史里的 SQL 可能含敏感数据，默认保留 30 天，设为 `0` 则完全不记录。行编辑只记录带占位符的 SQL，不记录值。
 - 以后增加多用户时，新增 `connection_grant` 表即可。现在读取目标库都经过 `internal/service` 的同一个 `open` 函数，以后在那里加入授权检查；第一期只要求是管理员。
@@ -420,6 +422,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `POST /connections/{c}/export` | 准备导出，返回编号 |
 | `GET /exports/{id}` | 下载一次 |
 | `GET/DELETE /connections/{c}/history` | 查看、清空自己在该连接上的历史 |
+| `GET/PUT /connections/{c}/tabs` | 读取、保存自己在该连接上打开的标签页 |
 | `/saved-queries` 增删改查 | 收藏 |
 | `GET /health` | 健康检查，不访问目标库，不需要登录 |
 
@@ -435,7 +438,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 - **右侧**：标签页，可同时打开多个表和 SQL 编辑器。表页面分为 Data、Structure、DDL。
 - 顶部始终显示当前连接的名称、标识色和只读标记，减少操作错库；点击名称可切换连接。
 - 手机上目录树收进抽屉，可以浏览数据和执行 SQL，不针对大量编辑优化。
-- 编辑器里的 SQL 保存在浏览器的 `sessionStorage`，刷新不丢失，关闭浏览器标签页后清除，因为其中可能有敏感数据。
+- 打开的标签页和编辑器里的 SQL 按用户和连接保存在 DB Admin 的数据库，换浏览器也在，停止输入约一秒后自动保存；关闭标签页即删除。SQL 原样保存，可能含敏感数据，只有本人能读取。查询结果和未保存的行修改不保留。服务器没收到时，暂存在浏览器的 `sessionStorage`。
 
 ---
 

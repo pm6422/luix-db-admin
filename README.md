@@ -106,6 +106,8 @@ To create a new database file, add a connection and select "Create this file if 
   their `rowid`.
 - The SQL editor runs the selected text, or everything, and stops at the first error. A transaction that is still open
   at the end is rolled back.
+- Open tabs are remembered for each user and connection, in every browser, together with the text of the queries. The
+  SQL is stored in the database of DB Admin until its tab is closed. Results and unsaved changes to rows are not kept.
 - `DROP`, `TRUNCATE`, and `UPDATE` or `DELETE` without `WHERE` must be confirmed.
 - To copy a value, use the button that appears on it, or select it and press Ctrl+C or ⌘C.
 - To delete a database, choose it and use the button next to it. The database in which the connection starts cannot be

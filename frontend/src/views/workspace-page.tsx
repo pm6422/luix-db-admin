@@ -54,9 +54,9 @@ import {
   type Connection,
   type Overview,
   type Place,
-  type TableRef,
 } from "@/lib/databases";
-import { removeDraft, writeDraft } from "@/lib/drafts";
+import { useAuth } from "@/lib/auth-context";
+import { tabsQuery, TabStorage, type Tab } from "@/lib/tabs";
 import { losesOnLeave, unsavedInTab } from "@/lib/unsaved";
 import { useActiveInterval } from "@/lib/use-active-interval";
 import { SELECTED } from "@/lib/styles";
@@ -76,6 +76,7 @@ export function WorkspacePage() {
     if (overview.data) void overview.refetch({ cancelRefetch: false });
   }, 30_000);
   const connection = connections.data?.find((c) => c.key === key);
+  const tabs = useQuery({ ...tabsQuery(key), enabled: connection !== undefined });
 
   if (connections.isPending) return <InlineLoading text="Loading..." />;
   if (!connection) {
@@ -90,18 +91,19 @@ export function WorkspacePage() {
       </div>
     );
   }
-  if (overview.isError && !overview.data) {
+  const failed = [overview, tabs].find((q) => q.isError && !q.data);
+  if (failed) {
     return (
       <div className="mx-auto w-full max-w-2xl p-4">
         <ConnectionTitle connection={connection} connected={false} />
         <ErrorText
-          error={overview.error}
-          onRetry={() => void overview.refetch()}
+          error={failed.error}
+          onRetry={() => void failed.refetch()}
         />
       </div>
     );
   }
-  if (!overview.data) {
+  if (!overview.data || !tabs.data || tabs.isFetching) {
     return <InlineLoading text={`Connecting to ${connection.name}...`} />;
   }
   return (
@@ -110,6 +112,7 @@ export function WorkspacePage() {
       connection={connection}
       connected={!overview.isError}
       overview={overview.data}
+      loadedTabs={tabs.data}
     />
   );
 }
@@ -164,37 +167,35 @@ function ConnectionTitle({
   );
 }
 
-/** A table, or a query, which has an id and a name like "Query 1". */
-interface Tab extends Omit<TableRef, "connection"> {
-  query?: string;
-}
-
 const tabId = (tab: Tab) =>
   tab.query ?? JSON.stringify([tab.database, tab.schema, tab.name]);
-
-function readTabs(storageKey: string): Tab[] {
-  try {
-    const tabs: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");
-    return Array.isArray(tabs) ? (tabs as Tab[]) : [];
-  } catch {
-    return [];
-  }
-}
 
 interface WorkspaceProps {
   connection: Connection;
   connected: boolean;
   overview: Overview;
+  loadedTabs: Tab[];
 }
 
 /** The address names the visible tab, so the browser's back button works; the tabs are remembered. */
-function Workspace({ connection, connected, overview }: WorkspaceProps) {
+function Workspace({
+  connection,
+  connected,
+  overview,
+  loadedTabs,
+}: WorkspaceProps) {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [treeOpen, setTreeOpen] = useState(false);
   const [closing, setClosing] = useState<{ tab: Tab; message: string }>();
-  const storageKey = `tabs:${connection.key}`;
-  const [saved, setSaved] = useState(() => readTabs(storageKey));
+  const { user } = useAuth();
+  const [storage] = useState(
+    () =>
+      new TabStorage(user.id, connection.key, loadedTabs, () =>
+        toast.error("The open tabs could not be saved.", { id: "tabs" }),
+      ),
+  );
+  const [saved, setSaved] = useState(storage.getTabs);
 
   const name = params.get("table");
   const query = params.get("query");
@@ -233,9 +234,22 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
   }
 
   useEffect(() => {
-    sessionStorage.setItem(storageKey, JSON.stringify(tabs));
+    storage.setTabs(tabs);
     if (tabs !== saved) setSaved(tabs);
-  }, [storageKey, tabs, saved]);
+  }, [storage, tabs, saved]);
+  useEffect(() => {
+    // Phones do not always say when a page ends, only that it is hidden.
+    const hide = () => {
+      if (document.visibilityState === "hidden") storage.flush();
+    };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", storage.flush);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", storage.flush);
+      storage.flush();
+    };
+  }, [storage]);
 
   const disconnecting = useRef(false);
   // Changing the tab keeps everything; leaving the connection or the page does not.
@@ -296,7 +310,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
       name: `Query ${Math.max(0, ...numbers) + 1}`,
       query: Date.now().toString(36),
     };
-    if (sql) writeDraft(connection.key, tab.query!, sql);
+    if (sql) storage.setText(tab.query!, { sql, unsaved: false });
     setSaved([...tabs, tab]);
     show(tab);
   };
@@ -306,7 +320,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
     const rest = tabs.filter((t) => tabId(t) !== id);
     setSaved(rest);
     setVisited(visited.filter((v) => v !== id));
-    if (tab.query) removeDraft(connection.key, tab.query);
+    if (tab.query) storage.removeText(tab.query);
     if (activeId === id) {
       setLeaving(id);
       show(rest[Math.min(index, rest.length - 1)], true);
@@ -462,6 +476,7 @@ function Workspace({ connection, connected, overview }: WorkspaceProps) {
                     place={tab}
                     connection={connection}
                     overview={overview}
+                    storage={storage}
                     onPlace={(place) =>
                       setSaved(
                         tabs.map((t) =>

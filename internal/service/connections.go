@@ -182,7 +182,10 @@ func (s *Service) Delete(ctx context.Context, key string) error {
 		err = engine.ErrNotFound
 	}
 	s.pool.Close(key)
-	return err
+	if err != nil {
+		return err
+	}
+	return s.queries.DeleteTabsOfConnection(ctx, key)
 }
 
 // Disconnect closes what is open of a connection and stops its running scripts. The next access
