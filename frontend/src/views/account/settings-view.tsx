@@ -23,7 +23,7 @@ export function AccountSettingsView() {
         authMode={config.mode}
         oidcOrigin={config.oidcOrigin}
         user={{ ...user, isAdmin: true, roleLabel: "ADMIN" }}
-        timezones={timeZones}
+        timeZones={timeZones}
         onSave={async (values) => {
           await accountApi.updatePreferences(values);
           refetch();

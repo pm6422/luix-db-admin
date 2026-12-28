@@ -1,5 +1,9 @@
 import axios from "axios";
-import type { DisplayPreferencesPayload, DisplayTimeFormat } from "@luixtech/ui";
+import type {
+  DisplayPreferencesPayload,
+  DisplayTimeFormat,
+  TimeZoneOption,
+} from "@luixtech/ui";
 
 export const http = axios.create({
   baseURL: "/api",
@@ -47,7 +51,7 @@ export const accountApi = {
     http.patch("/users/me", body),
   getTimeZones: () =>
     http
-      .get<Array<{ dictCode: string; dictName: string }>>("/time-zones")
+      .get<TimeZoneOption[]>("/time-zones")
       .then((r) => r.data),
 };
 

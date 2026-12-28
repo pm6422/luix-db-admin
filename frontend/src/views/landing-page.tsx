@@ -1,11 +1,11 @@
 /* luix-style-ignore: brand hero artwork uses the violet of the logo (#6a35ea → #c4a4ff) */
-import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AuthErrorBanner,
-  LocalSignInDialog,
+  LocalSignInCard,
   LUIXTECH_PORTAL_URL,
   LuixTechLogo,
+  cn,
   signInUrl,
 } from "@luixtech/ui";
 import { ArrowRightIcon as ArrowRightLinear } from "@solar-icons/react/linear";
@@ -28,23 +28,8 @@ interface LandingPageProps {
 export function LandingPage({ config, onSignedIn }: LandingPageProps) {
   const [params] = useSearchParams();
   const errorCode = params.get("error");
-  const [signingIn, setSigningIn] = useState(false);
-
-  /** Opens the form, or leads to the identity provider. */
-  const signIn = (className: string, children: ReactNode) =>
-    config.mode === "local" ? (
-      <button
-        type="button"
-        onClick={() => setSigningIn(true)}
-        className={className}
-      >
-        {children}
-      </button>
-    ) : (
-      <a href={signInUrl(config.oidcLoginUrl ?? "", errorCode)} className={className}>
-        {children}
-      </a>
-    );
+  const isLocal = config.mode === "local";
+  const signInLink = signInUrl(config.oidcLoginUrl ?? "", errorCode);
 
   return (
     <div className="relative flex min-h-svh flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)]">
@@ -58,38 +43,58 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
       />
       <header className="relative z-20 mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Brand />
-        {signIn(
-          "inline-flex h-9 shrink-0 items-center rounded-full bg-secondary/80 px-4 text-xs font-semibold tracking-tight text-secondary-foreground transition-all duration-200 hover:bg-secondary active:scale-95",
-          "Sign In",
+        {!isLocal && (
+          <a
+            href={signInLink}
+            className="inline-flex h-9 shrink-0 items-center rounded-full bg-secondary/80 px-4 text-xs font-semibold tracking-tight text-secondary-foreground transition-all duration-200 hover:bg-secondary active:scale-95"
+          >
+            Sign In
+          </a>
         )}
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-6 sm:py-10">
-        <div className="relative z-10 flex flex-col items-center gap-6 sm:gap-7">
-          <HeroMark />
+      <main
+        className={cn(
+          "relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-7 px-4 py-6",
+          isLocal ? "sm:px-6 lg:flex-row lg:gap-16 xl:gap-24" : "sm:py-10",
+        )}
+      >
+        <div className="flex flex-col items-center gap-6 sm:gap-7">
+          <HeroMark compact={isLocal} />
           <h1 className="text-center text-[clamp(2rem,min(8vw,6svh),3.5rem)] leading-[1.08] font-black tracking-tight whitespace-nowrap select-none">
             Data{" "}
             <span className="bg-gradient-to-r from-[#8f5cff] via-[#7440f0] to-[#4f22cf] bg-clip-text text-transparent dark:from-[#d3bcff] dark:via-[#a57bff] dark:to-[#7f4bf7]">
               At Hand
             </span>
           </h1>
-          <div className="mt-1 flex flex-col items-center gap-3 text-center sm:mt-2">
-            <AuthErrorBanner
-              errorCode={errorCode}
-              messages={ERROR_MESSAGES}
-            />
-            {signIn(
-              "group inline-flex rounded-full bg-gradient-to-r from-[#6a35ea] via-[#c4a4ff]/70 to-[#6a35ea] p-px shadow-[0_16px_36px_-6px_rgba(15,23,42,0.22),0_0_28px_-4px_rgba(143,92,255,0.35)] transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] dark:shadow-[0_18px_40px_-6px_rgba(0,0,0,0.9),0_0_32px_-4px_rgba(143,92,255,0.4)]",
-              <span className="flex h-12 items-center gap-3 rounded-full bg-zinc-950 px-8 text-sm font-black tracking-tight text-white transition-colors duration-300 group-hover:bg-zinc-900 sm:h-13 sm:px-10 sm:text-base dark:bg-[#0a0812] dark:group-hover:bg-[#120e20]">
-                Sign In to Start
-                <ArrowRightLinear
-                  size={18}
-                  className="text-[#b08cff] transition-transform duration-200 group-hover:translate-x-1"
-                />
-              </span>,
-            )}
-          </div>
+          {!isLocal && (
+            <div className="mt-1 flex flex-col items-center gap-3 text-center sm:mt-2">
+              <AuthErrorBanner
+                errorCode={errorCode}
+                messages={ERROR_MESSAGES}
+              />
+              <a
+                href={signInLink}
+                className="group inline-flex rounded-full bg-gradient-to-r from-[#6a35ea] via-[#c4a4ff]/70 to-[#6a35ea] p-px shadow-[0_16px_36px_-6px_rgba(15,23,42,0.22),0_0_28px_-4px_rgba(143,92,255,0.35)] transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] dark:shadow-[0_18px_40px_-6px_rgba(0,0,0,0.9),0_0_32px_-4px_rgba(143,92,255,0.4)]"
+              >
+                <span className="flex h-12 items-center gap-3 rounded-full bg-zinc-950 px-8 text-sm font-black tracking-tight text-white transition-colors duration-300 group-hover:bg-zinc-900 sm:h-13 sm:px-10 sm:text-base dark:bg-[#0a0812] dark:group-hover:bg-[#120e20]">
+                  Sign In to Start
+                  <ArrowRightLinear
+                    size={18}
+                    className="text-[#b08cff] transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </span>
+              </a>
+            </div>
+          )}
         </div>
+        {isLocal && (
+          <LocalSignInCard
+            login={authApi.login}
+            onSignedIn={onSignedIn}
+            accentClassName="text-[#8f5cff] dark:text-[#b08cff]"
+          />
+        )}
       </main>
 
       <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 pb-6 pt-4 sm:px-6 sm:pb-8">
@@ -107,14 +112,6 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
         </a>
         <p className="text-xs text-muted-foreground/60">© 2026 Luix DB Admin</p>
       </footer>
-
-      {signingIn && (
-        <LocalSignInDialog
-          login={authApi.login}
-          onSignedIn={onSignedIn}
-          onClose={() => setSigningIn(false)}
-        />
-      )}
     </div>
   );
 }
@@ -123,14 +120,20 @@ const OUTLINE =
   "M154 70H250A186 186 0 0 1 250 442H154A44 44 0 0 1 110 398V114A44 44 0 0 1 154 70Z";
 
 /**
- * The logo with a halo, and a light that travels around its outline. The sharp parts have no
- * filter, because Safari draws filtered elements in a low resolution.
+ * The logo with a halo, and a light that travels around its outline. It is smaller next to the
+ * sign-in card. The sharp parts have no filter, because Safari draws filtered elements in a low
+ * resolution.
  */
-function HeroMark() {
+function HeroMark({ compact }: { compact: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative size-[min(60vw,38svh,300px)] shrink-0 select-none"
+      className={cn(
+        "pointer-events-none relative shrink-0 select-none",
+        compact
+          ? "size-[112px] sm:size-[148px] lg:size-[min(38svh,276px)]"
+          : "size-[min(60vw,38svh,300px)]",
+      )}
     >
       <div className="absolute top-2 right-2 size-1/2 animate-pulse rounded-full bg-[#c4a4ff]/30 blur-[58px] [animation-duration:5s] motion-reduce:animate-none" />
       <div className="absolute bottom-2 left-2 size-2/3 animate-pulse rounded-full bg-[#6a35ea]/30 blur-[62px] [animation-duration:6s] motion-reduce:animate-none dark:bg-[#6a35ea]/45" />
