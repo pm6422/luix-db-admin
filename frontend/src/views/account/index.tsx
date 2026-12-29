@@ -20,7 +20,7 @@ export function AccountLayout() {
           <Outlet />
         </AccountSettingsLayout>
       </div>
-      <LuixTechFooter appName="Luix DB Admin" />
+      <LuixTechFooter appName="Luix DB Admin" className="hidden md:block" />
     </div>
   );
 }
