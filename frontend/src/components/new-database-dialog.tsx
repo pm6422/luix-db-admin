@@ -59,6 +59,7 @@ export function NewDatabaseDialog({
           <div className="space-y-1.5">
             <Label htmlFor={id}>Name</Label>
             <Input
+              className="font-mono" // some system fonts cut off underscores in input fields
               id={id}
               value={name}
               onChange={(e) => setName(e.target.value)}

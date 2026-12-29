@@ -76,6 +76,7 @@ export function DropDatabaseDialog({
               confirm
             </Label>
             <Input
+              className="font-mono" // some system fonts cut off underscores in input fields
               id={id}
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
