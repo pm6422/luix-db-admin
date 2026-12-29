@@ -164,13 +164,13 @@ function HeroMark({ compact }: { compact: boolean }) {
       <div className="absolute top-2 right-2 size-1/2 animate-pulse rounded-full bg-[#c4a4ff]/30 blur-[58px] [animation-duration:5s] motion-reduce:animate-none" />
       <div className="absolute bottom-2 left-2 size-2/3 animate-pulse rounded-full bg-[#6a35ea]/30 blur-[62px] [animation-duration:6s] motion-reduce:animate-none dark:bg-[#6a35ea]/45" />
       <img
-        src="/logo.svg"
+        src="/favicon.svg"
         alt=""
         draggable={false}
         className="absolute inset-0 size-full translate-y-[18px] opacity-25 blur-[30px] dark:opacity-35 dark:brightness-0"
       />
       <img
-        src="/logo.svg"
+        src="/favicon.svg"
         alt=""
         draggable={false}
         className="relative size-full"

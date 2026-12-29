@@ -134,7 +134,7 @@ jobs:
           )
           if [[ -n "$APP_URL" ]]; then
             CURL_ARGS+=(
-              -H "Icon: ${APP_URL%/}/logo.png"
+              -H "Icon: ${APP_URL%/}/icon-512.png"
               -H "Actions: view, Open Luix DB Admin, ${APP_URL%/}"
             )
           fi
@@ -162,7 +162,7 @@ jobs:
             -H "Actions: view, View Logs, ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           )
           if [[ -n "$APP_URL" ]]; then
-            CURL_ARGS+=(-H "Icon: ${APP_URL%/}/logo.png")
+            CURL_ARGS+=(-H "Icon: ${APP_URL%/}/icon-512.png")
           fi
           curl "${CURL_ARGS[@]}" --data-binary @- "$NTFY_CI_URL" <<EOF
           Build or deployment failed.
