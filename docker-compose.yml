@@ -9,6 +9,8 @@ services:
   luix-db-admin:
     image: ghcr.io/pm6422/luix-db-admin:latest
     container_name: luix-db-admin
+    labels:
+      luix.logs.icon: ${APP_URL}/favicon.svg
     restart: unless-stopped
     environment:
       TZ: ${TZ:-UTC}
