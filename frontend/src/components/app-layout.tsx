@@ -41,6 +41,7 @@ export function AppLayout() {
             ]}
             onSignOut={signOut}
             onSwitchAccount={accountSwitcher(config.oidcLoginUrl)}
+            oidcOrigin={config.oidcOrigin}
           />
         </div>
       </header>
