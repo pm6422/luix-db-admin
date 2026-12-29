@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 427 88" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 589 88" fill="none">
   <defs>
     <clipPath id="shape">
       <path clip-rule="evenodd" d="M154 70H250A186 186 0 0 1 250 442H154A44 44 0 0 1 110 398V114A44 44 0 0 1 154 70ZM198 158V354H250A98 98 0 0 0 250 158Z"/>
@@ -30,10 +30,13 @@
       <stop offset=".5" stop-color="#8f5cff"/>
       <stop offset="1" stop-color="#6a35ea"/>
     </linearGradient>
+    <linearGradient id="luix" x1="0" y1="0" x2="141" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4a4ff"/>
+      <stop offset="1" stop-color="#a98aff"/>
+    </linearGradient>
     <linearGradient id="word" x1="92" y1="0" x2="425" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#b08cff"/>
-      <stop offset=".5" stop-color="#8f5cff"/>
-      <stop offset="1" stop-color="#7440f0"/>
+      <stop offset="0" stop-color="#8f5cff"/>
+      <stop offset="1" stop-color="#6d3aea"/>
     </linearGradient>
   </defs>
   <g transform="translate(-24.84 -13.8) scale(.2258)">
@@ -48,8 +51,15 @@
       <path d="M100 60H276C226 80 198 110 198 158V450H100Z" fill="url(#stem)"/>
     </g>
   </g>
+  <!-- LUIX, with the letter shapes of the LuixTech logo. -->
+  <g transform="translate(92 19.75) scale(1.0104)" fill="url(#luix)">
+    <path d="M0 0H9.6V38.4H29V48H0Z"/>
+    <path d="M36 0H45.6V30A8.4 8.4 0 0 0 62.4 30V0H72V30A18 18 0 0 1 36 30Z"/>
+    <path d="M81 0H90.6V48H81Z"/>
+    <path d="M99 0H110.6L120 15.8L129.4 0H141L125.8 24L141 48H129.4L120 32.2L110.6 48H99L114.2 24Z"/>
+  </g>
   <!-- DB ADMIN, with the letter shapes of the Luix Passport logo. -->
-  <g transform="translate(0 19.75)" fill="url(#word)" fill-rule="evenodd">
+  <g transform="translate(162 19.75)" fill="url(#word)" fill-rule="evenodd">
     <path d="M92 0H110A24.25 24.25 0 0 1 110 48.5H92ZM101.7 9.7V38.8H110A14.55 14.55 0 0 0 110 9.7Z"/>
     <path d="M142.25 0H160.75A13.6 13.6 0 0 1 171.85 21.5A14.4 14.4 0 0 1 163.35 48.5H142.25ZM151.95 9.7V19.4H160.45A4.85 4.85 0 0 0 160.45 9.7ZM151.95 29.1V38.8H162.85A4.85 4.85 0 0 0 162.85 29.1Z"/>
     <path d="M219.45 0L194.75 48.5H205.61L220.63 19.03L234.47 48.5H245.19L222.29 0Z"/>
