@@ -4,13 +4,13 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
   ActionIconButton,
-  Badge,
   Button,
   cn,
   ConfirmDialog,
   InlineLoading,
   LuixTechFooter,
   getErrorMessage,
+  StatusBadge,
 } from "@luixtech/ui";
 import { DatabaseIcon as DatabaseBoldDuotone } from "@solar-icons/react/bold-duotone";
 import {
@@ -175,7 +175,7 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
           <div className="flex flex-wrap gap-1.5 pt-1">
             <ReadOnlyBadge connection={connection} />
             {connection.passwordLost && (
-              <Badge variant="destructive">Password needed</Badge>
+              <StatusBadge tone="amber">Password needed</StatusBadge>
             )}
           </div>
         )}

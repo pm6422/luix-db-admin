@@ -1,4 +1,4 @@
-import { Badge, cn } from "@luixtech/ui";
+import { StatusBadge, cn } from "@luixtech/ui";
 import type { Connection } from "@/lib/databases";
 
 // Without green, which means "connected".
@@ -45,5 +45,5 @@ export function ConnectionName({
 }
 
 export function ReadOnlyBadge({ connection }: { connection: Connection }) {
-  return connection.readOnly ? <Badge variant="secondary">Read-only</Badge> : null;
+  return connection.readOnly ? <StatusBadge>Read-only</StatusBadge> : null;
 }
