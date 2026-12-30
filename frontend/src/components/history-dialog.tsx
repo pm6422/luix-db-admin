@@ -8,6 +8,7 @@ import {
   formatUserTime,
   getErrorMessage,
   InlineLoading,
+  EmptyState,
 } from "@luixtech/ui";
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
@@ -76,9 +77,9 @@ export function HistoryDialog({
         {history.isPending && <InlineLoading text="Loading..." />}
         {history.isError && <ErrorText error={history.error} />}
         {history.data?.length === 0 && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <EmptyState>
             Nothing yet
-          </p>
+          </EmptyState>
         )}
         <ul className="max-h-[60svh] space-y-2 overflow-y-auto">
           {history.data?.map((entry) => (

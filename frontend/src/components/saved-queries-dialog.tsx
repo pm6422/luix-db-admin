@@ -11,6 +11,7 @@ import {
   Label,
   LoadingButton,
   getErrorMessage,
+  EmptyState,
 } from "@luixtech/ui";
 import { TrashBinMinimalisticIcon as TrashBinMinimalisticLinear } from "@solar-icons/react/linear";
 import { toast } from "sonner";
@@ -47,9 +48,9 @@ export function SavedQueriesDialog({
         {saved.isPending && <InlineLoading text="Loading..." />}
         {saved.isError && <ErrorText error={saved.error} />}
         {saved.data?.length === 0 && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <EmptyState>
             Nothing saved yet
-          </p>
+          </EmptyState>
         )}
         <ul className="max-h-[60svh] space-y-2 overflow-y-auto">
           {saved.data?.map((query) => (

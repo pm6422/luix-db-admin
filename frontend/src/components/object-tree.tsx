@@ -10,6 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  EmptyState,
 } from "@luixtech/ui";
 import {
   AddCircleIcon as AddCircleLinear,
@@ -245,9 +246,9 @@ function Objects({ place, search, active, onOpen }: ObjectsProps) {
   const found = objects.data.filter((o) => o.name.toLowerCase().includes(words));
   if (found.length === 0) {
     return (
-      <p className="p-4 text-center text-xs text-muted-foreground">
+      <EmptyState>
         {objects.data.length ? "Nothing found" : "No tables"}
-      </p>
+      </EmptyState>
     );
   }
   return (
