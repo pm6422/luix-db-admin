@@ -12,6 +12,7 @@ import {
   SelectValue,
   getErrorMessage,
 } from "@luixtech/ui";
+import { DangerTriangleIcon as DangerTriangleBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { SelectList } from "@/components/select-list";
 import type { Filter, Place, Sort } from "@/lib/databases";
 import { download, prepareExport, type ExportFormat } from "@/lib/export";
@@ -100,6 +101,18 @@ export function ExportDialog({ source, onClose }: ExportDialogProps) {
         size="sm"
       >
         <form onSubmit={(e) => void submit(e)} className="space-y-4">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs leading-relaxed text-foreground"
+            >
+              <DangerTriangleBoldDuotone
+                size={16}
+                className="mt-0.5 shrink-0 text-destructive"
+              />
+              <span className="break-words whitespace-pre-wrap">{error}</span>
+            </div>
+          )}
           {name !== undefined && (
             <Choice
               label="Format"
@@ -142,14 +155,6 @@ export function ExportDialog({ source, onClose }: ExportDialogProps) {
           {filters && filters.length > 0 && (format === "csv" || content !== "structure") && (
             <p className="text-xs text-amber-500">
               Only rows that match the current filter.
-            </p>
-          )}
-          {error && (
-            <p
-              role="alert"
-              className="text-sm break-words whitespace-pre-wrap text-rose-500"
-            >
-              {error}
             </p>
           )}
           <div className="flex justify-end gap-2">

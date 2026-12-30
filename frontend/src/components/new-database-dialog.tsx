@@ -9,6 +9,7 @@ import {
   LoadingButton,
   getErrorMessage,
 } from "@luixtech/ui";
+import { DangerTriangleIcon as DangerTriangleBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { toast } from "sonner";
 import { overviewQuery } from "@/lib/databases";
 import { createDatabase } from "@/lib/queries";
@@ -56,6 +57,18 @@ export function NewDatabaseDialog({
         size="sm"
       >
         <form onSubmit={(e) => void submit(e)} className="space-y-4">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs leading-relaxed text-foreground"
+            >
+              <DangerTriangleBoldDuotone
+                size={16}
+                className="mt-0.5 shrink-0 text-destructive"
+              />
+              <span className="break-words">{error}</span>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor={id}>Name</Label>
             <Input
@@ -69,11 +82,6 @@ export function NewDatabaseDialog({
               required
             />
           </div>
-          {error && (
-            <p role="alert" className="text-sm break-words text-rose-500">
-              {error}
-            </p>
-          )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancel
