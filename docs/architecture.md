@@ -62,7 +62,7 @@
 | 数据表格 | TanStack Virtual | 只渲染可见行；排序和筛选都在数据库完成，所以不需要 TanStack Table |
 | 部署 | Alpine 镜像、GitHub Actions、GHCR | amd64 与 arm64 |
 
-界面与 README 使用英文，代码注释使用英文。端口：服务 `8030`，前端开发服务器 `8031`。
+界面与 README 使用英文，代码注释使用英文。端口：服务 `3040`，前端开发服务器 `3045`。
 
 ---
 
@@ -72,7 +72,7 @@
 flowchart TB
   User(("浏览器")) -->|"本地管理员或 OIDC"| Web
 
-  subgraph app["luix-db-admin（单容器 :8030）"]
+  subgraph app["luix-db-admin（单容器 :3040）"]
     Web["React 控制台"] --> API["HTTP API<br/>internal/api"]
     API --> Guard["会话、管理员与来源校验"]
     Guard --> Service["业务层<br/>internal/service"]
@@ -452,7 +452,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 | `ADMIN_PASSWORD` | local 必填 | |
 | `ADMIN_EMAILS` | 空 | 逗号分隔；留空时由身份服务的 `luix-db-admin:admin` 角色决定谁能登录 |
 | `OIDC_ISSUER_URI`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET` | oidc 必填 | |
-| `APP_URL` | `http://localhost:8030` | 用于生成 OIDC 回调地址 |
+| `APP_URL` | `http://localhost:3040` | 用于生成 OIDC 回调地址 |
 | `CONNECTION_<KEY>_*` | — | 预置连接，见 5.1 |
 | `SQLITE_ROOTS` | `/databases` | 逗号分隔 |
 | `QUERY_TIMEOUT_SEC` | `60` | |

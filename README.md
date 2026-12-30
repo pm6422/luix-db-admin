@@ -26,7 +26,7 @@ curl -o .env https://raw.githubusercontent.com/pm6422/luix-db-admin/main/.env.ex
 docker compose -f docker-compose.standalone.yml up -d
 ```
 
-Open <http://localhost:8030>.
+Open <http://localhost:3040>.
 
 Whoever signs in can work on your databases. Do not expose the application to the internet without HTTPS.
 
@@ -150,11 +150,11 @@ Go 1.27 and Node.js 22 are needed.
 ```bash
 cp .env.example .env            # set APP_SECRET_KEY and ADMIN_PASSWORD
 (cd frontend && npm ci)
-npm run dev                     # http://localhost:8031
+npm run dev                     # http://localhost:3045
 npm run stop
 ```
 
-For OIDC during development, set `APP_URL=http://localhost:8031`.
+For OIDC during development, set `APP_URL=http://localhost:3045`.
 
 ```bash
 npm run test:backend            # needs Docker, starts PostgreSQL and MySQL

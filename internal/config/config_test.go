@@ -71,7 +71,7 @@ func TestLoad(t *testing.T) {
 			if wantScopes != nil && !slices.Equal(c.OIDC.Scopes, wantScopes) {
 				t.Errorf("got scopes %v, want %v", c.OIDC.Scopes, wantScopes)
 			}
-			if name == "local" && (c.AuthMode != AuthLocal || c.AdminUsername != "admin" || c.Port != 8030 || c.QueryMaxRows != 1000 || c.HistoryKept.Hours() != 720) {
+			if name == "local" && (c.AuthMode != AuthLocal || c.AdminUsername != "admin" || c.Port != 3040 || c.QueryMaxRows != 1000 || c.HistoryKept.Hours() != 720) {
 				t.Errorf("unexpected defaults: %+v", c)
 			}
 		})

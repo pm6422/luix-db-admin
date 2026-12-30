@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: ${TZ:-UTC}
-      SERVER_PORT: 8030 # inside the container; .env sets the port on the host
+      SERVER_PORT: 3040 # inside the container; .env sets the port on the host
       APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY is required}
       AUTH_MODE: oidc
       OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:?OIDC_ISSUER_URI is required}
@@ -32,7 +32,7 @@ services:
       HISTORY_RETENTION_DAYS:
       LOG_LEVEL:
     ports:
-      - "${SERVER_PORT:-8030}:8030"
+      - "${SERVER_PORT:-3040}:3040"
     volumes:
       - luix_db_admin_data:/data
     read_only: true

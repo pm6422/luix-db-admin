@@ -26,11 +26,11 @@ COPY --from=build --chown=1000:1000 /data /data
 COPY --from=build /out/luix-db-admin /app/luix-db-admin
 COPY --from=ui /ui/dist /app/static
 
-ENV TZ=UTC SERVER_PORT=8030 DATA_DIR=/data STATIC_DIR=/app/static
+ENV TZ=UTC SERVER_PORT=3040 DATA_DIR=/data STATIC_DIR=/app/static
 WORKDIR /app
 USER 1000:1000
 VOLUME /data
-EXPOSE 8030
+EXPOSE 3040
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null "http://127.0.0.1:${SERVER_PORT}/health" || exit 1
 ENTRYPOINT ["/app/luix-db-admin"]

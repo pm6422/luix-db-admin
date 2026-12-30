@@ -10,9 +10,9 @@ services:
     environment:
       TZ: ${TZ:-UTC}
       AUTH_MODE: ${AUTH_MODE:-local}
-      SERVER_PORT: 8030 # inside the container; .env sets the port on the host
+      SERVER_PORT: 3040 # inside the container; .env sets the port on the host
     ports:
-      - "${SERVER_PORT:-8030}:8030"
+      - "${SERVER_PORT:-3040}:3040"
     volumes:
       - luix_db_admin_data:/data
       # SQLite: mount the folder, not the single file. See "SQLite files" in the README.

@@ -70,7 +70,7 @@ func Load() (Config, error) {
 		LogLevel:      e.String("LOG_LEVEL", "info"),
 		DBPath:        filepath.Join(e.String("DATA_DIR", "/data"), "luix-db-admin.db"),
 		StaticDir:     e.String("STATIC_DIR", "static"),
-		AppURL:        e.Origin("APP_URL", "http://localhost:8030"),
+		AppURL:        e.Origin("APP_URL", "http://localhost:3040"),
 		SecretKey:     e.String("APP_SECRET_KEY", ""),
 		AuthMode:      e.OneOf("AUTH_MODE", AuthOIDC, AuthOIDC, AuthLocal),
 		AdminUsername: e.String("ADMIN_USERNAME", "admin"),
@@ -95,7 +95,7 @@ func Load() (Config, error) {
 	c.QueryMaxRows = e.Int("QUERY_MAX_ROWS", 1000, 1, 10_000)
 	c.HistoryKept = time.Duration(e.Int("HISTORY_RETENTION_DAYS", 30, 0, 3650)) * 24 * time.Hour
 	c.Connections = connections(e)
-	c.Port = e.Int("SERVER_PORT", 8030, 1, 65535)
+	c.Port = e.Int("SERVER_PORT", 3040, 1, 65535)
 	if len(c.SecretKey) < minSecretLength {
 		e.Problem("APP_SECRET_KEY is required and needs at least %d characters", minSecretLength)
 	}
