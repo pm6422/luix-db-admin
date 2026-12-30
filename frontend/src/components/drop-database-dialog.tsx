@@ -8,8 +8,8 @@ import {
   Label,
   LoadingButton,
   getErrorMessage,
+  FormError,
 } from "@luixtech/ui";
-import { DangerTriangleIcon as DangerTriangleBoldDuotone } from "@solar-icons/react/bold-duotone";
 import { toast } from "sonner";
 import { errorCode } from "@/lib/api";
 import { databaseKey, overviewQuery } from "@/lib/databases";
@@ -71,18 +71,7 @@ export function DropDatabaseDialog({
         size="sm"
       >
         <form onSubmit={(e) => void submit(e)} className="space-y-4">
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs leading-relaxed text-foreground"
-            >
-              <DangerTriangleBoldDuotone
-                size={16}
-                className="mt-0.5 shrink-0 text-destructive"
-              />
-              <span className="break-words whitespace-pre-wrap">{error}</span>
-            </div>
-          )}
+          <FormError message={error} />
           <div className="space-y-1.5">
             <Label htmlFor={id} className="block leading-normal break-words">
               Enter <span className="font-mono text-rose-500">{name}</span> to
