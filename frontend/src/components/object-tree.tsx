@@ -5,12 +5,12 @@ import {
   Button,
   cn,
   InlineLoading,
-  Input,
   Select,
   SelectItem,
   SelectTrigger,
   SelectValue,
   EmptyState,
+  SearchInput,
 } from "@luixtech/ui";
 import {
   AddCircleIcon as AddCircleLinear,
@@ -164,13 +164,10 @@ export function ObjectTree({
             onChange={setSchema}
           />
         )}
-        <Input
-          type="search"
-          aria-label="Search tables"
-          placeholder="Search tables"
+        <SearchInput
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="h-8 text-xs"
+          onChange={setSearch}
+          placeholder="Search tables"
         />
       </div>
       {schemas.isError ? (
