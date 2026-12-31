@@ -12,7 +12,7 @@ import {
   getErrorMessage,
   StatusBadge,
 } from "@luixtech/ui";
-import { DatabaseIcon, PencilSimpleIcon, PlusCircleIcon, PowerIcon, TrashIcon } from "@phosphor-icons/react";
+import { DatabaseIcon, PencilSimpleIcon, PlusIcon, PowerIcon, TrashIcon } from "@phosphor-icons/react";
 import { ConnectionName, ReadOnlyBadge } from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
 import { EngineLogo } from "@/components/engine-logo";
@@ -48,7 +48,7 @@ export function HomePage() {
 
   const addButton = (
     <Button onClick={() => setEditing("new")}>
-      <PlusCircleIcon size={18} />
+      <PlusIcon weight="regular" size={16} />
       Add Connection
     </Button>
   );

@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@luixtech/ui";
-import { PlusCircleIcon, XCircleIcon } from "@phosphor-icons/react";
+import { PlusIcon, XCircleIcon } from "@phosphor-icons/react";
 import { SelectList } from "@/components/select-list";
 import type { Column, Filter, FilterOp } from "@/lib/databases";
 
@@ -115,7 +115,7 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
           variant="outline"
           onClick={() => setDraft([...draft, empty])}
         >
-          <PlusCircleIcon size={16} />
+          <PlusIcon weight="regular" size={16} />
           Condition
         </Button>
         {filters.length > 0 && (

@@ -12,7 +12,7 @@ import {
   EmptyState,
   SearchInput,
 } from "@luixtech/ui";
-import { CodeBlockIcon, DownloadSimpleIcon, EyeIcon, PlusCircleIcon, SquaresFourIcon, TrashIcon } from "@phosphor-icons/react";
+import { CodeBlockIcon, DownloadSimpleIcon, EyeIcon, PlusIcon, SquaresFourIcon, TrashIcon } from "@phosphor-icons/react";
 import { DropDatabaseDialog } from "@/components/drop-database-dialog";
 import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
@@ -110,7 +110,7 @@ export function ObjectTree({
                   label="New database"
                   onClick={() => setCreating(true)}
                 >
-                  <PlusCircleIcon />
+                  <PlusIcon weight="regular" />
                 </ActionIconButton>
                 {/* The connection starts in overview.database, so it has to stay. */}
                 <ActionIconButton

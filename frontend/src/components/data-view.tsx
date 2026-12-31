@@ -14,7 +14,7 @@ import {
   SelectValue,
   getErrorMessage,
 } from "@luixtech/ui";
-import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, FunnelIcon, PlusCircleIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, FunnelIcon, PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { ChangesDialog } from "@/components/changes-dialog";
@@ -197,7 +197,7 @@ export function DataView({ table, tab }: DataViewProps) {
               change((current) => ({ ...current, added: [...current.added, {}] }))
             }
           >
-            <PlusCircleIcon />
+            <PlusIcon weight="regular" />
           </ActionIconButton>
         )}
         <ActionIconButton
