@@ -132,7 +132,7 @@ function ConnectionTitle({
           <span className="min-w-0 text-sm font-semibold">
             <ConnectionName connection={connection} />
           </span>
-          <CaretDownIcon size={14} className="shrink-0" />
+          <CaretDownIcon weight="regular" size={14} className="shrink-0" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-w-72">
           {connections.map((c) => (
@@ -372,7 +372,7 @@ function Workspace({
             onClick={() => setTreeOpen(true)}
             className="md:hidden"
           >
-            <ListIcon />
+            <ListIcon weight="regular" />
           </ActionIconButton>
           <ConnectionTitle
             connection={connection}
@@ -393,7 +393,7 @@ function Workspace({
             }
             className="ml-auto"
           >
-            <ArrowCounterClockwiseIcon />
+            <ArrowCounterClockwiseIcon weight="regular" />
           </ActionIconButton>
         </div>
 
@@ -432,7 +432,7 @@ function Workspace({
                     onClick={() => askToClose(tab)}
                     className="flex h-full items-center px-2 opacity-60 hover:opacity-100"
                   >
-                    <XCircleIcon weight="regular" size={14} />
+                    <XCircleIcon size={14} />
                   </button>
                 </div>
               );

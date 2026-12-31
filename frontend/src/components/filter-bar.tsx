@@ -101,7 +101,7 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
             label="Remove condition"
             onClick={() => setDraft(draft.filter((_, i) => i !== index))}
           >
-            <XCircleIcon weight="regular" />
+            <XCircleIcon />
           </ActionIconButton>
         </div>
       ))}

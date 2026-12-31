@@ -111,7 +111,7 @@ export function CopyCell({ ref, scroller, valueOf }: CopyCellProps) {
         copied && "text-emerald-500 hover:text-emerald-500",
       )}
     >
-      {copied ? <ChecksIcon size={14} /> : <CopyIcon size={14} />}
+      {copied ? <ChecksIcon weight="regular" size={14} /> : <CopyIcon size={14} />}
     </button>,
     target.element,
   );

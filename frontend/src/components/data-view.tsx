@@ -188,7 +188,7 @@ export function DataView({ table, tab }: DataViewProps) {
             void rows.refetch();
           }}
         >
-          <ArrowCounterClockwiseIcon className={rows.isFetching ? "animate-spin" : ""} />
+          <ArrowCounterClockwiseIcon weight="regular" className={rows.isFetching ? "animate-spin" : ""} />
         </ActionIconButton>
         {writable && data?.insertable && (
           <ActionIconButton
@@ -225,14 +225,14 @@ export function DataView({ table, tab }: DataViewProps) {
             disabled={page === 0 || locked}
             onClick={() => setPage(page - 1)}
           >
-            <CaretLeftIcon />
+            <CaretLeftIcon weight="regular" />
           </ActionIconButton>
           <ActionIconButton
             label="Next page"
             disabled={!rows.data?.hasMore || rows.isPlaceholderData || locked}
             onClick={() => setPage(page + 1)}
           >
-            <CaretRightIcon />
+            <CaretRightIcon weight="regular" />
           </ActionIconButton>
           <Select
             value={String(size)}

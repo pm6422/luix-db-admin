@@ -173,9 +173,9 @@ export function DataGrid({
                 <span className="truncate">{column.name}</span>
                 {sort?.column === column.name &&
                   (sort.desc ? (
-                    <ArrowDownIcon size={12} className="shrink-0" />
+                    <ArrowDownIcon weight="regular" size={12} className="shrink-0" />
                   ) : (
-                    <ArrowUpIcon size={12} className="shrink-0" />
+                    <ArrowUpIcon weight="regular" size={12} className="shrink-0" />
                   ))}
               </span>
               <span className="block truncate font-mono text-[10px] text-muted-foreground">
