@@ -27,6 +27,7 @@ const (
 
 // Config is the complete application configuration.
 type Config struct {
+	Profile   string // "prod" in the container image, "dev" otherwise; only shown at startup
 	Port      int
 	LogLevel  string
 	DBPath    string
@@ -67,6 +68,7 @@ type OIDC struct {
 func Load() (Config, error) {
 	e := env.Load()
 	c := Config{
+		Profile:       e.String("APP_ENV", "dev"),
 		LogLevel:      e.String("LOG_LEVEL", "info"),
 		DBPath:        filepath.Join(e.String("DATA_DIR", "/data"), "luix-db-admin.db"),
 		StaticDir:     e.String("STATIC_DIR", "static"),

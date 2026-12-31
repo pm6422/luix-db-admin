@@ -78,7 +78,7 @@ func serve(ctx context.Context, cfg config.Config, handler http.Handler) error {
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
 	banner.LogStartup(banner.StartupInfo{
-		AppName: config.AppName, Port: cfg.Port, AuthMode: strings.ToUpper(cfg.AuthMode), LogLevel: cfg.LogLevel,
+		AppName: config.AppName, Port: cfg.Port, Profiles: cfg.Profile, AuthMode: strings.ToUpper(cfg.AuthMode), LogLevel: cfg.LogLevel,
 	})
 
 	select {
