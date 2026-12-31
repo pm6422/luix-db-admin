@@ -3,7 +3,6 @@ package api
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/alexedwards/scs/v2"
 	"github.com/go-chi/chi/v5"
@@ -14,11 +13,6 @@ import (
 
 	"github.com/pm6422/luix-db-admin/internal/service"
 )
-
-const contentSecurityPolicy = "default-src 'self'; " +
-	"img-src 'self' data: https:; " + // https: for account pictures
-	"style-src 'self' 'unsafe-inline'; " +
-	"object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 
 // Deps are the collaborators of the HTTP layer. Exactly one of Local and OIDC is set.
 type Deps struct {
@@ -33,7 +27,8 @@ type Deps struct {
 // NewRouter builds the HTTP handler of the application.
 func NewRouter(deps Deps) http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.Recoverer, web.SecurityHeaders, strictHeaders)
+	// Pages show content from arbitrary databases, so what they can load is limited.
+	r.Use(middleware.Recoverer, web.StrictHeaders(web.StrictPolicy))
 	r.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
 		web.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
@@ -68,18 +63,4 @@ func NewRouter(deps Deps) http.Handler {
 
 	r.NotFound(web.SPAHandler(deps.StaticDir, []string{"/api/"}).ServeHTTP)
 	return r
-}
-
-// strictHeaders also limits what a page can load, because it shows content from arbitrary databases.
-func strictHeaders(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h := w.Header()
-		h.Set("Content-Security-Policy", contentSecurityPolicy)
-		h.Set("Referrer-Policy", "same-origin")
-		// File names under /assets/ change with their content; everything else must be checked.
-		if !strings.HasPrefix(r.URL.Path, "/assets/") {
-			h.Set("Cache-Control", "no-cache")
-		}
-		next.ServeHTTP(w, r)
-	})
 }
