@@ -94,79 +94,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Trigger Arcane Webhook for Deployment
-        env:
-          ARCANE_WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}
-          APP_URL: ${{ secrets.APP_URL }}
-        run: |
-          if [[ -z "$ARCANE_WEBHOOK_URL" ]]; then
-            echo "ARCANE_WEBHOOK_URL secret is not set; skipping Arcane webhook trigger."
-            exit 0
-          fi
-          echo "Triggering Arcane Webhook..."
-          curl -fsS -X POST "$ARCANE_WEBHOOK_URL"
-          if [[ -n "$APP_URL" ]]; then
-            echo "Waiting for service readiness and warming icon cache..."
-            sleep 5
-            for i in $(seq 1 15); do
-              if curl -fsS -o /dev/null --max-time 3 "${APP_URL%/}/icon-512.png"; then
-                echo "Service & icon ready."
-                break
-              fi
-              sleep 2
-            done
-          fi
+      - name: Deploy with Arcane
+        uses: pm6422/luix-actions/deploy@v1
+        with:
+          webhook-url: ${{ secrets.ARCANE_WEBHOOK_URL }}
+          app-url: ${{ secrets.APP_URL }}
 
-      - name: Notify ntfy on Success
-        if: success()
-        env:
-          NTFY_CI_URL: ${{ secrets.NTFY_CI_URL }}
-          APP_URL: ${{ secrets.APP_URL }}
-        run: |
-          if [[ -z "$NTFY_CI_URL" ]]; then
-            echo "NTFY_CI_URL secret is not set; skipping ntfy notification."
-            exit 0
-          fi
-          CURL_ARGS=(
-            -fsS
-            -H "Title: Build & Deploy Success"
-            -H "Priority: default"
-            -H "Tags: green_circle"
-          )
-          if [[ -n "$APP_URL" ]]; then
-            CURL_ARGS+=(
-              -H "Icon: ${APP_URL%/}/icon-512.png"
-              -H "Actions: view, Open Luix DB Admin, ${APP_URL%/}"
-            )
-          fi
-          curl "${CURL_ARGS[@]}" --data-binary @- "$NTFY_CI_URL" <<EOF
-          Image: ghcr.io/${{ steps.vars.outputs.image_path }}:${{ steps.vars.outputs.version }}
-          Arcane deployment triggered.
-          Duration: $(( ($(date +%s) - START_TIME) / 60 ))m $(( ($(date +%s) - START_TIME) % 60 ))s
-          EOF
-
-      - name: Notify ntfy on Failure
-        if: failure()
-        env:
-          NTFY_CI_URL: ${{ secrets.NTFY_CI_URL }}
-          APP_URL: ${{ secrets.APP_URL }}
-        run: |
-          if [[ -z "$NTFY_CI_URL" ]]; then
-            echo "NTFY_CI_URL secret is not set; skipping ntfy notification."
-            exit 0
-          fi
-          CURL_ARGS=(
-            -fsS
-            -H "Title: Build & Deploy Failed"
-            -H "Priority: high"
-            -H "Tags: red_circle"
-            -H "Actions: view, View Logs, ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          )
-          if [[ -n "$APP_URL" ]]; then
-            CURL_ARGS+=(-H "Icon: ${APP_URL%/}/icon-512.png")
-          fi
-          curl "${CURL_ARGS[@]}" --data-binary @- "$NTFY_CI_URL" <<EOF
-          Build or deployment failed.
-          Duration: $(( ($(date +%s) - START_TIME) / 60 ))m $(( ($(date +%s) - START_TIME) % 60 ))s
-          Check GitHub Actions logs for details.
-          EOF
+      - name: Notify ntfy
+        if: success() || failure()
+        uses: pm6422/luix-actions/notify@v1
+        with:
+          ntfy-url: ${{ secrets.NTFY_CI_URL }}
+          status: ${{ job.status }}
+          app-name: Luix DB Admin
+          app-url: ${{ secrets.APP_URL }}
+          images: ghcr.io/${{ steps.vars.outputs.image_path }}:${{ steps.vars.outputs.version }}
+          start-time: ${{ env.START_TIME }}
