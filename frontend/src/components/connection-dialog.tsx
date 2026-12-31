@@ -1,5 +1,4 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { CheckIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BaseDialog,
@@ -18,7 +17,7 @@ import {
   Textarea,
   getErrorMessage,
 } from "@luixtech/ui";
-import { COLORS } from "@/components/connection-badge";
+import { ColorMark, COLORS } from "@/components/connection-badge";
 import { EngineLogo } from "@/components/engine-logo";
 import { SelectList } from "@/components/select-list";
 import {
@@ -419,8 +418,8 @@ export function ConnectionDialog({
 
           <Field label="Color" className="col-span-3">
             {(id) => (
-              <div id={id} role="group" className="flex h-9 gap-2">
-                {Object.entries(COLORS).map(([color, background]) => {
+              <div id={id} role="group" className="-ml-1.5 flex h-9 gap-1">
+                {Object.keys(COLORS).map((color) => {
                   const selected = form.color === color;
                   return (
                     <button
@@ -429,23 +428,15 @@ export function ConnectionDialog({
                       aria-label={color || "none"}
                       aria-pressed={selected}
                       onClick={() => change({ color })}
-                      className="group flex flex-1 cursor-pointer items-center rounded-full"
+                      className="group flex w-8 cursor-pointer items-center justify-center rounded-lg"
                     >
-                      <span
+                      <ColorMark
+                        color={color}
                         className={cn(
-                          "flex h-6 w-full items-center justify-center rounded-full transition-opacity",
-                          background,
-                          !selected && "opacity-50 group-hover:opacity-80",
+                          "h-5 w-2.5 outline-offset-3 outline-current transition-transform",
+                          selected ? "outline-2" : "group-hover:scale-110",
                         )}
-                      >
-                        {selected && (
-                          <CheckIcon
-                            weight="bold"
-                            size={14}
-                            className="text-white"
-                          />
-                        )}
-                      </span>
+                      />
                     </button>
                   );
                 })}

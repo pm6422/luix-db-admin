@@ -3,11 +3,11 @@ import type { Connection } from "@/lib/databases";
 
 // Without green, which means "connected".
 export const COLORS: Record<string, string> = {
-  "": "bg-muted-foreground/70",
-  red: "bg-rose-500",
-  amber: "bg-amber-500",
-  purple: "bg-purple-500", // luix-style-ignore: a mark the user picks, not a status
-  blue: "bg-blue-500",
+  "": "text-muted-foreground/70",
+  red: "text-rose-500",
+  amber: "text-amber-500",
+  purple: "text-purple-500", // luix-style-ignore: a mark the user picks, not a status
+  blue: "text-blue-500",
 };
 
 /** An upright capsule, to tell it from the round dot of a connected database. */
@@ -22,7 +22,7 @@ export function ColorMark({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-block h-3.5 w-1.5 shrink-0 rounded-full",
+        "inline-block h-3.5 w-1.5 shrink-0 rounded-full bg-current",
         COLORS[color] ?? COLORS[""],
         className,
       )}
