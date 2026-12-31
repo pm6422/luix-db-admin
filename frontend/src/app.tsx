@@ -6,7 +6,7 @@ import {
   AccountAppearance,
 } from "@luixtech/ui";
 import { AppLayout } from "@/components/app-layout";
-import { accountApi, http, authApi } from "@/lib/api";
+import { accountApi, http } from "@/lib/api";
 import { AuthContext } from "@/lib/auth-context";
 import { AccountLayout } from "@/views/account";
 import { AccountSettingsView } from "@/views/account/settings-view";
@@ -16,7 +16,7 @@ import { WorkspacePage } from "@/views/workspace-page";
 
 export function App() {
   const { loading, config, user, refetch, retry } = useSession({
-    getConfig: authApi.getConfig,
+    getConfig: accountApi.getConfig,
     getCurrentUser: accountApi.getCurrentUser,
     http,
   });

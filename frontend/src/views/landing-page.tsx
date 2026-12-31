@@ -8,10 +8,11 @@ import {
   cn,
   signInUrl,
   usePendingNavigation,
+  type AuthConfig,
 } from "@luixtech/ui";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Brand } from "@/components/brand";
-import { authApi, type AuthConfig } from "@/lib/api";
+import { accountApi } from "@/lib/api";
 
 const ERROR_MESSAGES = {
   access_denied: "This account is not allowed to use this application.",
@@ -116,7 +117,7 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
         </div>
         {isLocal && (
           <LocalSignInCard
-            login={authApi.login}
+            login={accountApi.login}
             onSignedIn={onSignedIn}
             accentClassName="text-[#8f5cff] dark:text-[#b08cff]"
           />
