@@ -3,7 +3,7 @@ import type { Connection } from "@/lib/databases";
 
 // Without green, which means "connected".
 export const COLORS: Record<string, string> = {
-  "": "bg-muted-foreground/40",
+  "": "bg-muted-foreground/70",
   red: "bg-rose-500",
   amber: "bg-amber-500",
   purple: "bg-purple-500", // luix-style-ignore: a mark the user picks, not a status

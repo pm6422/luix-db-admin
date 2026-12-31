@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BaseDialog,
@@ -17,7 +18,7 @@ import {
   Textarea,
   getErrorMessage,
 } from "@luixtech/ui";
-import { ColorMark, COLORS } from "@/components/connection-badge";
+import { COLORS } from "@/components/connection-badge";
 import { EngineLogo } from "@/components/engine-logo";
 import { SelectList } from "@/components/select-list";
 import {
@@ -418,12 +419,8 @@ export function ConnectionDialog({
 
           <Field label="Color" className="col-span-3">
             {(id) => (
-              <div
-                id={id}
-                role="group"
-                className="grid h-9 w-full grid-cols-5 items-center gap-1 rounded-lg border border-input bg-muted/60 p-1 dark:bg-input/25"
-              >
-                {Object.keys(COLORS).map((color) => {
+              <div id={id} role="group" className="flex h-9 gap-2">
+                {Object.entries(COLORS).map(([color, background]) => {
                   const selected = form.color === color;
                   return (
                     <button
@@ -432,14 +429,23 @@ export function ConnectionDialog({
                       aria-label={color || "none"}
                       aria-pressed={selected}
                       onClick={() => change({ color })}
-                      className={cn(
-                        "flex h-full cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        selected
-                          ? "bg-background shadow-xs ring-1 ring-border dark:bg-accent dark:ring-foreground/15"
-                          : "hover:bg-background/60 dark:hover:bg-accent/50",
-                      )}
+                      className="group flex flex-1 cursor-pointer items-center rounded-full"
                     >
-                      <ColorMark color={color} className="h-4 w-2" />
+                      <span
+                        className={cn(
+                          "flex h-6 w-full items-center justify-center rounded-full transition-opacity",
+                          background,
+                          !selected && "opacity-50 group-hover:opacity-80",
+                        )}
+                      >
+                        {selected && (
+                          <CheckIcon
+                            weight="bold"
+                            size={14}
+                            className="text-white"
+                          />
+                        )}
+                      </span>
                     </button>
                   );
                 })}
