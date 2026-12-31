@@ -11,6 +11,8 @@ container and stores its own data in SQLite.
 
 ![Rows of a table](docs/images/table.png)
 
+![Changes shown as SQL before they are saved](docs/images/changes.png)
+
 ![A query and its result](docs/images/query.png)
 
 The reasons behind the design are in the [design document](docs/architecture.md) (Chinese).
