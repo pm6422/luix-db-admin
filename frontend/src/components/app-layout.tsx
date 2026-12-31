@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AccountMenu, cn, accountSwitcher, signOut } from "@luixtech/ui";
-import { UserIcon as UserBoldDuotone } from "@solar-icons/react/bold-duotone";
+import { UserIcon } from "@phosphor-icons/react";
 import { Brand } from "@/components/brand";
 import { useAuth } from "@/lib/auth-context";
 
@@ -36,7 +36,7 @@ export function AppLayout() {
             items={[
               {
                 label: "Account Settings",
-                icon: <UserBoldDuotone size={16} />,
+                icon: <UserIcon size={16} />,
                 onSelect: () => navigate("/account"),
               },
             ]}

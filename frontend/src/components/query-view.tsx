@@ -6,13 +6,7 @@ import {
   Button,
   Dialog,
 } from "@luixtech/ui";
-import {
-  BookmarkIcon as BookmarkLinear,
-  DisketteIcon as DisketteLinear,
-  HistoryIcon as HistoryLinear,
-  PlayIcon as PlayLinear,
-  StopIcon as StopLinear,
-} from "@solar-icons/react/linear";
+import { BookmarkSimpleIcon, ClockCounterClockwiseIcon, FloppyDiskIcon, PlayIcon, StopIcon } from "@phosphor-icons/react";
 import { HistoryDialog } from "@/components/history-dialog";
 import { Picker } from "@/components/object-tree";
 import { QueryResults, type Execution } from "@/components/query-results";
@@ -184,7 +178,7 @@ export default function QueryView({
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 p-2 text-xs sm:px-3">
         {isRunning ? (
           <Button size="sm" variant="outline" onClick={cancel}>
-            <StopLinear size={16} />
+            <StopIcon size={16} />
             Cancel
           </Button>
         ) : (
@@ -194,7 +188,7 @@ export default function QueryView({
             disabled={!text.trim()}
             onClick={() => void run()}
           >
-            <PlayLinear size={16} />
+            <PlayIcon size={16} />
             Run
           </Button>
         )}
@@ -229,16 +223,16 @@ export default function QueryView({
             disabled={!text.trim()}
             onClick={() => setDialog("save")}
           >
-            <DisketteLinear />
+            <FloppyDiskIcon />
           </ActionIconButton>
           <ActionIconButton
             label="Saved queries"
             onClick={() => setDialog("saved")}
           >
-            <BookmarkLinear />
+            <BookmarkSimpleIcon />
           </ActionIconButton>
           <ActionIconButton label="History" onClick={() => setDialog("history")}>
-            <HistoryLinear />
+            <ClockCounterClockwiseIcon />
           </ActionIconButton>
         </div>
       </div>

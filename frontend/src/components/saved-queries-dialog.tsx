@@ -14,7 +14,7 @@ import {
   EmptyState,
   FormError,
 } from "@luixtech/ui";
-import { TrashBinMinimalisticIcon as TrashBinMinimalisticLinear } from "@solar-icons/react/linear";
+import { TrashIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { ErrorText } from "@/components/error-text";
 import { ENGINE_LABELS, type EngineName } from "@/lib/databases";
@@ -82,7 +82,7 @@ export function SavedQueriesDialog({
                 onClickYes={() => remove(query)}
               >
                 <ActionIconButton label={`Delete ${query.name}`}>
-                  <TrashBinMinimalisticLinear />
+                  <TrashIcon />
                 </ActionIconButton>
               </ConfirmDialog>
             </li>

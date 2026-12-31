@@ -7,10 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-  CheckReadIcon as CheckReadLinear,
-  CopyIcon as CopyLinear,
-} from "@solar-icons/react/linear";
+import { ChecksIcon, CopyIcon } from "@phosphor-icons/react";
 import { cn, copyText } from "@luixtech/ui";
 import { toast } from "sonner";
 import type { Cell } from "@/lib/databases";
@@ -114,7 +111,7 @@ export function CopyCell({ ref, scroller, valueOf }: CopyCellProps) {
         copied && "text-emerald-500 hover:text-emerald-500",
       )}
     >
-      {copied ? <CheckReadLinear size={14} /> : <CopyLinear size={14} />}
+      {copied ? <ChecksIcon size={14} /> : <CopyIcon size={14} />}
     </button>,
     target.element,
   );

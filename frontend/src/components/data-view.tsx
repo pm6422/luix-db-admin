@@ -14,14 +14,7 @@ import {
   SelectValue,
   getErrorMessage,
 } from "@luixtech/ui";
-import {
-  AddCircleIcon as AddCircleLinear,
-  AltArrowLeftIcon as AltArrowLeftLinear,
-  AltArrowRightIcon as AltArrowRightLinear,
-  DownloadMinimalisticIcon as DownloadLinear,
-  FilterIcon as FilterLinear,
-  RestartIcon as RestartLinear,
-} from "@solar-icons/react/linear";
+import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, FunnelIcon, PlusCircleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { ChangesDialog } from "@/components/changes-dialog";
@@ -185,7 +178,7 @@ export function DataView({ table, tab }: DataViewProps) {
           onClick={() => setFiltering(!filtering)}
           className={filters.length ? "text-blue-500" : undefined}
         >
-          <FilterLinear />
+          <FunnelIcon />
         </ActionIconButton>
         <ActionIconButton
           label="Reload"
@@ -195,7 +188,7 @@ export function DataView({ table, tab }: DataViewProps) {
             void rows.refetch();
           }}
         >
-          <RestartLinear className={rows.isFetching ? "animate-spin" : ""} />
+          <ArrowCounterClockwiseIcon className={rows.isFetching ? "animate-spin" : ""} />
         </ActionIconButton>
         {writable && data?.insertable && (
           <ActionIconButton
@@ -204,7 +197,7 @@ export function DataView({ table, tab }: DataViewProps) {
               change((current) => ({ ...current, added: [...current.added, {}] }))
             }
           >
-            <AddCircleLinear />
+            <PlusCircleIcon />
           </ActionIconButton>
         )}
         <ActionIconButton
@@ -212,7 +205,7 @@ export function DataView({ table, tab }: DataViewProps) {
           disabled={!columns || locked}
           onClick={() => setExporting(true)}
         >
-          <DownloadLinear />
+          <DownloadSimpleIcon />
         </ActionIconButton>
         <Total
           estimate={filters.length ? null : object?.estimatedRows}
@@ -232,14 +225,14 @@ export function DataView({ table, tab }: DataViewProps) {
             disabled={page === 0 || locked}
             onClick={() => setPage(page - 1)}
           >
-            <AltArrowLeftLinear />
+            <CaretLeftIcon />
           </ActionIconButton>
           <ActionIconButton
             label="Next page"
             disabled={!rows.data?.hasMore || rows.isPlaceholderData || locked}
             onClick={() => setPage(page + 1)}
           >
-            <AltArrowRightLinear />
+            <CaretRightIcon />
           </ActionIconButton>
           <Select
             value={String(size)}

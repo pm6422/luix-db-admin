@@ -32,13 +32,7 @@ import {
   SheetTitle,
   getErrorMessage,
 } from "@luixtech/ui";
-import {
-  AltArrowDownIcon as AltArrowDownLinear,
-  CodeSquareIcon as CodeSquareLinear,
-  CloseCircleIcon as CloseCircleLinear,
-  HamburgerMenuIcon as HamburgerMenuLinear,
-  RestartIcon as RestartLinear,
-} from "@solar-icons/react/linear";
+import { ArrowCounterClockwiseIcon, CaretDownIcon, CodeBlockIcon, ListIcon, XCircleIcon } from "@phosphor-icons/react";
 import {
   ConnectionName,
   ReadOnlyBadge,
@@ -138,7 +132,7 @@ function ConnectionTitle({
           <span className="min-w-0 text-sm font-semibold">
             <ConnectionName connection={connection} />
           </span>
-          <AltArrowDownLinear size={14} className="shrink-0" />
+          <CaretDownIcon size={14} className="shrink-0" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-w-72">
           {connections.map((c) => (
@@ -378,7 +372,7 @@ function Workspace({
             onClick={() => setTreeOpen(true)}
             className="md:hidden"
           >
-            <HamburgerMenuLinear />
+            <ListIcon />
           </ActionIconButton>
           <ConnectionTitle
             connection={connection}
@@ -399,7 +393,7 @@ function Workspace({
             }
             className="ml-auto"
           >
-            <RestartLinear />
+            <ArrowCounterClockwiseIcon />
           </ActionIconButton>
         </div>
 
@@ -428,7 +422,7 @@ function Workspace({
                     className="flex h-full min-w-0 items-center gap-1.5 pl-3"
                   >
                     {tab.query && (
-                      <CodeSquareLinear size={14} className="shrink-0" />
+                      <CodeBlockIcon size={14} className="shrink-0" />
                     )}
                     <span className="truncate">{tab.name}</span>
                   </button>
@@ -438,7 +432,7 @@ function Workspace({
                     onClick={() => askToClose(tab)}
                     className="flex h-full items-center px-2 opacity-60 hover:opacity-100"
                   >
-                    <CloseCircleLinear size={14} />
+                    <XCircleIcon weight="regular" size={14} />
                   </button>
                 </div>
               );

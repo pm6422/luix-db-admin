@@ -12,14 +12,7 @@ import {
   EmptyState,
   SearchInput,
 } from "@luixtech/ui";
-import {
-  AddCircleIcon as AddCircleLinear,
-  CodeSquareIcon as CodeSquareLinear,
-  DownloadMinimalisticIcon as DownloadLinear,
-  EyeIcon as EyeLinear,
-  TrashBinMinimalisticIcon as TrashBinMinimalisticLinear,
-  Widget4Icon as Widget4Linear,
-} from "@solar-icons/react/linear";
+import { CodeBlockIcon, DownloadSimpleIcon, EyeIcon, PlusCircleIcon, SquaresFourIcon, TrashIcon } from "@phosphor-icons/react";
 import { DropDatabaseDialog } from "@/components/drop-database-dialog";
 import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
@@ -92,7 +85,7 @@ export function ObjectTree({
             onClick={() => onNewQuery({ database, schema })}
             className="flex-1"
           >
-            <CodeSquareLinear size={16} />
+            <CodeBlockIcon size={16} />
             New Query
           </Button>
           <ActionIconButton
@@ -100,7 +93,7 @@ export function ObjectTree({
             disabled={overview.schemas ? !schema : overview.databases && !database}
             onClick={() => setExporting(true)}
           >
-            <DownloadLinear />
+            <DownloadSimpleIcon />
           </ActionIconButton>
         </div>
         {overview.databases && (
@@ -117,7 +110,7 @@ export function ObjectTree({
                   label="New database"
                   onClick={() => setCreating(true)}
                 >
-                  <AddCircleLinear />
+                  <PlusCircleIcon />
                 </ActionIconButton>
                 {/* The connection starts in overview.database, so it has to stay. */}
                 <ActionIconButton
@@ -125,7 +118,7 @@ export function ObjectTree({
                   disabled={!database || database === overview.database}
                   onClick={() => setDropping(true)}
                 >
-                  <TrashBinMinimalisticLinear />
+                  <TrashIcon />
                 </ActionIconButton>
               </>
             )}
@@ -255,7 +248,7 @@ function Objects({ place, search, active, onOpen }: ObjectsProps) {
           active?.name === object.name &&
           active.schema === place.schema &&
           active.database === place.database;
-        const Icon = object.kind.endsWith("view") ? EyeLinear : Widget4Linear;
+        const Icon = object.kind.endsWith("view") ? EyeIcon : SquaresFourIcon;
         return (
           <li key={object.name}>
             <button

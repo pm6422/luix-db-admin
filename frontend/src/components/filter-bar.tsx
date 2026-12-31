@@ -8,10 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@luixtech/ui";
-import {
-  AddCircleIcon as AddCircleLinear,
-  CloseCircleIcon as CloseCircleLinear,
-} from "@solar-icons/react/linear";
+import { PlusCircleIcon, XCircleIcon } from "@phosphor-icons/react";
 import { SelectList } from "@/components/select-list";
 import type { Column, Filter, FilterOp } from "@/lib/databases";
 
@@ -104,7 +101,7 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
             label="Remove condition"
             onClick={() => setDraft(draft.filter((_, i) => i !== index))}
           >
-            <CloseCircleLinear />
+            <XCircleIcon weight="regular" />
           </ActionIconButton>
         </div>
       ))}
@@ -118,7 +115,7 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
           variant="outline"
           onClick={() => setDraft([...draft, empty])}
         >
-          <AddCircleLinear size={16} />
+          <PlusCircleIcon size={16} />
           Condition
         </Button>
         {filters.length > 0 && (

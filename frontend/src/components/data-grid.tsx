@@ -8,13 +8,7 @@ import {
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@luixtech/ui";
-import {
-  ArrowDownIcon as ArrowDownLinear,
-  ArrowUpIcon as ArrowUpLinear,
-  KeyMinimalisticIcon as KeyMinimalisticLinear,
-  TrashBinMinimalisticIcon as TrashBinMinimalisticLinear,
-  UndoLeftIcon as UndoLeftLinear,
-} from "@solar-icons/react/linear";
+import { ArrowDownIcon, ArrowUUpLeftIcon, ArrowUpIcon, KeyIcon, TrashIcon } from "@phosphor-icons/react";
 import { CopyCell, type CopyCellHandle } from "@/components/copy-cell";
 import { formatSize, type Cell, type Sort } from "@/lib/databases";
 
@@ -171,7 +165,7 @@ export function DataGrid({
             >
               <span className="flex items-center gap-1 font-semibold">
                 {column.primaryKey && (
-                  <KeyMinimalisticLinear
+                  <KeyIcon
                     size={12}
                     className="shrink-0 text-amber-500"
                   />
@@ -179,9 +173,9 @@ export function DataGrid({
                 <span className="truncate">{column.name}</span>
                 {sort?.column === column.name &&
                   (sort.desc ? (
-                    <ArrowDownLinear size={12} className="shrink-0" />
+                    <ArrowDownIcon size={12} className="shrink-0" />
                   ) : (
-                    <ArrowUpLinear size={12} className="shrink-0" />
+                    <ArrowUpIcon size={12} className="shrink-0" />
                   ))}
               </span>
               <span className="block truncate font-mono text-[10px] text-muted-foreground">
@@ -273,7 +267,7 @@ function RowNumber({ label, state, onToggle }: RowNumberProps) {
   const className =
     "sticky left-0 z-10 flex items-center justify-end bg-background px-2 text-muted-foreground/60 tabular-nums select-none";
   if (!onToggle) return <div className={className}>{label}</div>;
-  const Icon = state === "deleted" ? UndoLeftLinear : TrashBinMinimalisticLinear;
+  const Icon = state === "deleted" ? ArrowUUpLeftIcon : TrashIcon;
   const action =
     state === "deleted"
       ? `Keep row ${label}`

@@ -12,13 +12,7 @@ import {
   getErrorMessage,
   StatusBadge,
 } from "@luixtech/ui";
-import { DatabaseIcon as DatabaseBoldDuotone } from "@solar-icons/react/bold-duotone";
-import {
-  AddCircleIcon as AddCircleLinear,
-  Pen2Icon as Pen2Linear,
-  PowerIcon as PowerLinear,
-  TrashBin2Icon as TrashBin2Linear,
-} from "@solar-icons/react/linear";
+import { DatabaseIcon, PencilSimpleIcon, PlusCircleIcon, PowerIcon, TrashIcon } from "@phosphor-icons/react";
 import { ConnectionName, ReadOnlyBadge } from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
 import { EngineLogo } from "@/components/engine-logo";
@@ -54,7 +48,7 @@ export function HomePage() {
 
   const addButton = (
     <Button onClick={() => setEditing("new")}>
-      <AddCircleLinear size={18} />
+      <PlusCircleIcon size={18} />
       Add Connection
     </Button>
   );
@@ -63,7 +57,7 @@ export function HomePage() {
       <div className="flex w-full flex-1 flex-col px-3 py-5 sm:px-5">
         {connections.data.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <DatabaseBoldDuotone size={48} className="text-muted-foreground/60" />
+            <DatabaseIcon size={48} weight="duotone" className="text-muted-foreground/60" />
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
               No connections yet
             </h1>
@@ -183,11 +177,11 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
       <div className="relative z-10 flex shrink-0 gap-1">
         {connection.connected && (
           <ActionIconButton label="Disconnect" onClick={() => void disconnect()}>
-            <PowerLinear />
+            <PowerIcon />
           </ActionIconButton>
         )}
         <ActionIconButton label="Edit" onClick={onEdit}>
-          <Pen2Linear />
+          <PencilSimpleIcon />
         </ActionIconButton>
         {!connection.preset && (
           <ConfirmDialog
@@ -198,7 +192,7 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
             onClickYes={remove}
           >
             <ActionIconButton label="Delete">
-              <TrashBin2Linear />
+              <TrashIcon />
             </ActionIconButton>
           </ConfirmDialog>
         )}

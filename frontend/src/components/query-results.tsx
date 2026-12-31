@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ActionIconButton, cn } from "@luixtech/ui";
-import { DownloadMinimalisticIcon as DownloadLinear } from "@solar-icons/react/linear";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { DataGrid } from "@/components/data-grid";
 import { ExportDialog } from "@/components/export-dialog";
@@ -76,7 +76,7 @@ export function QueryResults({ execution }: { execution: Execution }) {
                 disabled={running}
                 onClick={() => setExporting(result.sql)}
               >
-                <DownloadLinear />
+                <DownloadSimpleIcon />
               </ActionIconButton>
             )}
           </div>
