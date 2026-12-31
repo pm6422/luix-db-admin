@@ -106,10 +106,11 @@ jobs:
           echo "Triggering Arcane Webhook..."
           curl -fsS -X POST "$ARCANE_WEBHOOK_URL"
           if [[ -n "$APP_URL" ]]; then
-            echo "Waiting for service readiness..."
+            echo "Waiting for service readiness and warming icon cache..."
+            sleep 5
             for i in $(seq 1 15); do
-              if curl -fsS -o /dev/null --max-time 3 "${APP_URL%/}/health"; then
-                echo "Service ready."
+              if curl -fsS -o /dev/null --max-time 3 "${APP_URL%/}/icon-512.png"; then
+                echo "Service & icon ready."
                 break
               fi
               sleep 2
