@@ -5,6 +5,7 @@ import {
   LocalSignInCard,
   LUIXTECH_PORTAL_URL,
   LuixTechLogo,
+  SignInButton,
   cn,
   signInUrl,
   usePendingNavigation,
@@ -48,23 +49,11 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
       <header className="relative z-20 mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Brand />
         {!isLocal && (
-          <a
+          <SignInButton
             href={signInLink}
-            onClick={onSignInClick}
-            aria-busy={signingIn}
-            className={cn(
-              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary/80 px-4 text-xs font-semibold tracking-tight text-secondary-foreground transition-all duration-200 hover:bg-secondary active:scale-95",
-              signingIn && "pointer-events-none opacity-80",
-            )}
-          >
-            {signingIn && (
-              <span
-                aria-hidden="true"
-                className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
-              />
-            )}
-            {signingIn ? "Signing In..." : "Sign In"}
-          </a>
+            pending={signingIn}
+            onNavigate={onSignInClick}
+          />
         )}
       </header>
 
