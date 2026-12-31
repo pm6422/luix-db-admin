@@ -32,7 +32,7 @@ import {
   SheetTitle,
   getErrorMessage,
 } from "@luixtech/ui";
-import { ArrowCounterClockwiseIcon, CaretDownIcon, CodeBlockIcon, ListIcon, XCircleIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, CaretDownIcon, CodeBlockIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import {
   ConnectionName,
   ReadOnlyBadge,
@@ -393,7 +393,7 @@ function Workspace({
             }
             className="ml-auto"
           >
-            <ArrowCounterClockwiseIcon weight="regular" />
+            <ArrowsClockwiseIcon weight="regular" />
           </ActionIconButton>
         </div>
 
@@ -432,7 +432,7 @@ function Workspace({
                     onClick={() => askToClose(tab)}
                     className="flex h-full items-center px-2 opacity-60 hover:opacity-100"
                   >
-                    <XCircleIcon size={14} />
+                    <XIcon weight="bold" size={14} />
                   </button>
                 </div>
               );

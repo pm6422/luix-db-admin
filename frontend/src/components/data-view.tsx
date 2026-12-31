@@ -14,7 +14,7 @@ import {
   SelectValue,
   getErrorMessage,
 } from "@luixtech/ui";
-import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, FunnelIcon, PlusIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, FunnelIcon, PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { ChangesDialog } from "@/components/changes-dialog";
@@ -188,7 +188,7 @@ export function DataView({ table, tab }: DataViewProps) {
             void rows.refetch();
           }}
         >
-          <ArrowCounterClockwiseIcon weight="regular" className={rows.isFetching ? "animate-spin" : ""} />
+          <ArrowsClockwiseIcon weight="regular" className={rows.isFetching ? "animate-spin" : ""} />
         </ActionIconButton>
         {writable && data?.insertable && (
           <ActionIconButton
