@@ -288,7 +288,7 @@ function RowNumber({ label, state, onToggle }: RowNumberProps) {
       )}
     >
       <span className="group-hover/number:hidden">{label}</span>
-      <Icon size={14} className="hidden group-hover/number:block" />
+      <Icon size={14} weight={state === "deleted" ? "regular" : "fill"} className="hidden group-hover/number:block" />
     </button>
   );
 }
