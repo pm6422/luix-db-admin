@@ -418,22 +418,31 @@ export function ConnectionDialog({
 
           <Field label="Color" className="col-span-3">
             {(id) => (
-              <div id={id} role="group" className="flex h-9 items-center gap-0.5 sm:gap-1.5">
-                {Object.keys(COLORS).map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    aria-label={color || "none"}
-                    aria-pressed={form.color === color}
-                    onClick={() => change({ color })}
-                    className={cn(
-                      "flex size-7 items-center justify-center rounded-full border border-transparent",
-                      form.color === color && "border-foreground/60",
-                    )}
-                  >
-                    <ColorMark color={color} className="h-4 w-2" />
-                  </button>
-                ))}
+              <div
+                id={id}
+                role="group"
+                className="grid h-9 w-full grid-cols-5 items-center gap-1 rounded-lg border border-input bg-muted/60 p-1 dark:bg-input/25"
+              >
+                {Object.keys(COLORS).map((color) => {
+                  const selected = form.color === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={color || "none"}
+                      aria-pressed={selected}
+                      onClick={() => change({ color })}
+                      className={cn(
+                        "flex h-full cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        selected
+                          ? "bg-background shadow-xs ring-1 ring-border dark:bg-accent dark:ring-foreground/15"
+                          : "hover:bg-background/60 dark:hover:bg-accent/50",
+                      )}
+                    >
+                      <ColorMark color={color} className="h-4 w-2" />
+                    </button>
+                  );
+                })}
               </div>
             )}
           </Field>
