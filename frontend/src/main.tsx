@@ -1,9 +1,13 @@
-import axios from "axios";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { ThemeProvider, Toaster, TooltipProvider } from "@luixtech/ui";
+import {
+  ThemeProvider,
+  Toaster,
+  TooltipProvider,
+  retryTemporaryError,
+} from "@luixtech/ui";
 import { App } from "./app";
 import "./main.css";
 
@@ -11,9 +15,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 15_000,
-      // An answer from the server does not get better by asking again.
-      retry: (count, error) =>
-        count < 1 && axios.isAxiosError(error) && !error.response,
+      retry: retryTemporaryError,
       refetchOnWindowFocus: false,
     },
   },
