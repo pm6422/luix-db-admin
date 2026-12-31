@@ -12,11 +12,11 @@ import {
   LoadingButton,
   getErrorMessage,
   EmptyState,
+  ErrorText,
   FormError,
 } from "@luixtech/ui";
 import { TrashIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { ErrorText } from "@/components/error-text";
 import { ENGINE_LABELS, type EngineName } from "@/lib/databases";
 import {
   savedQueriesApi,

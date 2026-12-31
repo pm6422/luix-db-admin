@@ -10,11 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
   EmptyState,
+  ErrorText,
   SearchInput,
 } from "@luixtech/ui";
 import { CodeBlockIcon, DownloadSimpleIcon, EyeIcon, PlusIcon, SquaresFourIcon, TrashIcon } from "@phosphor-icons/react";
 import { DropDatabaseDialog } from "@/components/drop-database-dialog";
-import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
 import { NewDatabaseDialog } from "@/components/new-database-dialog";
 import { SelectList } from "@/components/select-list";

@@ -4,10 +4,10 @@ import {
   BaseDialog,
   Button,
   Dialog,
+  ErrorText,
   InlineLoading,
   LoadingButton,
 } from "@luixtech/ui";
-import { ErrorText } from "@/components/error-text";
 import type { Change } from "@/lib/changes";
 import type { TableRef } from "@/lib/databases";
 import { applyChanges, previewChanges } from "@/lib/queries";

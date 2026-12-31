@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { InlineLoading } from "@luixtech/ui";
-import { ErrorText } from "@/components/error-text";
+import { ErrorText, InlineLoading } from "@luixtech/ui";
 import { tableQuery, type TableDetails, type TableRef } from "@/lib/databases";
 
 interface DetailsProps {

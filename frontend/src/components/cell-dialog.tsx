@@ -4,12 +4,12 @@ import {
   BaseDialog,
   Button,
   Dialog,
+  ErrorText,
   InlineLoading,
   Textarea,
   copyText,
 } from "@luixtech/ui";
 import { toast } from "sonner";
-import { ErrorText } from "@/components/error-text";
 import type { Value } from "@/lib/changes";
 import {
   databaseKey,

@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  ErrorText,
   InlineLoading,
   Sheet,
   SheetContent,
@@ -37,7 +38,6 @@ import {
   ConnectionName,
   ReadOnlyBadge,
 } from "@/components/connection-badge";
-import { ErrorText } from "@/components/error-text";
 import { ObjectTree } from "@/components/object-tree";
 import { TableView } from "@/components/table-view";
 import {

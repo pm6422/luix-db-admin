@@ -7,6 +7,7 @@ import {
   Button,
   cn,
   ConfirmDialog,
+  ErrorText,
   InlineLoading,
   LuixTechFooter,
   getErrorMessage,
@@ -16,7 +17,6 @@ import { DatabaseIcon, PencilSimpleIcon, PlusIcon, PowerIcon, TrashIcon } from "
 import { ConnectionName, ReadOnlyBadge } from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
 import { EngineLogo } from "@/components/engine-logo";
-import { ErrorText } from "@/components/error-text";
 import {
   connectionsApi,
   connectionsQuery,

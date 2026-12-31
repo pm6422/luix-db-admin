@@ -7,6 +7,7 @@ import {
 import {
   ActionIconButton,
   Button,
+  ErrorText,
   InlineLoading,
   Select,
   SelectItem,
@@ -19,7 +20,6 @@ import { toast } from "sonner";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { ChangesDialog } from "@/components/changes-dialog";
 import { DataGrid, type GridRow } from "@/components/data-grid";
-import { ErrorText } from "@/components/error-text";
 import { ExportDialog } from "@/components/export-dialog";
 import { FilterBar } from "@/components/filter-bar";
 import { SelectList } from "@/components/select-list";

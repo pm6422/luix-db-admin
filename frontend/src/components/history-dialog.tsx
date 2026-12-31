@@ -9,9 +9,9 @@ import {
   getErrorMessage,
   InlineLoading,
   EmptyState,
+  ErrorText,
 } from "@luixtech/ui";
 import { toast } from "sonner";
-import { ErrorText } from "@/components/error-text";
 import { countRows } from "@/components/query-results";
 import { useAuth } from "@/lib/auth-context";
 import { clearHistory, historyQuery, type HistoryEntry } from "@/lib/queries";
