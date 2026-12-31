@@ -476,7 +476,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 本项目计划使用 Apache License 2.0。
 
-图标使用 `@solar-icons/react`（代码 MIT，图形为 480 Design 的 Solar Icons，CC BY 4.0）。**README 与界面的“关于”处必须署名**。
+图标使用 `@phosphor-icons/react`（代码和图形都是 MIT），不需要在界面里署名。
 
 不要引入 `solar-icon-set`：它是 GPL-3.0，会被打包进前端，与 Apache 2.0 的说法冲突。`@luixtech/ui` 从 0.4.0 起已不再使用它，因此本项目要求 0.4.0 及以上。CI 增加依赖许可证检查，防止以后再次引入。
 
@@ -509,6 +509,6 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 2026-12-25：
 
-1. 图标库换成 `@solar-icons/react`（第 13 节）。
+1. 图标库不用 `solar-icon-set`（第 13 节）。当时换成了 `@solar-icons/react`，2026-12-31 又换成 `@phosphor-icons/react`。
 2. 本地登录移到 luix-go，与 luix-scheduler 共用（第 4 节）。
 3. 建表、改表放在第二期，第一期通过 SQL 编辑器手写。
