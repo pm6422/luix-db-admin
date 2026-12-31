@@ -60,7 +60,7 @@
 | 前端 | React 19、TypeScript、Vite、Tailwind CSS v4、`@luixtech/ui` | TanStack Query 获取数据 |
 | SQL 编辑器 | CodeMirror 6 + `@codemirror/lang-sql` | 自带三种方言，体积比 Monaco 小 |
 | 数据表格 | TanStack Virtual | 只渲染可见行；排序和筛选都在数据库完成，所以不需要 TanStack Table |
-| 部署 | Alpine 镜像、GitHub Actions、GHCR | amd64 与 arm64 |
+| 部署 | Alpine 镜像、GitHub Actions、GHCR | amd64 |
 
 界面与 README 使用英文，代码注释使用英文。端口：服务 `3040`，前端开发服务器 `3045`。
 
