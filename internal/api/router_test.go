@@ -50,6 +50,7 @@ func startApp(t *testing.T, cfg config.Config, conn *sql.DB, jar http.CookieJar)
 	t.Helper()
 	srv := httptest.NewUnstartedServer(nil)
 	cfg.AppURL = "http://" + srv.Listener.Addr().String()
+	cfg.OIDC.AppURL, cfg.OIDC.LazyDiscovery = cfg.AppURL, true
 	cfg.StaticDir = t.TempDir()
 	if err := os.WriteFile(filepath.Join(cfg.StaticDir, "index.html"), []byte("page"), 0o600); err != nil {
 		t.Fatal(err)
@@ -154,7 +155,7 @@ func TestOIDCSignIn(t *testing.T) {
 			conn, jar := openStore(t), newJar(t)
 			cfg := config.Config{
 				AuthMode: config.AuthOIDC, SecretKey: "0123456789abcdef", AdminEmails: []string{"admin@example.com"},
-				OIDC: config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}},
+				OIDC: auth.OIDCConfig{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}},
 			}
 			srv, client := startApp(t, cfg, conn, jar)
 			// The client follows the redirects to the provider and back.
@@ -185,7 +186,7 @@ func TestOIDCRoleSignIn(t *testing.T) {
 			conn, jar := openStore(t), newJar(t)
 			cfg := localConfig()
 			cfg.AuthMode = config.AuthOIDC
-			cfg.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email", "roles"}}
+			cfg.OIDC = auth.OIDCConfig{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email", "roles"}}
 			srv, client := startApp(t, cfg, conn, jar)
 			status(t, client, "GET", srv.URL+auth.LoginPath, "")
 			expect(t, "access", status(t, client, "GET", srv.URL+protectedPath, ""), tc.want)
@@ -199,7 +200,7 @@ func TestRemovingEmailsEndsSessionsWithoutRole(t *testing.T) {
 	conn, jar := openStore(t), newJar(t)
 	cfg := localConfig()
 	cfg.AuthMode, cfg.AdminEmails = config.AuthOIDC, []string{"admin@example.com"}
-	cfg.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
+	cfg.OIDC = auth.OIDCConfig{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
 	srv, client := startApp(t, cfg, conn, jar)
 	status(t, client, "GET", srv.URL+auth.LoginPath, "")
 	expect(t, "listed email", status(t, client, "GET", srv.URL+protectedPath, ""), 200)
@@ -214,7 +215,7 @@ func TestModeChangeEndsSessions(t *testing.T) {
 	conn, jar := openStore(t), newJar(t)
 	oidc := localConfig()
 	oidc.AuthMode, oidc.AdminEmails = config.AuthOIDC, []string{"admin@example.com"}
-	oidc.OIDC = config.OIDC{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
+	oidc.OIDC = auth.OIDCConfig{IssuerURI: provider.URL, ClientID: "client", ClientSecret: "secret", Scopes: []string{"openid", "email"}}
 	srv, client := startApp(t, oidc, conn, jar)
 	status(t, client, "GET", srv.URL+auth.LoginPath, "")
 	expect(t, "OIDC session", status(t, client, "GET", srv.URL+protectedPath, ""), 200)

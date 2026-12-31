@@ -3,10 +3,9 @@ package config
 
 import (
 	"path/filepath"
-	"slices"
-	"strings"
 	"time"
 
+	"github.com/pm6422/luix-go/auth"
 	"github.com/pm6422/luix-go/env"
 
 	"github.com/pm6422/luix-db-admin/internal/engine"
@@ -19,8 +18,7 @@ const (
 	AuthOIDC  = "oidc"
 
 	// AdminRole is the role at the identity provider that allows signing in when ADMIN_EMAILS is empty.
-	AdminRole  = "luix-db-admin:admin"
-	rolesScope = "roles"
+	AdminRole = "luix-db-admin:admin"
 
 	minSecretLength = 16
 )
@@ -39,7 +37,7 @@ type Config struct {
 	AdminUsername string
 	AdminPassword string
 	AdminEmails   []string // empty: the identity provider decides with AdminRole
-	OIDC          OIDC
+	OIDC          auth.OIDCConfig
 
 	Connections  []Connection
 	SQLiteRoots  []string // folders whose SQLite files may be opened
@@ -53,14 +51,6 @@ type Connection struct {
 	Key  string // lower case
 	Name string
 	engine.Target
-}
-
-// OIDC holds the identity provider settings.
-type OIDC struct {
-	IssuerURI    string
-	ClientID     string
-	ClientSecret string
-	Scopes       []string
 }
 
 // Load reads .env (which never overrides real variables) and the environment. It reports every
@@ -78,13 +68,6 @@ func Load() (Config, error) {
 		AdminUsername: e.String("ADMIN_USERNAME", "admin"),
 		AdminPassword: e.Secret("ADMIN_PASSWORD", ""),
 		AdminEmails:   e.List("ADMIN_EMAILS", ""),
-		OIDC: OIDC{
-			// Kept as given: the issuer must match the provider's own spelling exactly.
-			IssuerURI:    e.String("OIDC_ISSUER_URI", ""),
-			ClientID:     e.String("OIDC_CLIENT_ID", ""),
-			ClientSecret: e.String("OIDC_CLIENT_SECRET", ""),
-			Scopes:       strings.Fields(e.String("OIDC_SCOPES", "openid profile email")),
-		},
 	}
 
 	for _, root := range e.List("SQLITE_ROOTS", "/databases") {
@@ -107,14 +90,11 @@ func Load() (Config, error) {
 			e.Problem("ADMIN_PASSWORD is required when AUTH_MODE=local")
 		}
 	case AuthOIDC:
-		if c.OIDC.IssuerURI == "" || c.OIDC.ClientID == "" || c.OIDC.ClientSecret == "" {
-			e.Problem("OIDC_ISSUER_URI, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET are required when AUTH_MODE=oidc")
-		}
+		var needed []string
 		if len(c.AdminEmails) == 0 {
-			if !slices.Contains(c.OIDC.Scopes, rolesScope) {
-				c.OIDC.Scopes = append(c.OIDC.Scopes, rolesScope)
-			}
+			needed = append(needed, auth.RolesScope)
 		}
+		c.OIDC = auth.OIDCFromEnv(e, c.AppURL, needed...)
 	}
 	return c, e.Err()
 }

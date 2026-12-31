@@ -40,11 +40,7 @@ func NewAuth(ctx context.Context, cfg config.Config, conn *sql.DB) (deps Deps, s
 	deps = Deps{StaticDir: cfg.StaticDir, Sessions: sessions, Accounts: accounts}
 
 	if cfg.AuthMode == config.AuthOIDC {
-		deps.OIDC, err = auth.NewOIDCHandler(ctx, auth.OIDCConfig{
-			IssuerURI: cfg.OIDC.IssuerURI, ClientID: cfg.OIDC.ClientID, ClientSecret: cfg.OIDC.ClientSecret,
-			Scopes: cfg.OIDC.Scopes, AppURL: cfg.AppURL,
-			LazyDiscovery: true,
-		}, sessions, accounts)
+		deps.OIDC, err = auth.NewOIDCHandler(ctx, cfg.OIDC, sessions, accounts)
 	} else {
 		deps.Local, err = auth.NewLocalHandler(auth.LocalConfig{
 			Username: cfg.AdminUsername, Password: cfg.AdminPassword, SecretKey: cfg.SecretKey,
