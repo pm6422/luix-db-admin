@@ -3,17 +3,12 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
-	"net"
-	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"strings"
 	"syscall"
-	"time"
 
 	dbadmin "github.com/pm6422/luix-db-admin"
 	"github.com/pm6422/luix-db-admin/internal/api"
@@ -22,9 +17,8 @@ import (
 
 	"github.com/pm6422/luix-go/banner"
 	"github.com/pm6422/luix-go/sqlite"
+	"github.com/pm6422/luix-go/web"
 )
-
-const shutdownGrace = 5 * time.Second
 
 func main() {
 	cfg, err := config.Load()
@@ -61,36 +55,11 @@ func run(ctx context.Context, cfg config.Config) error {
 		return err
 	}
 	defer deps.Service.Close()
-	return serve(ctx, cfg, api.NewRouter(deps))
-}
-
-// serve answers requests until ctx ends.
-func serve(ctx context.Context, cfg config.Config, handler http.Handler) error {
-	listener, err := net.Listen("tcp", ":"+strconv.Itoa(cfg.Port))
-	if err != nil {
-		return err
-	}
-	server := &http.Server{ // no write timeout: queries and exports may take long
-		Handler:           handler,
-		ReadHeaderTimeout: 10 * time.Second,
-		IdleTimeout:       2 * time.Minute,
-	}
-	failed := make(chan error, 1)
-	go func() { failed <- server.Serve(listener) }()
-	banner.LogStartup(banner.StartupInfo{
-		AppName: config.AppName, Port: cfg.Port, Profiles: cfg.Profile, AuthMode: strings.ToUpper(cfg.AuthMode), LogLevel: cfg.LogLevel,
+	return web.Serve(ctx, web.Server{ // no write timeout: queries and exports may take long
+		Port:    cfg.Port,
+		Handler: api.NewRouter(deps),
+		Started: func() {
+			banner.LogStartup(banner.StartupInfo{AppName: config.AppName, Port: cfg.Port, Profiles: cfg.Profile, AuthMode: strings.ToUpper(cfg.AuthMode), LogLevel: cfg.LogLevel})
+		},
 	})
-
-	select {
-	case err := <-failed:
-		return fmt.Errorf("serve HTTP: %w", err)
-	case <-ctx.Done():
-	}
-	slog.Info("Stopping the server...")
-	shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownGrace)
-	defer cancel()
-	if err := server.Shutdown(shutdown); err != nil && !errors.Is(err, context.DeadlineExceeded) {
-		return err
-	}
-	return nil
 }
