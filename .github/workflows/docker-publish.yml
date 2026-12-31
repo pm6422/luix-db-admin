@@ -11,6 +11,11 @@ on:
     types: [published]
   workflow_dispatch:
 
+# One build at a time, so an older one cannot replace a newer image. Only the newest one waits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
