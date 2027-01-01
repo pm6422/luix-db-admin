@@ -181,6 +181,7 @@ function Workspace({
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [treeOpen, setTreeOpen] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const [closing, setClosing] = useState<{ tab: Tab; message: string }>();
   const { user } = useAuth();
   const [storage] = useState(
@@ -386,14 +387,19 @@ function Workspace({
           </span>
           <ActionIconButton
             label="Reload everything"
-            onClick={() =>
-              void client.invalidateQueries({
-                queryKey: databaseKey(connection.key),
-              })
-            }
+            disabled={reloading}
+            onClick={() => {
+              setReloading(true);
+              void client
+                .invalidateQueries({ queryKey: databaseKey(connection.key) })
+                .finally(() => setReloading(false));
+            }}
             className="ml-auto"
           >
-            <ArrowsClockwiseIcon weight="regular" />
+            <ArrowsClockwiseIcon
+              weight="regular"
+              className={reloading ? "animate-spin" : ""}
+            />
           </ActionIconButton>
         </div>
 
