@@ -97,10 +97,10 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Deploy with Arcane
+      - name: Deploy
         uses: pm6422/luix-actions/deploy@v1
         with:
-          webhook-url: ${{ secrets.ARCANE_WEBHOOK_URL }}
+          webhook-url: ${{ secrets.DEPLOY_WEBHOOK_URL }}
           app-url: ${{ secrets.APP_URL }}
 
       - name: Notify ntfy
