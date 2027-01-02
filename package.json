@@ -5,7 +5,7 @@
   "description": "Luix DB Admin Workspace Scripts",
   "license": "Apache-2.0",
   "scripts": {
-    "dev": "trap 'kill 0' EXIT INT TERM; (npm run dev:backend &) && sleep 2 && npm run dev:frontend",
+    "dev": "trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM; (npm run dev:backend &) && sleep 2 && npm run dev:frontend",
     "dev:backend": "DATA_DIR=${DATA_DIR:-./data} go run ./cmd/dbadmin",
     "dev:frontend": "cd frontend && npm run dev",
     "stop": "pkill -f \"luix-db-admin/frontend.*[v]ite\" || true; kill $(lsof -t -sTCP:LISTEN -i:3040 -i:3045) 2>/dev/null || true",
