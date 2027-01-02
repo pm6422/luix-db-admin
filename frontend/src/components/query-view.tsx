@@ -6,7 +6,7 @@ import {
   Button,
   Dialog,
 } from "@luixtech/ui";
-import { BookmarkSimpleIcon, ClockCounterClockwiseIcon, FloppyDiskIcon, PlayIcon, StopIcon } from "@phosphor-icons/react";
+import { RiBookmarkFill, RiHistoryLine, RiPlayFill, RiSaveFill, RiStopFill } from "@remixicon/react";
 import { HistoryDialog } from "@/components/history-dialog";
 import { Picker } from "@/components/object-tree";
 import { QueryResults, type Execution } from "@/components/query-results";
@@ -178,7 +178,7 @@ export default function QueryView({
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 p-2 text-xs sm:px-3">
         {isRunning ? (
           <Button size="sm" variant="outline" onClick={cancel}>
-            <StopIcon size={16} />
+            <RiStopFill size={16} />
             Cancel
           </Button>
         ) : (
@@ -188,7 +188,7 @@ export default function QueryView({
             disabled={!text.trim()}
             onClick={() => void run()}
           >
-            <PlayIcon size={16} />
+            <RiPlayFill size={16} />
             Run
           </Button>
         )}
@@ -223,16 +223,16 @@ export default function QueryView({
             disabled={!text.trim()}
             onClick={() => setDialog("save")}
           >
-            <FloppyDiskIcon />
+            <RiSaveFill size="1em" />
           </ActionIconButton>
           <ActionIconButton
             label="Saved queries"
             onClick={() => setDialog("saved")}
           >
-            <BookmarkSimpleIcon />
+            <RiBookmarkFill size="1em" />
           </ActionIconButton>
           <ActionIconButton label="History" onClick={() => setDialog("history")}>
-            <ClockCounterClockwiseIcon />
+            <RiHistoryLine size="1em" />
           </ActionIconButton>
         </div>
       </div>

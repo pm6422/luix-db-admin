@@ -33,7 +33,7 @@ import {
   SheetTitle,
   getErrorMessage,
 } from "@luixtech/ui";
-import { ArrowsClockwiseIcon, CaretDownIcon, CodeBlockIcon, ListIcon, XIcon } from "@phosphor-icons/react";
+import { RiArrowDownSLine, RiCloseLine, RiMenuLine, RiRefreshLine, RiTerminalBoxFill } from "@remixicon/react";
 import {
   ConnectionName,
   ReadOnlyBadge,
@@ -132,7 +132,7 @@ function ConnectionTitle({
           <span className="min-w-0 text-sm font-semibold">
             <ConnectionName connection={connection} />
           </span>
-          <CaretDownIcon weight="regular" size={14} className="shrink-0" />
+          <RiArrowDownSLine size={14} className="shrink-0" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-w-72">
           {connections.map((c) => (
@@ -373,7 +373,7 @@ function Workspace({
             onClick={() => setTreeOpen(true)}
             className="md:hidden"
           >
-            <ListIcon weight="regular" />
+            <RiMenuLine size="1em" />
           </ActionIconButton>
           <ConnectionTitle
             connection={connection}
@@ -396,8 +396,7 @@ function Workspace({
             }}
             className="ml-auto"
           >
-            <ArrowsClockwiseIcon
-              weight="regular"
+            <RiRefreshLine size="1em"
               className={reloading ? "animate-spin" : ""}
             />
           </ActionIconButton>
@@ -428,7 +427,7 @@ function Workspace({
                     className="flex h-full min-w-0 items-center gap-1.5 pl-3"
                   >
                     {tab.query && (
-                      <CodeBlockIcon size={14} className="shrink-0" />
+                      <RiTerminalBoxFill size={14} className="shrink-0" />
                     )}
                     <span className="truncate">{tab.name}</span>
                   </button>
@@ -438,7 +437,7 @@ function Workspace({
                     onClick={() => askToClose(tab)}
                     className="flex h-full items-center px-2 opacity-60 hover:opacity-100"
                   >
-                    <XIcon weight="bold" size={14} />
+                    <RiCloseLine size={14} />
                   </button>
                 </div>
               );

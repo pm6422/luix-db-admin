@@ -15,7 +15,7 @@ import {
   SelectValue,
   getErrorMessage,
 } from "@luixtech/ui";
-import { ArrowsClockwiseIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, FunnelIcon, PlusIcon } from "@phosphor-icons/react";
+import { RiAddLine, RiArrowLeftSLine, RiArrowRightSLine, RiDownload2Fill, RiFilterFill, RiRefreshLine } from "@remixicon/react";
 import { toast } from "sonner";
 import { CellDialog, type OpenCell } from "@/components/cell-dialog";
 import { ChangesDialog } from "@/components/changes-dialog";
@@ -178,7 +178,7 @@ export function DataView({ table, tab }: DataViewProps) {
           onClick={() => setFiltering(!filtering)}
           className={filters.length ? "text-blue-500" : undefined}
         >
-          <FunnelIcon />
+          <RiFilterFill size="1em" />
         </ActionIconButton>
         <ActionIconButton
           label="Reload"
@@ -188,7 +188,7 @@ export function DataView({ table, tab }: DataViewProps) {
             void rows.refetch();
           }}
         >
-          <ArrowsClockwiseIcon weight="regular" className={rows.isFetching ? "animate-spin" : ""} />
+          <RiRefreshLine size="1em" className={rows.isFetching ? "animate-spin" : ""} />
         </ActionIconButton>
         {writable && data?.insertable && (
           <ActionIconButton
@@ -197,7 +197,7 @@ export function DataView({ table, tab }: DataViewProps) {
               change((current) => ({ ...current, added: [...current.added, {}] }))
             }
           >
-            <PlusIcon weight="regular" />
+            <RiAddLine size="1em" />
           </ActionIconButton>
         )}
         <ActionIconButton
@@ -205,7 +205,7 @@ export function DataView({ table, tab }: DataViewProps) {
           disabled={!columns || locked}
           onClick={() => setExporting(true)}
         >
-          <DownloadSimpleIcon />
+          <RiDownload2Fill size="1em" />
         </ActionIconButton>
         <Total
           estimate={filters.length ? null : object?.estimatedRows}
@@ -225,14 +225,14 @@ export function DataView({ table, tab }: DataViewProps) {
             disabled={page === 0 || locked}
             onClick={() => setPage(page - 1)}
           >
-            <CaretLeftIcon weight="regular" />
+            <RiArrowLeftSLine size="1em" />
           </ActionIconButton>
           <ActionIconButton
             label="Next page"
             disabled={!rows.data?.hasMore || rows.isPlaceholderData || locked}
             onClick={() => setPage(page + 1)}
           >
-            <CaretRightIcon weight="regular" />
+            <RiArrowRightSLine size="1em" />
           </ActionIconButton>
           <Select
             value={String(size)}

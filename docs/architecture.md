@@ -476,7 +476,7 @@ PostgreSQL 的建表语句是拼出来的，第一期覆盖列、默认值、约
 
 本项目计划使用 Apache License 2.0。
 
-图标使用 `@phosphor-icons/react`（代码和图形都是 MIT），不需要在界面里署名。
+图标使用 `@remixicon/react`（Remix Icon License 1.0：可以免费用在应用里，不能用作 logo），不需要在界面里署名。
 
 不要引入 `solar-icon-set`：它是 GPL-3.0，会被打包进前端，与 Apache 2.0 的说法冲突。`@luixtech/ui` 从 0.4.0 起已不再使用它，因此本项目要求 0.4.0 及以上。CI 增加依赖许可证检查，防止以后再次引入。
 

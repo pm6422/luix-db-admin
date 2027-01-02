@@ -15,7 +15,7 @@ import {
   ErrorText,
   FormError,
 } from "@luixtech/ui";
-import { TrashIcon } from "@phosphor-icons/react";
+import { RiDeleteBin6Fill } from "@remixicon/react";
 import { toast } from "sonner";
 import { ENGINE_LABELS, type EngineName } from "@/lib/databases";
 import {
@@ -82,7 +82,7 @@ export function SavedQueriesDialog({
                 onClickYes={() => remove(query)}
               >
                 <ActionIconButton label={`Delete ${query.name}`}>
-                  <TrashIcon />
+                  <RiDeleteBin6Fill size="1em" />
                 </ActionIconButton>
               </ConfirmDialog>
             </li>

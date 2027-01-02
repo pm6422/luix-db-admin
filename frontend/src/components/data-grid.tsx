@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@luixtech/ui";
-import { ArrowDownIcon, ArrowUUpLeftIcon, ArrowUpIcon, KeyIcon, TrashIcon } from "@phosphor-icons/react";
+import { RiArrowDownLine, RiArrowGoBackLine, RiArrowUpLine, RiDeleteBin6Fill, RiKey2Fill } from "@remixicon/react";
 import { CopyCell, type CopyCellHandle } from "@/components/copy-cell";
 import { formatSize, type Cell, type Sort } from "@/lib/databases";
 
@@ -165,7 +165,7 @@ export function DataGrid({
             >
               <span className="flex items-center gap-1 font-semibold">
                 {column.primaryKey && (
-                  <KeyIcon
+                  <RiKey2Fill
                     size={12}
                     className="shrink-0 text-amber-500"
                   />
@@ -173,9 +173,9 @@ export function DataGrid({
                 <span className="truncate">{column.name}</span>
                 {sort?.column === column.name &&
                   (sort.desc ? (
-                    <ArrowDownIcon weight="regular" size={12} className="shrink-0" />
+                    <RiArrowDownLine size={12} className="shrink-0" />
                   ) : (
-                    <ArrowUpIcon weight="regular" size={12} className="shrink-0" />
+                    <RiArrowUpLine size={12} className="shrink-0" />
                   ))}
               </span>
               <span className="block truncate font-mono text-[10px] text-muted-foreground">
@@ -267,7 +267,7 @@ function RowNumber({ label, state, onToggle }: RowNumberProps) {
   const className =
     "sticky left-0 z-10 flex items-center justify-end bg-background px-2 text-muted-foreground/60 tabular-nums select-none";
   if (!onToggle) return <div className={className}>{label}</div>;
-  const Icon = state === "deleted" ? ArrowUUpLeftIcon : TrashIcon;
+  const Icon = state === "deleted" ? RiArrowGoBackLine : RiDeleteBin6Fill;
   const action =
     state === "deleted"
       ? `Keep row ${label}`
@@ -288,7 +288,7 @@ function RowNumber({ label, state, onToggle }: RowNumberProps) {
       )}
     >
       <span className="group-hover/number:hidden">{label}</span>
-      <Icon size={14} weight={state === "deleted" ? "regular" : "fill"} className="hidden group-hover/number:block" />
+      <Icon size={14} className="hidden group-hover/number:block" />
     </button>
   );
 }

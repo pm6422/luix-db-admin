@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@luixtech/ui";
-import { PlusIcon, XCircleIcon } from "@phosphor-icons/react";
+import { RiAddLine, RiCloseCircleFill } from "@remixicon/react";
 import { SelectList } from "@/components/select-list";
 import type { Column, Filter, FilterOp } from "@/lib/databases";
 
@@ -101,7 +101,7 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
             label="Remove condition"
             onClick={() => setDraft(draft.filter((_, i) => i !== index))}
           >
-            <XCircleIcon />
+            <RiCloseCircleFill size="1em" />
           </ActionIconButton>
         </div>
       ))}
@@ -115,7 +115,7 @@ export function FilterBar({ columns, filters, onApply }: FilterBarProps) {
           variant="outline"
           onClick={() => setDraft([...draft, empty])}
         >
-          <PlusIcon weight="regular" size={16} />
+          <RiAddLine size={16} />
           Condition
         </Button>
         {filters.length > 0 && (

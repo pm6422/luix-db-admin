@@ -11,7 +11,7 @@ import {
   usePendingNavigation,
   type AuthConfig,
 } from "@luixtech/ui";
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { RiArrowRightLine } from "@remixicon/react";
 import { Brand } from "@/components/brand";
 import { accountApi } from "@/lib/api";
 
@@ -94,7 +94,7 @@ export function LandingPage({ config, onSignedIn }: LandingPageProps) {
                       className="size-4 animate-spin rounded-full border-2 border-[#b08cff] border-t-transparent"
                     />
                   ) : (
-                    <ArrowRightIcon weight="regular"
+                    <RiArrowRightLine
                       size={18}
                       className="text-[#b08cff] transition-transform duration-200 group-hover:translate-x-1"
                     />

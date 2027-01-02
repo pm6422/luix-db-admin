@@ -13,7 +13,7 @@ import {
   ErrorText,
   SearchInput,
 } from "@luixtech/ui";
-import { CodeBlockIcon, DownloadSimpleIcon, EyeIcon, PlusIcon, SquaresFourIcon, TrashIcon } from "@phosphor-icons/react";
+import { RiAddLine, RiDeleteBin6Fill, RiDownload2Fill, RiEyeFill, RiLayoutGridFill, RiTerminalBoxFill } from "@remixicon/react";
 import { DropDatabaseDialog } from "@/components/drop-database-dialog";
 import { ExportDialog } from "@/components/export-dialog";
 import { NewDatabaseDialog } from "@/components/new-database-dialog";
@@ -85,7 +85,7 @@ export function ObjectTree({
             onClick={() => onNewQuery({ database, schema })}
             className="flex-1"
           >
-            <CodeBlockIcon size={16} />
+            <RiTerminalBoxFill size={16} />
             New Query
           </Button>
           <ActionIconButton
@@ -93,7 +93,7 @@ export function ObjectTree({
             disabled={overview.schemas ? !schema : overview.databases && !database}
             onClick={() => setExporting(true)}
           >
-            <DownloadSimpleIcon />
+            <RiDownload2Fill size="1em" />
           </ActionIconButton>
         </div>
         {overview.databases && (
@@ -110,7 +110,7 @@ export function ObjectTree({
                   label="New database"
                   onClick={() => setCreating(true)}
                 >
-                  <PlusIcon weight="regular" />
+                  <RiAddLine size="1em" />
                 </ActionIconButton>
                 {/* The connection starts in overview.database, so it has to stay. */}
                 <ActionIconButton
@@ -118,7 +118,7 @@ export function ObjectTree({
                   disabled={!database || database === overview.database}
                   onClick={() => setDropping(true)}
                 >
-                  <TrashIcon />
+                  <RiDeleteBin6Fill size="1em" />
                 </ActionIconButton>
               </>
             )}
@@ -248,7 +248,7 @@ function Objects({ place, search, active, onOpen }: ObjectsProps) {
           active?.name === object.name &&
           active.schema === place.schema &&
           active.database === place.database;
-        const Icon = object.kind.endsWith("view") ? EyeIcon : SquaresFourIcon;
+        const Icon = object.kind.endsWith("view") ? RiEyeFill : RiLayoutGridFill;
         return (
           <li key={object.name}>
             <button

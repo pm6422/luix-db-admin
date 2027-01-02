@@ -13,7 +13,7 @@ import {
   getErrorMessage,
   StatusBadge,
 } from "@luixtech/ui";
-import { DatabaseIcon, PencilSimpleIcon, PlusIcon, PowerIcon, TrashIcon } from "@phosphor-icons/react";
+import { RiAddLine, RiDatabase2Fill, RiDeleteBin6Fill, RiPencilFill, RiShutDownLine } from "@remixicon/react";
 import { ConnectionName, ReadOnlyBadge } from "@/components/connection-badge";
 import { ConnectionDialog } from "@/components/connection-dialog";
 import { EngineLogo } from "@/components/engine-logo";
@@ -48,7 +48,7 @@ export function HomePage() {
 
   const addButton = (
     <Button onClick={() => setEditing("new")}>
-      <PlusIcon weight="regular" size={16} />
+      <RiAddLine size={16} />
       Add Connection
     </Button>
   );
@@ -57,7 +57,7 @@ export function HomePage() {
       <div className="flex w-full flex-1 flex-col px-3 py-5 sm:px-5">
         {connections.data.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <DatabaseIcon size={48} weight="duotone" className="text-muted-foreground/60" />
+            <RiDatabase2Fill size={48} fillOpacity={0.6} className="text-muted-foreground/60" />
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
               No connections yet
             </h1>
@@ -177,11 +177,11 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
       <div className="relative z-10 flex shrink-0 gap-1">
         {connection.connected && (
           <ActionIconButton label="Disconnect" onClick={() => void disconnect()}>
-            <PowerIcon />
+            <RiShutDownLine size="1em" />
           </ActionIconButton>
         )}
         <ActionIconButton label="Edit" onClick={onEdit}>
-          <PencilSimpleIcon />
+          <RiPencilFill size="1em" />
         </ActionIconButton>
         {!connection.preset && (
           <ConfirmDialog
@@ -192,7 +192,7 @@ function ConnectionCard({ connection, onEdit }: ConnectionCardProps) {
             onClickYes={remove}
           >
             <ActionIconButton label="Delete">
-              <TrashIcon />
+              <RiDeleteBin6Fill size="1em" />
             </ActionIconButton>
           </ConfirmDialog>
         )}

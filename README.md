@@ -136,4 +136,4 @@ image.
 
 [Apache License 2.0](LICENSE)
 
-Icons: [Phosphor Icons](https://phosphoricons.com) (MIT).
+Icons: [Remix Icon](https://remixicon.com) ([Remix Icon License 1.0](https://github.com/Remix-Design/RemixIcon/blob/master/License)).

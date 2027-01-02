@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { ChecksIcon, CopyIcon } from "@phosphor-icons/react";
+import { RiCheckDoubleLine, RiFileCopyFill } from "@remixicon/react";
 import { cn, copyText } from "@luixtech/ui";
 import { toast } from "sonner";
 import type { Cell } from "@/lib/databases";
@@ -111,7 +111,7 @@ export function CopyCell({ ref, scroller, valueOf }: CopyCellProps) {
         copied && "text-emerald-500 hover:text-emerald-500",
       )}
     >
-      {copied ? <ChecksIcon weight="regular" size={14} /> : <CopyIcon size={14} />}
+      {copied ? <RiCheckDoubleLine size={14} /> : <RiFileCopyFill size={14} />}
     </button>,
     target.element,
   );
